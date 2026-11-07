@@ -100,3 +100,6 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 
 ## 2026-11-07 — F-06 fixed (G-1 marked "RESOLVED & VERIFIED")
 - Owner decision D2(a): Gate G-1 recorded as NOT MET — cloning. Criterion unchanged and quoted verbatim. Phase-1 continues with non-cloning MMS-TTS; voice cloning is Phase-2 work.
+
+## 2026-11-07 — F-07 fixed (French CER "28.82% → 5.92%")
+- Recomputed like-for-like (PILOT, dev split, not a result): MMS-CTC round-trip CER on the same 8 E0 FLEURS validation clips for Chatterbox (E0 audio) and MMS-TTS (Phase-1 v1 audio). Run dir experiments/results/20261107T123621Z_cer_like_for_like/ (config, environment, rows.jsonl, metrics.json). Result: no intelligibility gain for MMS-TTS; the original comparison was an evaluator artefact. Fresh Chatterbox scores equal the E0-stored held-out values.

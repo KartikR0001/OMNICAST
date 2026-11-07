@@ -1,0 +1,22 @@
+{
+ "label": "PILOT — dev split, not a result",
+ "evaluator": "facebook/mms-1b-all (MMSCTC)",
+ "per_lang": {
+  "hi": {
+   "n": 8,
+   "chatterbox_cer_mean": 0.0818,
+   "chatterbox_cer_median": 0.0583,
+   "mms_tts_cer_mean": 0.103,
+   "mms_tts_cer_median": 0.0754,
+   "n_same_input_text": 7
+  },
+  "fr": {
+   "n": 8,
+   "chatterbox_cer_mean": 0.0717,
+   "chatterbox_cer_median": 0.0314,
+   "mms_tts_cer_mean": 0.0626,
+   "mms_tts_cer_median": 0.0447,
+   "n_same_input_text": 7
+  }
+ }
+}

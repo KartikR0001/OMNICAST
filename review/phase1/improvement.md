@@ -41,5 +41,5 @@ Integrated `MMSTTS` (`facebook/mms-tts-hin` and `facebook/mms-tts-fra`, non-auto
 | **Mean Full-Clip Synthesis / Job Time (`HI`)** | `31.63 s` (TTS only, `RTF = 3.81`) | `5.522 s` (Full ASR+MT+TTS+Eval+Export) | **`5.73×` faster end-to-end than TTS alone** |
 | **Mean Full-Clip Synthesis / Job Time (`FR`)** | `47.35 s` (TTS only, `RTF = 3.07`) | `6.984 s` (Full ASR+MT+TTS+Eval+Export) | **`6.78×` faster end-to-end than TTS alone** |
 | **French Duration Ratio (`mean` / `max`)** | `1.834` / `4.802` (tail loops) | `1.0633` / `1.4904` (zero tail loops) | **`-42.0%` mean duration drift; `0` runaway tails** |
-| **French In-Loop Intelligibility CER (`mean`)** | `0.2882` (`28.82%`) | `0.0592` (`5.92%`) | **`-79.5%` relative CER reduction** |
+| **TTS round-trip CER, same evaluator (MMS-CTC), same 8 E0 dev clips — PILOT, dev, not a result** (`experiments/results/20261107T123621Z_cer_like_for_like/metrics.json`) | Chatterbox: fr `0.0717`, hi `0.0818` (n=`8`) | MMS-TTS: fr `0.0626`, hi `0.103` (n=`8`) | **No intelligibility gain claimed.** The earlier `-79.5%` row compared Whisper round-trip CER (E0) with MMS-CTC CER (Phase-1) on different clips and was deleted (audit F-07). |
 

@@ -1,0 +1,22 @@
+{
+  "label": "PILOT — dev split, not a result",
+  "split": "FLEURS en_us validation",
+  "flores_ids": [
+    1514,
+    1531,
+    1568,
+    1577,
+    1595,
+    1609,
+    1629,
+    1642
+  ],
+  "langs": [
+    "hi",
+    "fr"
+  ],
+  "evaluator": "facebook/mms-1b-all (MMSCTC)",
+  "e0_run": "20261107T083326Z_E0_pilot",
+  "phase1_db": "storage/omnicast.db",
+  "phase1_version": "v1 (pre-repair)"
+}

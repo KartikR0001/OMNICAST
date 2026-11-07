@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -412,7 +413,7 @@ def build_report_docx() -> None:
         "(an 11.32x speedup, -91.2% latency) at a steady 7,549.84 MB RSS. "
         "Measurable Improvement 2 (Non-Autoregressive VITS Default): Switching batch synthesis from autoregressive ChatterboxTTS "
         "(mean 31.63s hi / 47.35s fr TTS-only in E0, with French tail loops up to 4.80x duration ratio) to MMS-TTS VITS reduced "
-        "full-job wall time to 5.52s (hi) and 6.98s (fr) while reducing mean French in-loop CER from 28.82% to 5.92%."
+        "full-job wall time to 5.52s (hi) and 6.98s (fr). " + LFL_STR
     )
 
     # Section 3.4 Deviations from the Design (P21)
@@ -740,6 +741,16 @@ G1_VERDICT = (
     "voice cloning moves to Phase-2."
 )
 
+
+# Like-for-like TTS CER (audit F-07): read from the run directory, never typed.
+LFL_RUN = ROOT / "experiments/results/20261107T123621Z_cer_like_for_like"
+LFL = json.loads((LFL_RUN / "metrics.json").read_text(encoding="utf-8"))["per_lang"]
+LFL_STR = (
+    f"On the same {LFL['fr']['n']} FLEURS dev clips scored by the same MMS-CTC evaluator (PILOT, dev, not a result; "
+    f"{LFL_RUN.relative_to(ROOT)}), mean round-trip CER was {LFL['fr']['chatterbox_cer_mean']} (Chatterbox) vs "
+    f"{LFL['fr']['mms_tts_cer_mean']} (MMS-TTS) for French and {LFL['hi']['chatterbox_cer_mean']} vs "
+    f"{LFL['hi']['mms_tts_cer_mean']} for Hindi — no intelligibility gain is claimed; the switch is about speed and the absence of repetition loops."
+)
 
 CITATIONS_CSV = ROOT / "research" / "citation_table_verified.csv"
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
