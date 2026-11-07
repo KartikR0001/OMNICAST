@@ -19,6 +19,10 @@ node_modules/
 .DS_Store
 .tools/
 logs/
+# Local runtime storage and derived scratch audio
+storage/
+datasets/derived/
+logs/
 *.incomplete
 *.part
 .pytest_cache/

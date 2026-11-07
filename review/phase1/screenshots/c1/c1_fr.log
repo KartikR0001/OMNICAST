@@ -1,0 +1,63 @@
+[OMNICAST] Created project c1_fleurs1548_fr (fleurs_en_val_1548.wav -> fr, tts=mms_tts)
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1357.27it/s]
+W1107 14:32:19.557000 16496 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/512 [00:00<?, ?it/s]Loading weights: 100%|██████████| 512/512 [00:00<00:00, 55937.16it/s]
+[transformers] Both `max_new_tokens` (=256) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+/Users/kartik0003/Desktop/OMNICAST/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Loading weights:   0%|          | 0/762 [00:00<?, ?it/s]Loading weights: 100%|██████████| 762/762 [00:00<00:00, 35318.70it/s]
+{
+  "id": "c1_fleurs1548_fr",
+  "name": "fleurs_en_val_1548",
+  "source_filename": "fleurs_en_val_1548.wav",
+  "original_path": "storage/originals/c1_fleurs1548_fr_original.wav",
+  "work_wav_path": "storage/projects/c1_fleurs1548_fr/source_16k.wav",
+  "target_lang": "fr",
+  "tts_provider": "mms_tts",
+  "status": "COMPLETED",
+  "stage": "COMPLETED",
+  "error_reason": null,
+  "duration_s": 6.54,
+  "sample_rate": 16000,
+  "channels": 1,
+  "size_bytes": 209324,
+  "sha256": "c4120b0b7d6729f4e66e63c96f1c847d425762ca4f69807febe8477e62e68fbd",
+  "out_wav_path": "storage/exports/c1_fleurs1548_fr/c1_fleurs1548_fr_fr.wav",
+  "out_srt_path": "storage/exports/c1_fleurs1548_fr/c1_fleurs1548_fr_fr.srt",
+  "out_duration_s": 5.392,
+  "created_utc": "2026-11-07T09:02:14+00:00",
+  "updated_utc": "2026-11-07T09:02:33+00:00",
+  "segments": [
+    {
+      "id": 2,
+      "project_id": "c1_fleurs1548_fr",
+      "idx": 0,
+      "start_s": 0.0,
+      "end_s": 6.54,
+      "out_start_s": 0.0,
+      "out_end_s": 5.392,
+      "src_text": "When you call someone who is thousands of miles away, you are using a satellite.",
+      "tgt_text": "Quand vous appelez quelqu'un qui est à des milliers de kilomètres, vous utilisez un satellite.",
+      "src_wav_path": "storage/segments/c1_fleurs1548_fr/seg_000_src.wav",
+      "active_version": 1,
+      "active_audio_path": "storage/segments/c1_fleurs1548_fr/seg_000_v1.wav",
+      "status": "ACCEPTED",
+      "asr_seconds": 1.038026207999792,
+      "mt_seconds": 1.9462975409987848,
+      "tts_seconds": 0.4801055829957477,
+      "active_quality": null,
+      "quality_history": [],
+      "repair_actions": []
+    }
+  ],
+  "repair_actions": [],
+  "summary": {
+    "total_segments": 1,
+    "accepted_segments": 1,
+    "repaired_segments": 0,
+    "human_review_segments": 0,
+    "total_repair_attempts": 0,
+    "accepted_repairs": 0
+  }
+}
