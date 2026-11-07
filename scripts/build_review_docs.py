@@ -755,6 +755,12 @@ def _fill_pptx_table(table, rows_data: list[list[str]], font_size_pt: float = 10
                 r.font.size = PptPt(font_size_pt)
 
 
+def _load_testcases() -> dict[str, dict[str, str]]:
+    """Rows of the generated review/phase1/testcases.csv keyed by test_id (built by scripts/build_testcases.py)."""
+    with (ROOT / "review" / "phase1" / "testcases.csv").open("r", encoding="utf-8") as f:
+        return {r["test_id"]: r for r in csv.DictReader(f)}
+
+
 def _set_speaker_notes(slide, notes_text: str) -> None:
     notes_slide = slide.notes_slide
     tf = notes_slide.notes_text_frame
@@ -972,28 +978,11 @@ def build_presentation_pptx() -> None:
     _set_shape_text(s9.shapes[9], "passed (100% pass rate)", font_size_pt=13)
     _set_shape_text(s9.shapes[11], "0 / 2", font_size_pt=36, bold=True)
     _set_shape_text(s9.shapes[12], "0 failing (2 bugs caught & fixed)", font_size_pt=13)
+    # Slide 9 rows are read from the generated testcases.csv (audit F-02) — never typed here.
+    tc = _load_testcases()
     s9_rows = [
-        [
-            "T04 / T07 / T08 (Neg & Boundary)",
-            ".txt renamed to .wav; 201 MB file; 61-min WAV",
-            "Reject with HTTP 415 / 413 / 400 and reason",
-            "Raised INVALID_SIGNATURE (415), FILE_TOO_LARGE (413), DURATION_TOO_LONG (400)",
-            "PASS",
-        ],
-        [
-            "T16 / T17 (Module-2 Repair & Rollback)",
-            "Flagged v1 (CER=0.60) + improved v2 (0.05) vs worse v2 (0.75)",
-            "Commit v2 when improved; roll back to v1 when worse",
-            "Committed active_version=2 on improvement; rolled back to v1 on regression",
-            "PASS",
-        ],
-        [
-            "T21 / T22 (API & Real E2E Integration)",
-            "PATCH/POST regenerate + fleurs_en_val_1548.wav (hi & fr)",
-            "Commit v2 audio + export valid WAV & monotonic SRT",
-            "active_version=2 committed; hi (7.81s, CER=0.036) & fr (5.39s, CER=0.015) exported",
-            "PASS",
-        ],
+        [f"{tid} ({tc[tid]['type']})", tc[tid]["input"], tc[tid]["expected"], tc[tid]["actual"], tc[tid]["result"]]
+        for tid in ("T07", "T17", "T22")
     ]
     _fill_pptx_table(s9.shapes[13].table, s9_rows, font_size_pt=9.5)
     _set_speaker_notes(

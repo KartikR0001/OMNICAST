@@ -20,7 +20,7 @@ from pipeline.segmenter import (
 )
 
 
-def test_T10_segment_boundary_normalization_monotonic_and_clamped() -> None:
+def test_T10_segment_boundary_normalization_monotonic_and_clamped(observe) -> None:
     """R2 boundary: normalize_segment_boundaries clamps to [0, total_duration_s], drops empty/negative, and subdivides >30s."""
     raw = [
         {"start": -0.5, "end": 2.0, "text": "Hello"},
@@ -44,9 +44,10 @@ def test_T10_segment_boundary_normalization_monotonic_and_clamped() -> None:
         assert prev_end <= seg.start_s < seg.end_s <= 42.0
         assert seg.duration_s <= 15.01
         prev_end = seg.end_s
+    observe(boundaries=[(round(x.start_s, 3), round(x.end_s, 3)) for x in normed])
 
 
-def test_T11_cut_and_merge_windows_splits_long_audio_at_min_energy() -> None:
+def test_T11_cut_and_merge_windows_splits_long_audio_at_min_energy(observe) -> None:
     """R2 unit: cut_and_merge_windows splits >28s audio at low-energy pause points."""
     sr = 16000
     # 40s audio with a silent pause around 20s
@@ -57,9 +58,10 @@ def test_T11_cut_and_merge_windows_splits_long_audio_at_min_energy() -> None:
     assert 18.5 <= windows[0][1] <= 21.5
     assert windows[0][0] == 0.0
     assert windows[-1][1] == 40.0
+    observe(windows=[(round(a, 3), round(b, 3)) for a, b in windows])
 
 
-def test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav(tmp_path: Path) -> None:
+def test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav(tmp_path: Path, observe) -> None:
     """R4/R8 unit: reconstruct_timeline and write_srt produce 16kHz WAV and UTF-8 SRT with monotonic timestamps."""
     sr = 16000
     seg0_wav = tmp_path / "seg0.wav"
@@ -104,3 +106,4 @@ def test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav(tmp_path: Path) ->
     assert "दूसरा खंड।" in srt_text
     assert "-->" in srt_text
     assert format_srt_timestamp(3661.25) == "01:01:01,250"
+    observe(total_duration_s=round(total_dur, 3), n_cues=len(placed), cue_spans=[(round(x.out_start_s, 3), round(x.out_end_s, 3)) for x in placed])

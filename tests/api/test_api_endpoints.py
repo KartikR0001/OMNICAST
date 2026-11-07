@@ -108,7 +108,7 @@ def _make_wav_bytes(tmp_path: Path) -> bytes:
     return wav.read_bytes()
 
 
-def test_T19_api_upload_valid_returns_202_and_completes(tmp_path: Path) -> None:
+def test_T19_api_upload_valid_returns_202_and_completes(tmp_path: Path, observe) -> None:
     """R1/R9/R10 positive: POST /api/projects returns 202 Accepted and job transitions to COMPLETED."""
     app = create_app(
         storage_dir=tmp_path / "storage",
@@ -133,9 +133,10 @@ def test_T19_api_upload_valid_returns_202_and_completes(tmp_path: Path) -> None:
     detail = detail_res.json()
     assert detail["status"] == "COMPLETED"
     assert len(detail["segments"]) == 1
+    observe(post_status_code=res.status_code, post_status=payload["status"], final_status=detail["status"], n_segments=len(detail["segments"]))
 
 
-def test_T20_api_upload_bad_files_return_400_and_415_with_reason(tmp_path: Path) -> None:
+def test_T20_api_upload_bad_files_return_400_and_415_with_reason(tmp_path: Path, observe) -> None:
     """R1/R9 negative: POST /api/projects returns 400 on 0-byte and 415 on spoofed .wav with structured reason."""
     app = create_app(
         storage_dir=tmp_path / "storage",
@@ -159,9 +160,10 @@ def test_T20_api_upload_bad_files_return_400_and_415_with_reason(tmp_path: Path)
     )
     assert r_spoof.status_code == 415
     assert r_spoof.json()["error_code"] == "INVALID_SIGNATURE"
+    observe(empty=(r_empty.status_code, r_empty.json()["error_code"]), spoofed=(r_spoof.status_code, r_spoof.json()["error_code"]))
 
 
-def test_T21_api_segment_edit_regenerate_and_exports(tmp_path: Path) -> None:
+def test_T21_api_segment_edit_regenerate_and_exports(tmp_path: Path, observe) -> None:
     """R7/R8 positive: PATCH segment text, POST regenerate, GET audio & GET /export/wav and /export/srt."""
     app = create_app(
         storage_dir=tmp_path / "storage",
@@ -206,3 +208,4 @@ def test_T21_api_segment_edit_regenerate_and_exports(tmp_path: Path) -> None:
 
     assert client.get("/").status_code == 200
     assert client.get(f"/projects/{project_id}").status_code == 200
+    observe(regen_active_version=seg0["active_version"], regen_status=seg0["status"], export_wav_status=exp_wav.status_code, export_srt_status=exp_srt.status_code)

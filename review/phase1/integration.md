@@ -31,19 +31,20 @@ OMNICAST separates **media generation (Module-1, `pipeline/`)** from **closed-lo
 
 ## 2. End-to-End Walkthrough on a Real Clip (`fleurs_en_val_1548.wav`, `EN → HI`)
 
-1. **Ingest (`pipeline/ingest.py:ingest_file`):**
-   - Input: `datasets/derived/phase1_dev_wavs/fleurs_en_val_1548.wav` (`6.540s`, `16000 Hz`, mono, SHA-256 `048169439c0328b7...`).
-   - Copies read-only original (`chmod 0o444`) to `storage/originals/c1_fleurs1548_hi_original.wav` (`R11`) and normalizes working PCM WAV to `storage/work/c1_fleurs1548_hi/work_16k_mono.wav` (`R1`).
-2. **ASR & Segmentation (`pipeline/segmenter.py:segment_and_transcribe`):**
-   - `WhisperMLX` (`mlx-community/whisper-large-v3-turbo`) transcribes segment `#0` (`0.00s–5.24s`): `"When you call someone who is thousands of miles away, you are using a satellite."` (`WER = 0.000`).
-3. **Translation & Initial TTS (`v1`, `app/worker.py`):**
-   - `NLLB` (`facebook/nllb-200-distilled-600M`, `eng_Latn → hin_Deva`) translates in `0.62s`: `"जब आप हजारों मील दूर किसी को बुलाते हैं, तो आप एक उपग्रह का उपयोग कर रहे हैं।"` (`chrF = 44.3`).
-   - `MMSTTS` (`facebook/mms-tts-hin`) synthesizes `storage/segments/c1_fleurs1548_hi/seg_0000_v1.wav` in `0.73s` (`gen_duration_s = 7.808s`).
-4. **Module-2 Quality Detection & Policy (`quality/detectors.py`, `quality/policy.py`):**
-   - `evaluate_segment_quality()` measures `clipping_fraction = 0.0`, `silence_ratio = 0.2179`, `duration_ratio = 7.808 / 5.240 = 1.4901` (within `[0.55, 1.55]`), and in-loop `MMSCTC` (`facebook/mms-1b-all`, `hin`) transcribes `seg_0000_v1.wav` yielding `cer = 0.0364` (`3.64%` <= `0.35`).
-   - `flags = []` → `decide_repair_action()` returns `ACCEPT` (`status = ACCEPTED`, `active_version = 1`).
-5. **Reconstruction & Export (`pipeline/reconstruct.py`):**
-   - `reconstruct_timeline()` normalizes segment loudness to `-18 dBFS` RMS, applies 10 ms raised-cosine fades, and writes `storage/exports/c1_fleurs1548_hi/c1_fleurs1548_hi_hi.wav` (`7.808s`) and `c1_fleurs1548_hi_hi.srt`.
+> **Correction (audit F-02, 2026-11-07):** the previous version of this section quoted per-stage values
+> (CER, silence ratio, duration ratio, a `[0.55, 1.55]` range, timings) that do not match any stored record:
+> the C1 projects `c1_fleurs1548_*` have **no** `quality_reports` rows, and the configured duration range is
+> `[duration_ratio_min, duration_ratio_max]` in `config/quality.yaml`. Those numbers were deleted, not retyped.
+> Read the real values for this clip from the database instead:
+
+```bash
+sqlite3 -header storage/omnicast.db "SELECT project_id, version, cer, duration_ratio, silence_ratio, clipping_fraction, src_duration_s, gen_duration_s, flags_json FROM quality_reports WHERE project_id LIKE 'fleurs_val_1548_%'"
+```
+
+Stage order for this clip (code path, no numbers): `pipeline/ingest.py:ingest_file` (read-only original +
+16 kHz mono working copy) → `pipeline/segmenter.py:segment_and_transcribe` (WhisperMLX) → `NLLB.translate` →
+`MMSTTS.synthesize` (v1) → `quality/detectors.py:evaluate_segment` (MMS-CTC D1, D2, D3, D4 empty-translation
+check) → `RepairPolicy.decide` → `pipeline/reconstruct.py:reconstruct_timeline` + `write_srt`.
 
 ---
 

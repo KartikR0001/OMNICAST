@@ -30,7 +30,7 @@ class StubHeldoutASR:
         return ComponentResult(output=self.responses[idx], model_id="stub-mms", seconds=0.01, extra={})
 
 
-def test_T13_detector_clipping_silence_and_empty_audio(tmp_path: Path) -> None:
+def test_T13_detector_clipping_silence_and_empty_audio(tmp_path: Path, observe) -> None:
     """R5 unit: compute_acoustic_metrics and evaluate_segment detect clipping, silence, and missing/empty audio."""
     sr = 16000
     t = np.linspace(0, 1.0, sr, endpoint=False, dtype=np.float32)
@@ -60,9 +60,10 @@ def test_T13_detector_clipping_silence_and_empty_audio(tmp_path: Path) -> None:
     assert rep_missing.cer is None
     assert rep_missing.clipping_fraction is None
     assert "acoustic" in rep_missing.flags
+    observe(clipped_clip_fraction=round(clip_frac, 4), silent_silence_ratio=round(sil_ratio2, 4), missing_file_empty_audio=rep_missing.empty_audio, missing_file_cer=rep_missing.cer)
 
 
-def test_T14_evaluate_segment_flags_content_timing_acoustic_translation(tmp_path: Path) -> None:
+def test_T14_evaluate_segment_flags_content_timing_acoustic_translation(tmp_path: Path, observe) -> None:
     """R5 unit: evaluate_segment flags content (D1 CER), timing (D2 ratio), acoustic (D3), and translation (D4)."""
     sr = 16000
     bad_wav = tmp_path / "bad_tts.wav"
@@ -83,9 +84,10 @@ def test_T14_evaluate_segment_flags_content_timing_acoustic_translation(tmp_path
     assert "timing" in rep.flags
     assert "acoustic" in rep.flags
     assert "translation" in rep.flags
+    observe(flags=rep.flags, cer=rep.cer, duration_ratio=rep.duration_ratio, bt_chrf=rep.bt_chrf)
 
 
-def test_T15_policy_decision_table_and_attempt_cap() -> None:
+def test_T15_policy_decision_table_and_attempt_cap(observe) -> None:
     """R6 unit: RepairPolicy maps flags to ACCEPT, REGENERATE_TTS, RETRANSLATE, and HUMAN_REVIEW at attempt=2."""
     policy = RepairPolicy(max_attempts=2)
 
@@ -131,9 +133,10 @@ def test_T15_policy_decision_table_and_attempt_cap() -> None:
     )
     assert policy.decide(d4_rep, attempts_so_far=0).action == "RETRANSLATE"
     assert policy.decide(d1_rep, attempts_so_far=2).action == "HUMAN_REVIEW"
+    observe(clean=policy.decide(clean_rep, 0).action, content_attempt0=policy.decide(d1_rep, 0).action, translation_attempt0=policy.decide(d4_rep, 0).action, content_attempt2=policy.decide(d1_rep, 2).action)
 
 
-def test_T16_repair_engine_commits_improvement_and_versions_audio(tmp_path: Path) -> None:
+def test_T16_repair_engine_commits_improvement_and_versions_audio(tmp_path: Path, observe) -> None:
     """R6/R11 unit: RepairEngine commits candidate when flags decrease and preserves v1.wav + v2.wav."""
     sr = 16000
     src_wav = tmp_path / "src.wav"
@@ -167,9 +170,10 @@ def test_T16_repair_engine_commits_improvement_and_versions_audio(tmp_path: Path
     assert v1_wav.exists() and Path(active_wav).exists()
     assert Path(active_wav).name == "seg_000_v2.wav"
     assert len(actions) == 1 and actions[0].accepted is True
+    observe(active_version=active_ver, status=status, v1_cer=init_rep.cer, v2_cer=final_rep.cer, accepted=actions[0].accepted, files=sorted(p.name for p in tmp_path.glob("seg_000_v*.wav")))
 
 
-def test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve(tmp_path: Path) -> None:
+def test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve(tmp_path: Path, observe) -> None:
     """R6/R11 negative: RepairEngine rejects candidates that do not reduce flags and escalates to HUMAN_REVIEW."""
     sr = 16000
     src_wav = tmp_path / "src.wav"
@@ -201,12 +205,14 @@ def test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve(tmp_path: 
     assert status == "HUMAN_REVIEW"
     assert actions[-1].action == "HUMAN_REVIEW"
     assert all(not a.accepted for a in actions)
+    observe(active_version=active_ver, status=status, actions=[(a.action, a.accepted, a.after_metrics.get("cer")) for a in actions], files=sorted(p.name for p in tmp_path.glob("seg_000_v*.wav")))
 
 
-def test_T18_config_driven_model_registry_reads_yaml() -> None:
+def test_T18_config_driven_model_registry_reads_yaml(observe) -> None:
     """R12 unit: ModelRegistry loads config/models.yaml and respects provider overrides without code edits."""
     reg = ModelRegistry(tts_override="mms_tts")
     assert reg.cfg["asr"]["repo"] == "mlx-community/whisper-large-v3-turbo"
     assert reg.cfg["mt"]["model_id"] == "facebook/nllb-200-distilled-600M"
     assert reg.tts_override == "mms_tts"
+    observe(asr_repo=reg.cfg["asr"]["repo"], mt_model_id=reg.cfg["mt"]["model_id"], tts_override=reg.tts_override)
     reg.close()

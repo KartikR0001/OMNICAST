@@ -1,6 +1,5 @@
 ============================= test session starts ==============================
 platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/kartik0003/Desktop/OMNICAST/.venv/bin/python
-cachedir: .pytest_cache
 rootdir: /Users/kartik0003/Desktop/OMNICAST
 configfile: pyproject.toml
 plugins: platformdirs-4.14.5, cov-7.1.0, anyio-4.16.0
@@ -56,7 +55,7 @@ app/api/__init__.py           0      0   100%
 app/api/export.py            29      4    86%
 app/api/projects.py          63      8    87%
 app/api/segments.py          46      8    83%
-app/db.py                    51      6    88%
+app/db.py                    52      6    88%
 app/main.py                  59      8    86%
 app/models.py                45      1    98%
 app/worker.py               210     42    80%
@@ -67,7 +66,7 @@ pipeline/segmenter.py       121     19    84%
 quality/__init__.py           0      0   100%
 quality/detectors.py         98     11    89%
 quality/policy.py            31      3    90%
-quality/repair.py            75      4    95%
+quality/repair.py            76      4    95%
 ---------------------------------------------
-TOTAL                      1049    142    86%
-======================== 32 passed, 1 warning in 45.41s ========================
+TOTAL                      1051    142    86%
+======================== 32 passed, 1 warning in 57.26s ========================

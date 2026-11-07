@@ -48,10 +48,10 @@
 3. **ASR & Segmentation (`pipeline/segmenter.py:segment_and_transcribe`):**
    - `JobWorker` transitions `stage = ASR_SEGMENTATION`, slices audio via `cut_and_merge_windows()`, and runs `WhisperMLX` producing `Segment #0` (`0.00s–5.24s`): `"When you call someone who is thousands of miles away, you are using a satellite."`
 4. **Translation & Initial TTS (`v1`, `app/worker.py:run_pipeline_job`):**
-   - `NLLB.translate(src="en", tgt="hi")` outputs `"जब आप हजारों मील दूर किसी को बुलाते हैं, तो आप एक उपग्रह का उपयोग कर रहे हैं।"` in `0.62s`.
-   - `MMSTTS.synthesize(lang="hi", seed=42)` writes `storage/segments/{id}/seg_000_v1.wav` (`7.808s`) in `0.73s`.
+   - `NLLB.translate(src="en", tgt="hi")` translates each segment (output text and timing per segment: `segments` table).
+   - `MMSTTS.synthesize(lang="hi", seed=0)` writes `storage/segments/{id}/seg_000_v1.wav` (v1 always uses seed 0: `app/worker.py` `run_pipeline_job`).
 5. **Module-2 Quality Evaluation & Selective Repair (`quality/detectors.py` + `quality/repair.py`):**
-   - `evaluate_segment()` computes `clipping_fraction = 0.0`, `silence_ratio = 0.2179`, `duration_ratio = 1.4901`, and runs `MMSCTC.transcribe(lang="hi")` yielding `cer = 0.0364` (`flags = []`).
+   - `evaluate_segment()` computes clipping fraction, silence ratio, duration ratio and the MMS-CTC round-trip CER (values for a given clip: `quality_reports` table in `storage/omnicast.db`; walkthrough numbers removed per audit F-02).
    - When a segment is flagged (e.g., `lsl_dev_128104_0001_fr` Segment `#4` where `v1` had `cer = 0.5714`, `flags = ["content"]`), `RepairPolicy.decide()` selects `REGENERATE_TTS`, synthesizes `seg_004_v2.wav` with perturbed seed and length scale, verifies `cer = 0.0000` (`flags = []`), commits `active_version = 2`, and logs the `RepairAction` row in SQLite.
 6. **Timeline Reconstruction & Export (`pipeline/reconstruct.py`):**
    - `reconstruct_timeline()` concatenates the active segment WAVs (`v1` or `v2`) with `-18 dBFS` RMS normalization and `10 ms` cosine fades into `storage/exports/{id}/{id}_hi.wav`, and `write_srt()` writes `storage/exports/{id}/{id}_hi.srt`. Project transitions to `COMPLETED`.
@@ -141,7 +141,7 @@
    ```bash
    PYTHONPATH=. .venv/bin/python cli.py run datasets/derived/phase1_dev_wavs/fleurs_en_val_1548.wav --tgt hi --project-id demo_live_hi
    ```
-   Show the JSON output with `duration_s = 6.54`, `out_duration_s = 7.81`, `cer = 0.036`, and `status = COMPLETED`.
+   Show the JSON the run prints (do not quote pre-recorded numbers; audit F-02).
 2. **Browser — Interactive Studio & Validation Gate (90s):**
    - Open `http://127.0.0.1:8000/`.
    - Upload a spoofed `.txt`-as-`.wav` file → show immediate `HTTP 415 [INVALID_SIGNATURE]` red banner (`R1`, `R9`).
@@ -175,3 +175,4 @@
 
 If presenting as a **solo project**, the student presents all sections: Problem & Literature Gap (Slides 2–4), System Architecture & Module-1/Module-2 Design (Slides 5–9), Live Demo & Checkpoints C1–C3 (Slides 10–12), Testing, Empirical Metrics & Bugs Fixed (Slides 13–15), and Phase-2 Direction A′ Plan (Slide 16).
 *(If presenting with a partner, Speaker 1 covers Literature, Module-1 Pipeline, and Datasets; Speaker 2 covers Module-2 Selective Repair, FastAPI Studio, Testing/Metrics, and Phase-2 Direction A′).*
+
