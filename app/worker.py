@@ -370,7 +370,8 @@ def regenerate_single_segment(
 
         target_lang = prow["target_lang"]
         tts_provider = prow["tts_provider"]
-        text_edited = new_tgt_text is not None or (srow["status"] == "TEXT_EDITED")
+        # REPRO (bugs.md #2): pre-fix check re-introduced on throwaway branch.
+        text_edited = bool(new_tgt_text and new_tgt_text.strip() != srow["tgt_text"].strip())
         tgt_text = (new_tgt_text if new_tgt_text is not None else srow["tgt_text"]).strip()
         if not tgt_text:
             raise ValueError("Target translation text cannot be empty")
