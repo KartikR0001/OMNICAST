@@ -1,0 +1,75 @@
+# OMNICAST Research Log
+
+Chronological, append-only. Each entry: date, phase, action, evidence/output location.
+
+## 2026-11-07 — Phase 0 start
+- Environment audit: Apple M3 Pro (12 cores), 18 GB unified memory, no CUDA GPU (MPS only), ~526 GB free disk. ffmpeg and Docker NOT installed. Python 3.9.6 (system), uv available, Node v24.13.0.
+- Implication: no large-model fine-tuning; inference limited to models that run on CPU/MPS within ~18 GB; experiments must be sized accordingly.
+- Literature + dataset + model reconnaissance launched (6 parallel streams). Raw outputs: research/literature_review/raw/.
+
+## 2026-11-07 — Stream 4 (adaptive repair / novelty adversary) complete
+- 28 papers, all marked VERIFIED by the stream. Output: research/literature_review/raw/stream4_adaptive_repair.{csv,md}.
+- Independent spot-check (lead researcher, WebFetch of arXiv/ISCA abstract pages):
+  - Vox-Evaluator (arXiv:2510.20210): CONFIRMED detect-erroneous-segment → mask → regenerate. Iteration count and WER figures (7.56→5.11) are NOT on the abstract page; taken from the stream's full-text read, not re-checked.
+  - LACI "Taming Long-form Text-to-Speech" (arXiv:2609.16989, 15 Sep 2026): CONFIRMED error monitoring + rollback; worst-of-N WER 35.2%→3.4% on >1500-word prompts (Qwen3-TTS-0.6B) per abstract.
+  - AuDirector (Interspeech 2026): CONFIRMED closed-loop audit-and-regenerate of defective audio in long-form narratives; no translation in abstract.
+- Consequence: Direction A as originally stated ("detect defective segments, regenerate selectively, verify") is CONFIRMED OVERLAP. Candidate narrowed contribution under evaluation: budget-constrained, cross-stage action selection (TTS regen vs retranslate vs rechunk/realign vs human deferral) driven by stage attribution + evaluator uncertainty, for long-form multilingual dubbed speech; selection and evaluation evaluators must come from disjoint model families (Yu & Kang 2026 confound).
+
+## 2026-11-07 — Stream 1 (long-form speech generation) complete
+- 25 papers, all marked VERIFIED by the stream. Output: research/literature_review/raw/stream1_longform.{csv,md}.
+- Independent spot-check: LFSBench = "Comprehensive Benchmarking of Long-Form Speech Generation in Diverse Scenarios" (Pan et al., Findings of ACL 2026, pp. 2365–2400, DOI 10.18653/v1/2026.findings-acl.112). CONFIRMED via ACL Anthology: 1,101 samples, 17 scenarios, 7 automated metrics. Language coverage (stream reports zh+en only) NOT stated on abstract page — not re-checked.
+- Direction B (cross-segment consistency) for monolingual TTS: CONFIRMED OVERLAP (MagpieTTS-LF, context-aware memory TTS, LFSBench timbre consistency). Residual: cross-lingual, timing-constrained continuity.
+- Direction C: weak evidence both ways in this stream.
+- Stream 1 independently converges with Stream 4: defensible claim is the multi-evaluator, multi-action, cost-aware policy, not detect-and-regenerate per se.
+
+## 2026-11-07 — Stream 3 (quality evaluation / QC) complete
+- 38 papers, all marked VERIFIED by the stream; "SpeechMOS" dropped (no paper found). Output: research/literature_review/raw/stream3_quality_eval.{csv,md} incl. evaluator-requirements table.
+- Independent spot-check: TTSDS2 (arXiv:2506.19441) Table 3 Spearman-with-MOS values re-read from arXiv HTML — CONFIRMED exactly (e.g., UTMOS 0.51/0.47/-0.12/-0.02; NISQA 0.05/0.05/-0.32/-0.29; SQUIM MOS 0.68/0.48/0.62/0.57).
+- Design consequences:
+  1. MOS predictors are NOT valid as per-segment naturalness scores (esp. non-English, near-human TTS). Do not use them as continuous policy inputs; at most as gross-defect flags. Naturalness claims require human listening tests.
+  2. Policy inputs should be thresholded defect detectors: ASR round-trip CER (skips/hallucination), CometKiwi/xCOMET (critical MT errors; detection ok, span localization weak), windowed speaker similarity (voice switches), DNSMOS (noise/artifacts).
+  3. Thresholds calibrated per language/voice on dev data only; uncertain cases → HUMAN_REVIEW.
+  4. Final evaluation must use an ASR family disjoint from the one used inside the policy, plus human checks.
+  5. Candidate secondary contribution: validating segment-level detector reliability for non-English long-form dubbed speech.
+
+## 2026-11-07 — Stream 6 (model audit) complete
+- 58 rows, code vs weights licences separated. Output: research/literature_review/raw/model_audit.{csv,md}. Documentation-only; no weights downloaded or run.
+- Independent spot-check (HF cards):
+  - ai4bharat/indic-conformer-600m-multilingual: MIT CONFIRMED; card recommends successor "Indic-Transcribe" (bodhan-ai namespace, 25 languages) — CONFIRMED. Bodhan licence terms (Indic Open Model License v1.0) NOT re-checked; stream read only the card summary → treat as UNVERIFIED until full text read.
+  - maya-research/maya2-native: Apache-2.0, release 1.0 dated 2026-10-25, 11 Indic + English, zero-shot/cross-lingual cloning, NO watermark — CONFIRMED. Card states NVIDIA CUDA 12.8 required and does NOT establish CPU/MPS support → NOT runnable on this machine without unverified ports.
+- Hardware-driven consequences: the TTS options that run on Apple Silicon are limited; TTS choice must be settled by a real pilot, not documentation. NC-licensed weights (NLLB, SeamlessM4T v2, MMS, F5-TTS, CometKiwi, xCOMET, XTTS-v2) acceptable for academic research only; flag for any product use.
+- Evaluator-independence note: Maya 2 uses ECAPA internally → do not use ECAPA as the speaker-similarity evaluator for Maya 2 outputs.
+
+## 2026-11-07 — Stream 5 (dataset feasibility) complete
+- No audio downloaded. Outputs: datasets/registry/dataset_feasibility.csv, datasets/documentation/dataset_feasibility_report.md.
+- Status: USABLE — FLEURS, MLS, LibriSpeech, LibriSpeech-Long, LibriTTS, LibriTTS-R, AMI(+BUT RTTMs). USABLE_WITH_CONDITIONS — Common Voice (Mozilla Data Collective only; no re-hosting/re-identification), IndicVoices (auto-approved gate), IndicVoices-ST (English side mined/MT → NOT usable as reference translations), mTEDx (CC BY-NC-ND). UNVERIFIED — CoVoST 2 (needs CV v4 audio, not listed on MDC; CC0 vs CC BY-NC 4.0 conflict; script loader unsupported). BLOCKED — VoxConverse (audio not available), IndicVoices-R (licence conflict).
+- Brief claims: CV Scripted v27.0 / Spontaneous v5.0 (2026-09) VERIFIED by stream. IndicVoices 23.7K h / 11.2K h transcribed (23 Dec 2025) VERIFIED by stream.
+- Independent spot-checks (lead researcher):
+  - VoxConverse official page text contains "not available on this website" — CONFIRMED BLOCKED (audio).
+  - IndicVoices-R: HF API tag license:cc-by-4.0, gated=auto — CONFIRMED. AIKosh listing (aikosh.indiaai.gov.in/home/datasets/details/indicvoices_r.html) reported as CC BY-ND 4.0 via search result; conflict CONFIRMED. Status remains BLOCKED until written confirmation from AI4Bharat. Not resolved by choosing the permissive licence.
+- Leakage note: LibriSpeech / LibriTTS / LibriTTS-R / LibriSpeech-Long share dev/test speakers and chapters → every TTS speaker prompt must carry provenance; prompts must not come from the same chapter as the evaluated text.
+- Consequence for experiments: CoVoST 2 unavailable in practice → multilingual S2TT with human references will use FLEURS (n-way parallel, sentence id join).
+
+## 2026-11-07 — Stream 2 (dubbing / S2ST / S2TT) complete
+- 41 papers, all marked VERIFIED by the stream. Output: research/literature_review/raw/stream2_dubbing_s2st.{csv,md}.
+- Independent spot-checks (ACL Anthology abstract pages):
+  - HW-TSC "Pause-Aware Automatic Dubbing using LLM and Voice Cloning" (IWSLT 2024, pp. 12–16): CONFIRMED "rerank multiple results based on LSE-D and CER". Candidate count (4), BLEU 46.37→38.13, and CER-not-worse acceptance rule are from the stream's full-text read — NOT re-checked.
+  - "Benchmarking Speech-to-Speech Translation Models" (Koudounas et al., Findings EMNLP 2026): CONFIRMED 46 metrics / 8 dimensions / 10 language pairs / FLEURS+CVSS. The limitations-section statement on long-form drift is NOT on the abstract page — NOT re-checked.
+
+## 2026-11-07 — Phase 0 synthesis
+- Merged literature matrix: research/literature_review.csv (119 unique, all VERIFIED; 90 peer-reviewed, 24 preprint, 5 unknown) via scripts/merge_literature.py.
+- Deliverables written: research/literature_review.md, research/related_work.md, research/research_gap.md, research/PHASE0_VERDICT.md.
+- Decision: original Direction A is NOT novel as stated. Recommended contribution A′ = attribution-driven heterogeneous cross-stage correction under a compute budget, with oracle-substitution ground truth (FLEURS gold transcripts + n-way human translations).
+- Verdict: CONDITIONAL GO, gated on G-1 TTS feasibility, G-2 defect census, G-3 novelty re-check, G-4 human-eval availability (thresholds pre-declared in PHASE0_VERDICT.md §9).
+
+## 2026-11-07 — Phase 0b (environment, acquisition, pilot harness)
+- ffmpeg 9.0.2 from conda-forge into .tools/ffmpeg (Homebrew absent; sudo not available). Python 3.12 uv env (uv.lock). Chatterbox TTS isolated in .tools/envs/chatterbox (py3.11, torch 2.6.0).
+- LibriSpeech-Long v0_1 acquired: GCS MD5 match; 960/960 FLAC decoded; durations match durations.tsv (±0.05 s); 16 kHz; no duplicate audio/text; dev/test speaker-disjoint; test-clean 270 files / 14.822 h. 33 files flagged possible_clipping (peak ≥ 0.999) — informational.
+- FLEURS parquet (rev 70bb2e8…) downloading; every completed file matches HF LFS SHA-256. speaker_id NOT released in this distribution → NULL in manifest.
+- Code: ai/ wrappers (WhisperMLX, MMS-CTC held-out, NLLB, Chatterbox worker/client), experiments/runlog.py (immutable run dirs, worktree tree hash), script-safe normaliser (keeps Indic matras), 7 unit tests passing, DATA_GOVERNANCE.md.
+- XTTS-v2 NOT installed: requires owner acceptance of CPML (non-commercial, covers outputs).
+
+## 2026-11-07 — Supervisor-provided papers
+- Received 5 PDFs (4 unique; LongSpeech duplicated). Venues verified: LongSpeech arXiv 2601.13539 (comment "ICASSP 2026"; data not yet released); WhisperX Interspeech 2023 pp. 4489–4493 DOI 10.21437/Interspeech.2023-78; MultiAct ICASSP 2026 (arXiv 2602.06765); ZeST IEEE Access 13:8638–8648 DOI 10.1109/ACCESS.2025.3527012.
+- Analysis: research/literature_review/guide_papers_analysis.md. Design changes: WhisperX VAD cut&merge for long-form ASR; IER/5-gram-dup detectors; ZeST Table 3 cited as corpus-level stage-substitution precedent for G2; WhisperX states non-English word alignment unevaluated → strengthens G7.
+- Launched stream 7 (G-3 novelty re-check, citation crawl) and stream 8 (long-form ST datasets with human references + long-form ST literature).

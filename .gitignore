@@ -1,0 +1,26 @@
+# Data, audio, weights and secrets never go in git
+data/
+datasets/raw/
+datasets/cache/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.mp4
+*.pt
+*.bin
+*.safetensors
+*.onnx
+.env
+.env.*
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
+.tools/
+logs/
+*.incomplete
+*.part
+.pytest_cache/
+.cache/
+.coverage
