@@ -2,6 +2,9 @@
 
 All three incremental checkpoints are tagged in git with real execution logs, audio/SRT outputs, and 2× Retina Playwright screenshots.
 
+
+> **Dates (audit F-09, owner decision D3(b)).** All checkpoints were committed on the same day: C1 `2026-11-07 14:35 +0530`, C2 `2026-11-07 15:00 +0530`, C3 `2026-11-07 15:07 +0530` (git commit times; the Phase-0 commit is `2026-11-07 13:53 +0530`). Implementation was compressed into a single sprint; no week-by-week timeline is claimed. The Planned %/Actual % columns are self-assessed and have no weight table (audit F-16, open).
+
 | Checkpoint | Git Tag | Commit Hash | Planned % | Actual % | Scope Completed | Evidence Artifacts |
 |---|---|---|---|---|---|---|
 | **C1** | `checkpoint-c1` | `5d91cc1` | `32%` | `32%` | Module-1 end-to-end (`pipeline/ingest.py`, `pipeline/segmenter.py`, `pipeline/reconstruct.py`, `ai/registry.py`, `ai/tts/mms_tts.py`, `cli.py`) running on `fleurs_en_val_1548.wav` for Hindi (`hi`) and French (`fr`). | [`c1_cli_run.png`](file:///Users/kartik0003/Desktop/OMNICAST/review/phase1/screenshots/c1/c1_cli_run.png), [`c1_hi.log`](file:///Users/kartik0003/Desktop/OMNICAST/review/phase1/screenshots/c1/c1_hi.log), [`c1_fr.log`](file:///Users/kartik0003/Desktop/OMNICAST/review/phase1/screenshots/c1/c1_fr.log), [`c1_fleurs1548_hi_hi.wav`](file:///Users/kartik0003/Desktop/OMNICAST/review/phase1/screenshots/c1/c1_fleurs1548_hi_hi.wav), [`c1_fleurs1548_fr_fr.wav`](file:///Users/kartik0003/Desktop/OMNICAST/review/phase1/screenshots/c1/c1_fleurs1548_fr_fr.wav) |

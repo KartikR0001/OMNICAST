@@ -191,7 +191,7 @@ def build_report_docx() -> None:
         ["R12", "Modularity & config-driven selection: all AI models implement uniform ComponentResult interfaces and are selected/configured via config/models.yaml and ModelRegistry.", "Non-Functional", "Must-Have (P0)"],
     ]
     _populate_docx_table(doc.tables[2], req_rows, font_size_pt=8.5)
-    orig_p[8].text = f"Evidence: {LIT['total']}-paper literature catalog (research/literature_review.csv), MODEL_CARDS.md, and design/requirements.md (Weeks 1–2)."
+    orig_p[8].text = f"Evidence: {LIT['total']}-paper literature catalog (research/literature_review.csv), MODEL_CARDS.md, and design/requirements.md (template: Week 2; actual: {T_PHASE0}, commit 9d3e75e)."
 
     # Section 2.1 System Design (P10)
     orig_p[10].text = ""
@@ -296,15 +296,15 @@ def build_report_docx() -> None:
                 ]
             )
     _populate_docx_table(doc.tables[4], trace_rows, font_size_pt=8.5)
-    orig_p[15].text = "Evidence: design/system_design.md, design/detailed_design.md, design/design_decisions.md, design/traceability.csv, and 7 rendered diagrams in design/v1/ and design/as_built/ (Weeks 4–6)."
+    orig_p[15].text = f"Evidence: design/system_design.md, design/detailed_design.md, design/design_decisions.md, design/traceability.csv, and 7 rendered diagrams in design/v1/ and design/as_built/ (template: Weeks 4 and 6; actual: {T_DESIGN}, commit 426be7a)."
 
     # Section 3.1 Progress Against Checkpoints (P17 + TBL05 + P18 screenshots)
     orig_p[17].text = ""
     r = orig_p[17].add_run("3.1 Progress Against Checkpoints (C1, C2, C3) — ")
     r.bold = True
     orig_p[17].add_run(
-        "Development progressed across three git-tagged checkpoints (checkpoint-c1 at 5d91cc1, checkpoint-c2 at e2e3fb2, "
-        "and checkpoint-c3 at 71a9bdc). Table 5 summarizes target vs. actual completion and working deliverables."
+        f"Development progressed across three git-tagged checkpoints: checkpoint-c1 at 5d91cc1 ({T_C1}), checkpoint-c2 at "
+        f"e2e3fb2 ({T_C2}) and checkpoint-c3 at 71a9bdc ({T_C3}). " + SPRINT_NOTE + " Table 5 summarizes each checkpoint."
     )
     cp_rows = [
         [
@@ -429,7 +429,7 @@ def build_report_docx() -> None:
         "(3) Pre-ffprobe Magic-Byte Header Verification (pipeline/ingest.py): Added explicit magic-byte checks before ffprobe "
         "so spoofed .txt-as-.wav files deterministically return HTTP 415 INVALID_SIGNATURE."
     )
-    orig_p[22].text = "Evidence: review/phase1/checkpoints.md, review/phase1/improvement.md, review/phase1/deviations.md, and screenshots in review/phase1/screenshots/{c1,c2,c3}/ (Weeks 8–14)."
+    orig_p[22].text = f"Evidence: review/phase1/checkpoints.md, review/phase1/improvement.md, review/phase1/deviations.md, and screenshots in review/phase1/screenshots/{{c1,c2,c3}}/ (template: Weeks 8, 10 and 14; actual: C1 {T_C1}, C2 {T_C2}, C3 {T_C3})."
 
     # Section 4.1 Testcase Design (P24 + TBL06)
     orig_p[24].text = ""
@@ -525,21 +525,19 @@ def build_report_docx() -> None:
         "dev-clean jobs (128104_0001.flac, 64.90s), Module-2 automatically detected and repaired Segment #4 on lsl_dev_128104_0001_fr "
         "(reducing CER from 0.5714 to 0.0000 on v2) and resolved the PATCH/regenerate state hand-off bug (Bug 2)."
     )
-    orig_p[29].text = "Evidence: review/phase1/junit.xml, review/phase1/test_report.txt, review/phase1/coverage.txt, review/phase1/testcases.csv, review/phase1/bugs.md, and review/phase1/integration.md (Weeks 10–14)."
+    orig_p[29].text = f"Evidence: review/phase1/junit.xml, review/phase1/test_report.txt, review/phase1/coverage.txt, review/phase1/testcases.csv, review/phase1/bugs.md, review/phase1/bug_evidence/, and review/phase1/integration.md (template: Weeks 10, 12 and 14; actual: test suite at C3 {T_C3}; bug reproductions re-captured after the audit)."
 
     # Section 5.1 Individual Contribution (P31)
     orig_p[31].text = ""
     r = orig_p[31].add_run("5.1 Individual Contribution — ")
     r.bold = True
     orig_p[31].add_run(
-        "Kartik Raghuvanshi personally designed, implemented, and verified the complete Phase-1 system: "
-        f"(Weeks 1–3) {LIT['total']}-paper literature survey including the {LIT['guide_provided']} guide papers, SHA-256-verified dataset acquisition "
-        "(10 FLEURS shards + LibriSpeech-Long dev-clean), split-hygiene manifests, and Bug 1 fix in experiments/runlog.py; "
-        "(Weeks 4–6) requirements R1–R12, v1 architecture/DFD/UML/flowchart diagrams, and E0 pilot benchmark; "
-        "(Weeks 7–10) Module-1 media pipeline (pipeline/ingest.py, segmenter.py, reconstruct.py), Module-2 quality detectors "
-        "and verified selective repair engine (quality/detectors.py, policy.py, repair.py), and ModelRegistry caching (11.32x speedup); "
-        "(Weeks 11–14) FastAPI + HTML5 Canvas waveform review studio (app/), unified CLI (cli.py), 42-job integration benchmark, "
-        "Bug 2 fix, and the 32-test automated pytest suite (86% statement coverage)."
+        "Kartik Raghuvanshi designed, implemented and verified the Phase-1 system. Dates are git commit times "
+        f"(owner decision D3(b)): Phase-0 literature survey, dataset acquisition and manifests ({T_PHASE0}); "
+        f"requirements and v1 design pack ({T_DESIGN}); Module-1 pipeline and CLI, checkpoint C1 ({T_C1}); "
+        f"Module-2 detectors, Policy v0 and verified repair with the dev integration batch, checkpoint C2 ({T_C2}); "
+        f"FastAPI review studio and automated test suite, checkpoint C3 ({T_C3}); original review pack ({T_REVIEW}). "
+        + SPRINT_NOTE
     )
 
     # Section 5.2 Phase-2 Pending-Work Plan (P32 + TBL08)
@@ -555,31 +553,31 @@ def build_report_docx() -> None:
             "WP0: Adversarial novelty re-check of A′ (gate G-3)",
             "High (P0)",
             "Documented 2025–2026 search (Semantic Scholar, arXiv, ACL Anthology, ISCA, IEEE, OpenReview) plus citation crawl from Vox-Evaluator, AuDirector and LACI; re-scope the claim around whatever remains open.",
-            "Phase-2 start",
+            "Phase-2, planned (1st)",
         ],
         [
             "WP1: Oracle Stage-Substitution Dataset & True Fault Attribution Labels (~10%)",
             "High (P0)",
             "On FLEURS validation parallel clips, substitute gold ASR transcript (gold_en) and gold translation (gold_hi, gold_fr) one stage at a time to measure marginal ΔCER and ΔchrF, producing ground-truth stage-fault labels (e_ASR, e_MT, e_TTS).",
-            "Phase-2 Weeks 1–3",
+            "Phase-2, planned (2nd)",
         ],
         [
             "WP2: Learned Stage-Attribution Classifier vs. Rule-Based Policy v0 (~8%)",
             "High (P0)",
             "Train a lightweight calibrated classifier over detector features (D1–D4, ASR log-probs, NLLB token entropy, length ratio) to predict fault stage and compare precision/recall/F1 against Phase-1 Rule-Based Policy v0.",
-            "Phase-2 Weeks 4–6",
+            "Phase-2, planned (3rd)",
         ],
         [
             "WP3: Budgeted Selective-Repair Knapsack Policy (~6%)",
             "High (P0)",
             "Formulate episode-level selective repair under compute budget B (max retry seconds per minute of audio), prioritizing segments with highest expected ΔQ / cost ratio.",
-            "Phase-2 Weeks 7–9",
+            "Phase-2, planned (4th)",
         ],
         [
             "WP4: Held-Out Test Split Evaluation & Ablation Study (~6%)",
             "High (P0)",
             "Unfreeze FLEURS test and LibriSpeech-Long test-clean for a single pre-registered evaluation of A′ against the PHASE0_VERDICT §5.1 baselines (fixed cascade, uniform best-of-N with ASR verifier, full regeneration, single-action repair = Policy v0) plus random selection at matched budget and an oracle upper bound.",
-            "Phase-2 Weeks 10–12",
+            "Phase-2, planned (5th)",
         ],
     ]
     _populate_docx_table(doc.tables[8], p2_rows, font_size_pt=8.5)
@@ -626,6 +624,9 @@ def build_report_docx() -> None:
         "stage-attribution classifier (predicting ASR vs. MT vs. TTS fault cause), budgeted knapsack repair policy, and single-shot "
         "evaluation on held-out FLEURS test and LibriSpeech-Long test-clean splits."
     )
+
+    orig_p[41].text = ("Evidence: Phase-2 pending-work plan document (template: Week 14; actual: this report, "
+                       "Table 8); structured viva (template: Week 16; actual: not yet held).")
 
     # Table 9 Declaration signatures
     t9 = doc.tables[9]
@@ -758,6 +759,21 @@ TEST_SPLIT_STATEMENT = (
     "stored in fleurs.csv. No tuning or evaluation used test data. Since the audit, test rows live only in "
     "datasets/manifests/locked/ (ids + checksums) and transcripts load only inside experiments/run_final.py."
 )
+
+def _gt(rev: str) -> str:
+    """Commit time of `rev` from git (audit F-09: dates come from the repository, never typed)."""
+    import subprocess
+
+    return subprocess.run(["git", "show", "-s", "--format=%ad", "--date=format:%Y-%m-%d %H:%M", rev + "^{commit}"],
+                          cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+# Real dates for each phase (owner decision D3(b)): every commit of the project is dated 2026-11-07.
+T_PHASE0, T_DESIGN = _gt("9d3e75e"), _gt("426be7a")
+T_C1, T_C2, T_C3 = _gt("checkpoint-c1"), _gt("checkpoint-c2"), _gt("checkpoint-c3")
+T_REVIEW = _gt("78385aa")
+SPRINT_NOTE = (f"Implementation was compressed into a single sprint: every commit from Phase-0 ({T_PHASE0}) "
+               f"to the original review pack ({T_REVIEW}) is dated on the same day.")
 
 CITATIONS_CSV = ROOT / "research" / "citation_table_verified.csv"
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
@@ -934,15 +950,15 @@ def build_presentation_pptx() -> None:
     # Slide 7: Implementation Progress
     s7 = prs.slides[6]
     _set_shape_text(s7.shapes[3], footer_str, font_size_pt=10)
-    _set_shape_text(s7.shapes[4], "Checkpoint C1 (tag: checkpoint-c1, 5d91cc1): Module-1 Pipeline", font_size_pt=14, bold=True)
+    _set_shape_text(s7.shapes[4], f"Checkpoint C1 (checkpoint-c1, 5d91cc1; actual {T_C1}): Module-1 Pipeline", font_size_pt=14, bold=True)
     _set_shape_text(s7.shapes[5], "target: 32%  |  actual: 32%", font_size_pt=14, bold=True)
-    _set_shape_text(s7.shapes[8], "Checkpoint C2 (tag: checkpoint-c2, e2e3fb2): Module-2 + 42-Job Batch", font_size_pt=14, bold=True)
+    _set_shape_text(s7.shapes[8], f"Checkpoint C2 (checkpoint-c2, e2e3fb2; actual {T_C2}): Module-2 + Dev Batch", font_size_pt=14, bold=True)
     _set_shape_text(s7.shapes[9], "target: 54%  |  actual: 54%", font_size_pt=14, bold=True)
-    _set_shape_text(s7.shapes[12], "Checkpoint C3 (tag: checkpoint-c3, 71a9bdc): Web Studio + 32 Tests", font_size_pt=14, bold=True)
+    _set_shape_text(s7.shapes[12], f"Checkpoint C3 (checkpoint-c3, 71a9bdc; actual {T_C3}): Web Studio + Tests", font_size_pt=14, bold=True)
     _set_shape_text(s7.shapes[13], "target: 70%  |  actual: 70%", font_size_pt=14, bold=True)
     _set_shape_text(
         s7.shapes[16],
-        "Working across C1→C3: C1 CLI dubbing (hi/fr) → C2 D1–D4 detectors, Policy v0, v1→v2 repair & rollback on 20 FLEURS clips + 64.9s LibriSpeech-Long → C3 FastAPI waveform studio, 32/32 tests (86% cov).",
+        SPRINT_NOTE + " C1 CLI dubbing (hi/fr) → C2 detectors, Policy v0 and verified repair on the dev batch → C3 FastAPI waveform studio and test suite.",
         font_size_pt=11.5,
     )
     _set_speaker_notes(
@@ -1022,28 +1038,29 @@ def build_presentation_pptx() -> None:
     _set_shape_text(s11.shapes[3], footer_str, font_size_pt=10)
     _set_shape_text(
         s11.shapes[6],
-        "Kartik Raghuvanshi (Solo Developer — 100% of Phase-1):\n"
-        f"• Weeks 1–3: {LIT['total']}-paper survey (incl. {LIT['guide_provided']} guide papers), SHA-256 dataset acquisition (10 FLEURS shards + LibriSpeech-Long dev-clean), split-hygiene guards, Bug 1 fix.\n"
-        "• Weeks 4–6: Requirements R1–R12, 7 Mermaid diagrams (design/v1/), E0 pilot benchmark.\n"
-        "• Weeks 7–10: Module-1 pipeline (ingest, segmenter, reconstruct), Module-2 detectors D1–D4 + Policy v0 + verified repair, ModelRegistry caching (11.32x speedup).\n"
-        "• Weeks 11–14: FastAPI waveform studio, CLI, 42-job dev integration batch, Bug 2 fix, 32-test suite (86% coverage).",
+        "Kartik Raghuvanshi (solo developer). Dates = git commit times:\n"
+        f"• Phase-0 literature, datasets, manifests: {T_PHASE0}\n"
+        f"• Requirements + v1 design pack: {T_DESIGN}\n"
+        f"• C1 Module-1 pipeline + CLI: {T_C1}   • C2 Module-2 + dev batch: {T_C2}\n"
+        f"• C3 FastAPI studio + test suite: {T_C3}\n"
+        "• " + SPRINT_NOTE,
         font_size_pt=11.5,
     )
     s11_rows = [
         [
             "WP1: Oracle Stage-Substitution Dataset (~10%)",
             "Substitute gold_en & gold_hi/fr on FLEURS val to measure marginal ΔCER/ΔchrF and label true stage faults (e_ASR, e_MT, e_TTS).",
-            "Phase-2 Weeks 1–4",
+            "Phase-2, planned (2nd)",
         ],
         [
             "WP2: Learned Stage-Attribution Classifier (~10%)",
             "Train calibrated classifier on D1–D4 + model confidence features to beat Rule-Based Policy v0 precision/recall.",
-            "Phase-2 Weeks 5–8",
+            "Phase-2, planned (3rd)",
         ],
         [
             "WP3: Budgeted Knapsack Repair & Held-Out Test (~10%)",
             "Optimize expected ΔQ/cost under budget B and run single-shot evaluation on FLEURS test & LibriSpeech-Long test-clean.",
-            "Phase-2 Weeks 9–12",
+            "Phase-2, planned (4th–5th)",
         ],
     ]
     _fill_pptx_table(s11.shapes[7].table, s11_rows, font_size_pt=9.5)

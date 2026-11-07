@@ -110,3 +110,6 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 - Note: the old manifests with test transcripts remain in git history (commits ≤ f4faef7); history is not rewritten.
 - **Disclosed incident (audit 20261107-1544):** the independent auditor printed the first 40 characters of one FLEURS en_us test transcript (row fleurs/en_us/test/00000) while inspecting the manifest schema. No further test content was read, and the text was not used anywhere downstream (no threshold, model, metric or document depends on it).
 - This remediation session did not open, print or use any test transcript; the old open manifests were overwritten by the rebuild, not parsed.
+
+## 2026-11-07 — F-09 fixed ("Weeks 1–14" timeline)
+- Owner decision D3(b). Report/slides now show real dates read from git at build time; template week labels remain only where the template prints them, annotated "actual: <commit time>". Slide 7 states that implementation was compressed into a single sprint. Owner will inform the guide before the review.

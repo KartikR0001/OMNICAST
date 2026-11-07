@@ -1,3 +1,5 @@
+> Draft, not used in the generated report. Week numbers below are Phase-2 planning targets, not dates of completed work (audit F-09).
+
 # 5.2 Phase-2 Research and Engineering Plan (Direction A′)
 
 With the Phase-1 engineering foundation, rule-based repair policy v0, and dataset manifests locked at `checkpoint-c3`, Phase-2 focuses on our core scientific contribution (**Direction A′: Learned Stage-Attribution and Budget-Constrained Selective Repair**):
