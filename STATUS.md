@@ -22,12 +22,11 @@ Last updated: 2026-11-07
 
 ---
 
-## Gate G-1 (TTS Feasibility — E0 Pilot & Phase-1 Dev Batch Verdict)
-- **Status:** `RESOLVED & VERIFIED`
-- **Empirical Findings (`experiments/results/metrics.json` & `review/phase1/pilot_metrics.json`):**
-  1. `ChatterboxTTS` (`ResembleAI/chatterbox` in `.venv-tts`): Combined peak RSS `8.523 GB` (`5.265 GB` main + `3.258 GB` worker, well within the `18 GB` budget). However, mean synthesis time is `31.63s` (`RTF = 3.81`) for Hindi and `47.35s` (`RTF = 3.07`) for French, and French sentences `1514` and `1531` exhibited alignment token-`6486` repetition loops (`dur_ratio = 3.52` and `4.80`, `inloop CER = 86.5%` and `134.3%`).
-  2. `MMSTTS` (`facebook/mms-tts-hin`, `facebook/mms-tts-fra`, non-autoregressive VITS): Synthesizes in `0.48s–0.73s` (`RTF ≈ 0.09`) with zero alignment tail loops (`mean CER = 9.90%` in Hindi, `5.92%` in French across 20 `FLEURS validation` clips).
-  3. **Engineering Verdict:** Set `MMSTTS` as the default batch TTS provider in `config/models.yaml` while retaining `ChatterboxTTS` in `ModelRegistry` as a selectable zero-shot voice-cloning engine, and use `ModelRegistry` warm caching (`11.32×` end-to-end speedup: `53.578s → 4.734s`).
+## Gate G-1 (TTS feasibility)
+- **Status: NOT MET — cloning** (owner decision D2(a), 2026-11-07, audit finding F-06). Previously recorded here as "RESOLVED & VERIFIED"; that was wrong.
+- **Pre-declared criterion (PHASE0_VERDICT.md §9, verbatim):** "At least one speaker-conditioned TTS covering ≥2 of {hi, fr, de, es} runs locally, with measured RTF making the E4 budget fit in ≤ ~72 h total compute"
+- **Why not met:** the only speaker-conditioned TTS piloted, Chatterbox (E0, `experiments/results/20261107T083326Z_E0_pilot/`), showed repetition loops on French and no E4 compute-budget estimate was produced. The Phase-1 default, MMS-TTS (`facebook/mms-tts-*`), is not speaker-conditioned (`ai/tts/mms_tts.py`: `prompt_used: False`).
+- **Consequence:** Phase-1 continues with non-cloning TTS. Voice cloning moves to Phase-2.
 
 ---
 

@@ -97,3 +97,6 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 ## 2026-11-07 — F-05 fixed ("Phase-1 closes Gaps 1 & 2")
 - Report/slides now state: Phase-1 implements a rule-based detect → verify → repair baseline that overlaps Vox-Evaluator, AuDirector and LACI; A′ is Phase-2 work. No Phase-1 novelty claim.
 - Phase-2 plan gains WP0 (adversarial novelty re-check, gate G-3) and the baselines the audit found missing from the report plan: uniform best-of-N with ASR verifier, full regeneration, random selection at matched budget, oracle upper bound.
+
+## 2026-11-07 — F-06 fixed (G-1 marked "RESOLVED & VERIFIED")
+- Owner decision D2(a): Gate G-1 recorded as NOT MET — cloning. Criterion unchanged and quoted verbatim. Phase-1 continues with non-cloning MMS-TTS; voice cloning is Phase-2 work.

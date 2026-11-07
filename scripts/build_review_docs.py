@@ -275,7 +275,7 @@ def build_report_docx() -> None:
         "for D1 intelligibility checking to prevent shared-bias blind spots and unnecessary English-biased decoding on Hindi/French TTS. "
         "(3) SQLite WAL + Immutable Versioned Segment Files (seg_NNN_vK.wav) vs. In-Place Overwrite: We rejected overwriting "
         "segment WAVs on retry so failed repair candidates can be rolled back in O(1) pointer updates while preserving "
-        "every version on disk for auditability."
+        "every version on disk for auditability. " + G1_VERDICT
     )
 
     # Section 2.4 Traceability (P14 + TBL04)
@@ -725,6 +725,22 @@ GAP_SCOPE_NOTE = (
     "Phase-1 makes no novelty claim. Whether A′ is still open has not yet been re-checked by an adversarial "
     "literature search (gate G-3); that search is scheduled at the start of Phase-2."
 )
+def _g1_criterion() -> str:
+    """Gate G-1 pass condition, read verbatim from research/PHASE0_VERDICT.md §9 (audit F-06)."""
+    for line in (ROOT / "research" / "PHASE0_VERDICT.md").read_text(encoding="utf-8").splitlines():
+        if line.startswith("| G-1 "):
+            return line.split("|")[2].strip()
+    raise SystemExit("G-1 row not found in research/PHASE0_VERDICT.md")
+
+
+G1_VERDICT = (
+    "Gate G-1 (pre-declared in PHASE0_VERDICT.md §9: \"" + _g1_criterion() + "\") is NOT MET — cloning. "
+    "The only speaker-conditioned TTS piloted (Chatterbox) showed repetition loops and no E4 compute-budget estimate "
+    "was made; the Phase-1 default MMS-TTS is not speaker-conditioned. Phase-1 continues with non-cloning TTS; "
+    "voice cloning moves to Phase-2."
+)
+
+
 CITATIONS_CSV = ROOT / "research" / "citation_table_verified.csv"
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
 TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
@@ -872,12 +888,13 @@ def build_presentation_pptx() -> None:
         "• MMS-TTS VITS (RTF ~0.09) for fast deterministic batching + isolated .venv-tts JSON-RPC worker for Chatterbox.\n"
         "• Independent MMS-1B-all CTC ASR for D1 CER prevents circular Whisper self-evaluation.\n\n"
         "2. Immutable Versioned Audio + SQLite WAL:\n"
-        "• Retries write seg_NNN_v2.wav without overwriting v1; failed repairs roll back in O(1) while keeping full audit history.",
+        "• Retries write seg_NNN_v2.wav without overwriting v1; failed repairs roll back in O(1) while keeping full audit history.\n\n"
+        "3. Gate G-1: NOT MET — cloning. Phase-1 uses non-cloning MMS-TTS; voice cloning moves to Phase-2 (criterion quoted in notes).",
         font_size_pt=11.5,
     )
     _set_speaker_notes(
         s5,
-        "Walk through the 5 layers in architecture.png and explain why MMS-1B-all CTC is used as an independent evaluator.",
+        "Walk through the 5 layers in architecture.png and explain why MMS-1B-all CTC is used as an independent evaluator. " + G1_VERDICT,
     )
 
     # Slide 6: Detailed Design: Flowchart, UML, DFD
