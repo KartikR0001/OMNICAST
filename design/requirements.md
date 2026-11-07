@@ -16,3 +16,4 @@ Date: 2026-11-07
 | **R10** | Long-running pipeline jobs execute asynchronously in a background worker; `POST /api/projects` returns HTTP `202 Accepted` immediately and the API remains responsive during job execution. | Non-functional | Medium | Backend (`app/worker.py`, `app/api/projects.py`) |
 | **R11** | Strictly local inference on Apple Silicon (no external/cloud model APIs); uploaded originals are stored read-only and never overwritten; segment audio files are versioned (`seg_NNN_v1.wav`, `seg_NNN_v2.wav`). | Non-functional | High | Storage & AI (`ai/registry.py`, `pipeline/ingest.py`) |
 | **R12** | Every AI model sits behind a uniform interface (`ComponentResult`) and is configured via `config/models.yaml` and `config/quality.yaml`. | Non-functional | Medium | AI Layer (`ai/base.py`, `ai/registry.py`) |
+

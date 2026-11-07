@@ -11,3 +11,4 @@ Each diagram is authored in Mermaid (`design/v1/*.mmd`) and rendered to both `.s
 5. **UML Use Case Diagram (`uml_usecase.{mmd,svg,png}`):** Maps the Creator/Reviewer actor to the six core studio capabilities: upload media, monitor job progress, inspect flagged segments, edit translation text, trigger selective regeneration, and export deliverables.
 6. **Data Flow Diagram — Level 0 Context (`dfd_level0.{mmd,svg,png}`):** Depicts external boundaries between the Creator/Reviewer, the OMNICAST Local Studio, and the Read-Only Local Model Weights Store (`R11` zero external network inference).
 7. **Data Flow Diagram — Level 1 (`dfd_level1.{mmd,svg,png}`):** Decomposes OMNICAST into processes `1.0 Ingest` through `7.0 Export` interacting with data stores `D1 Originals` (read-only), `D2 Segments & Quality DB` (SQLite), `D3 Versioned Segment Audio`, and `D4 Repair Audit Log`.
+

@@ -30,3 +30,4 @@ eval_asr:
 memory:
   lazy_load: true
   unload_inloop_asr_before_tts: true
+

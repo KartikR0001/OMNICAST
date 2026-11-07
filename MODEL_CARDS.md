@@ -18,3 +18,4 @@ All model parameters, revision SHAs, licenses, and runtime telemetry below were 
 2. **Autoregressive Tail-Looping Defect in Zero-Shot TTS (`ChatterboxTTS`) vs. VITS (`MMSTTS`):**
    - On `en→fr` clip `flores_id=1514` (`10.26 s` source) and `flores_id=1531` (`4.44 s` source), `ChatterboxTTS` exhibited token-6486 repetition in its T3 alignment stream analyzer (`tts_steps = 904` and `534`), inflating synthesized durations to `36.12 s` (`dur_ratio = 3.52`) and `21.32 s` (`dur_ratio = 4.80`) with hallucinated speech tails (`inloop CER = 86.5%` and `134.3%`).
    - This empirical failure directly validates our **Module-2 `D1` (CER) + `D2` (Duration Ratio)** defect gates and motivates configuring `MMSTTS` (`facebook/mms-tts-*`, non-autoregressive VITS, `RTF ≈ 0.03`) as the default batch synthesis provider in `config/models.yaml` while retaining `ChatterboxTTS` as a selectable voice-cloning backend.
+

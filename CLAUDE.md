@@ -34,3 +34,4 @@ All pipeline and quality stages reuse the existing wrappers:
 
 ## 6. Evaluator Independence
 - The in-loop ASR (`WhisperMLX`, Whisper family) and the D1 round-trip quality detector ASR (`MMSCTC`, Meta MMS Wav2Vec2-CTC family) come from **disjoint model families** to prevent self-grading bias (Yu & Kang, 2026).
+

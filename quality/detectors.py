@@ -121,7 +121,7 @@ def evaluate_segment(
         x, sr = sf.read(p, dtype="float32", always_2d=False)
         if x.ndim > 1:
             x = x.mean(axis=1)
-    except Exception:  # noqa: BLE001
+    except Exception:
         flags.append("acoustic")
         return QualityReportData(
             version=version,

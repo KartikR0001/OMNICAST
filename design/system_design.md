@@ -27,3 +27,4 @@ OMNICAST is structured as a modular, single-machine architecture on Apple Silico
 5. **Model Registry & Storage Layer (`ai/registry.py`, `app/db.py`):**
    - `ModelRegistry`: Reads `config/models.yaml` (R12), instantiates wrappers lazily on first use, and supports explicit unloading to stay within the 18 GB unified memory ceiling.
    - **Data Stores:** SQLite (`omnicast.db` holding `projects`, `segments`, `quality_reports`, `repair_actions`) plus structured filesystem directories (`storage/originals/`, `storage/segments/`, `storage/exports/`).
+

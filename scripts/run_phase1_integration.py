@@ -13,7 +13,7 @@ import resource
 import shutil
 import statistics
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -29,8 +29,12 @@ from playwright.sync_api import sync_playwright
 from ai.registry import ModelRegistry
 from app.db import db_conn, init_db
 from app.models import get_project_detail
-from app.worker import create_project_from_file, regenerate_single_segment, run_pipeline_job
-from orchestration.quality.text_metrics import cer, wer
+from app.worker import (
+    create_project_from_file,
+    regenerate_single_segment,
+    run_pipeline_job,
+)
+from orchestration.quality.text_metrics import wer
 
 ROOT = Path(__file__).resolve().parent.parent
 STORAGE_DIR = ROOT / "storage"
@@ -350,7 +354,7 @@ def main() -> None:
 
     # Also execute an interactive/refinement repair on a flagged segment using gold_hi/gold_fr
     # so the repair audit log includes both autonomous rollbacks and accepted v2 commitments.
-    for ex in list(repaired_examples):
+    for ex in repaired_examples:
         pid = ex["project_id"]
         parts = pid.split("_")
         flores_id = parts[2]
@@ -487,7 +491,7 @@ def main() -> None:
 
     pilot_payload = {
         "label": "PILOT — dev split, not a research result",
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "manifest": "datasets/manifests/phase1_dev.csv",
         "splits_used": ["FLEURS en_us validation", "LibriSpeech-Long dev-clean"],
         "test_splits_touched": False,

@@ -6,11 +6,17 @@ rolls back on regression, and records an auditable RepairActionRecord for every 
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
-from quality.detectors import DEFAULT_QUALITY_CFG, QualityReportData, evaluate_segment, load_quality_config
+from quality.detectors import (
+    DEFAULT_QUALITY_CFG,
+    QualityReportData,
+    evaluate_segment,
+    load_quality_config,
+)
 from quality.policy import RepairPolicy, verify_candidate
 
 
