@@ -1,9 +1,13 @@
 """Validate acquired datasets by decoding real audio and build auditable manifests.
 
 Outputs (git-tracked, CC BY 4.0 source text with attribution in DATASET_CARDS.md):
-  datasets/manifests/<dataset>.csv           one row per audio sample (brief §5.3 columns + issues)
-  datasets/manifests/fleurs_parallel.csv     FLEURS n-way parallel text table (id, split, lang, raw_transcription)
+  datasets/manifests/<dataset>.csv           one row per NON-TEST audio sample (brief §5.3 columns + issues)
+  datasets/manifests/fleurs_parallel.csv     FLEURS n-way parallel text table, NON-TEST splits only
+  datasets/manifests/locked/<dataset>_test.csv  TEST-split rows: ids, file paths and checksums ONLY
   datasets/manifests/validation_report.json  counts, durations, sample rates, issues
+
+Test-split lock (audit finding F-08): test audio is checksummed only — never decoded — and test transcripts
+are never read here. They are loaded from the raw files only inside experiments/run_final.py.
 
 Nothing is imputed: absent metadata is written as empty (NULL) and counted.
 
@@ -50,6 +54,22 @@ def guard_rows(rows: list[dict]) -> None:
         if any(m in fp for m in FIXTURE_MARKERS) or r.get("data_class") != "REAL":
             raise FixtureInManifestError(f"non-REAL row refused: {r.get('sample_id')} ({fp}, {r.get('data_class')})")
 
+TEST_SPLITS = frozenset({"test", "test-clean", "test-other"})
+LOCKED = OUT / "locked"
+LOCKED_COLUMNS = ["sample_id", "dataset_name", "dataset_version", "file_path", "file_sha256", "source_split", "data_class"]
+
+
+def write_locked_csv(path: Path, rows: list[dict]) -> None:
+    """Test-split rows: identifiers and checksums only (no transcript, translation or audio-derived values)."""
+    for r in rows:
+        assert r["source_split"] in TEST_SPLITS, r["sample_id"]
+        assert set(r) == set(LOCKED_COLUMNS), sorted(set(r) ^ set(LOCKED_COLUMNS))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=LOCKED_COLUMNS)
+        w.writeheader(); w.writerows(rows)
+
+
 FLEURS_REV = "70bb2e84b976b7e960aa89f1c648e09c59f894dd"
 FLEURS_LANG = {"en_us": "en", "hi_in": "hi", "fr_fr": "fr", "de_de": "de", "es_419": "es"}
 
@@ -79,7 +99,8 @@ def decode_check(data: bytes | Path, expected_samples: int | None = None):
 
 def build_fleurs(report: dict) -> None:
     base = DATA / "raw/fleurs" / FLEURS_REV / "parquet-data"
-    rows, parallel = [], {}
+    rows, parallel, locked = [], {}, []
+    test_ids: dict[str, set] = defaultdict(set)
     sha_seen: dict[str, str] = {}
     stats = defaultdict(lambda: {"n": 0, "dur": 0.0, "sr": Counter(), "issues": Counter(), "ids": set()})
     for code, lang in FLEURS_LANG.items():
@@ -90,6 +111,20 @@ def build_fleurs(report: dict) -> None:
                 continue
             pf = pq.ParquetFile(p)
             idx = 0
+            if split in TEST_SPLITS:
+                # Checksum only: read just the id and the encoded audio bytes; never decode, never read text.
+                for rg in range(pf.num_row_groups):
+                    for r in pf.read_row_group(rg, columns=["id", "audio"]).to_pylist():
+                        test_ids[lang].add(r["id"])
+                        locked.append({
+                            "sample_id": f"fleurs/{code}/{split}/{idx:05d}", "dataset_name": "FLEURS",
+                            "dataset_version": f"google/fleurs@{FLEURS_REV}",
+                            "file_path": f"{p.relative_to(DATA)}#row={idx}",
+                            "file_sha256": hashlib.sha256(r["audio"]["bytes"]).hexdigest(),
+                            "source_split": split, "data_class": "REAL",
+                        })
+                        idx += 1
+                continue
             for rg in range(pf.num_row_groups):
                 for r in pf.read_row_group(rg).to_pylist():
                     audio = r["audio"]["bytes"]
@@ -133,6 +168,7 @@ def build_fleurs(report: dict) -> None:
             else:
                 row["reference_translation"] = ref
     write_csv(OUT / "fleurs.csv", rows)
+    write_locked_csv(LOCKED / "fleurs_test.csv", locked)
     with open(OUT / "fleurs_parallel.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["flores_id", "split", "language", "raw_transcription", "data_class"])
@@ -141,17 +177,19 @@ def build_fleurs(report: dict) -> None:
     # Leakage: same FLoRes id in both validation and test (per language)?
     leak = {}
     for lang in FLEURS_LANG.values():
-        a, b = stats[(lang, "validation")]["ids"], stats[(lang, "test")]["ids"]
+        a, b = stats[(lang, "validation")]["ids"], test_ids[lang]
         leak[lang] = len(a & b)
-    en_ids = {s: stats[("en", s)]["ids"] for s in ("validation", "test")}
-    coverage = {f"{lang}/{s}": f"{len(stats[(lang, s)]['ids'] & en_ids[s])}/{len(stats[(lang, s)]['ids'])}"
-                for lang in FLEURS_LANG.values() if lang != "en" for s in ("validation", "test")}
+    en_ids = stats[("en", "validation")]["ids"]
+    coverage = {f"{lang}/validation": f"{len(stats[(lang, 'validation')]['ids'] & en_ids)}/{len(stats[(lang, 'validation')]['ids'])}"
+                for lang in FLEURS_LANG.values() if lang != "en"}
     report["fleurs"] = {
         "revision": FLEURS_REV,
         "per_lang_split": {f"{l}/{s}": {"samples": v["n"], "unique_sentences": len(v["ids"]), "hours": round(v["dur"] / 3600, 3),
                                          "sample_rates": dict(v["sr"]), "issues": dict(v["issues"])}
                            for (l, s), v in sorted(stats.items())},
         "val_test_id_overlap_per_lang": leak,
+        "test_rows_locked": {lang: len(ids) for lang, ids in test_ids.items()},
+        "test_split_policy": "checksummed only; not decoded; transcripts not read (audit F-08)",
         "en_reference_coverage_same_split": coverage,
         "speaker_id": "NOT RELEASED in this distribution (column left NULL)",
     }
@@ -159,8 +197,9 @@ def build_fleurs(report: dict) -> None:
 
 def build_librispeech_long(report: dict) -> None:
     base = DATA / "raw/librispeech_long/extracted/librispeech-long"
-    rows, sha_seen, text_seen = [], {}, {}
+    rows, sha_seen, text_seen, locked = [], {}, {}, []
     per = {}
+    test_speakers: dict[str, set] = defaultdict(set)
     for split in ("dev-clean", "dev-other", "test-clean", "test-other"):
         listed = {}
         with open(base / split / "durations.tsv") as f:
@@ -168,6 +207,18 @@ def build_librispeech_long(report: dict) -> None:
                 k, d = line.rstrip("\n").split("\t")
                 listed[k] = float(d)
         flacs = sorted((base / split).rglob("*.flac"))
+        if split in TEST_SPLITS:
+            # Checksum only: hash the FLAC bytes; never decode, never open the .txt transcript.
+            for fp in flacs:
+                key = str(fp.relative_to(base / split).with_suffix(""))
+                test_speakers[split].add(key.split("/")[0])
+                locked.append({
+                    "sample_id": f"lsl/{split}/{key}", "dataset_name": "LibriSpeech-Long", "dataset_version": "v0_1",
+                    "file_path": str(fp.relative_to(DATA)), "file_sha256": hashlib.sha256(fp.read_bytes()).hexdigest(),
+                    "source_split": split, "data_class": "REAL",
+                })
+            per[split] = {"files": len(flacs), "policy": "checksummed only (audit F-08)"}
+            continue
         issues_c, dur_sum, srs = Counter(), 0.0, Counter()
         for fp in flacs:
             rel = fp.relative_to(base / split).with_suffix("")
@@ -211,10 +262,13 @@ def build_librispeech_long(report: dict) -> None:
                       "speakers": len({r["speaker_id"] for r in rows if r["source_split"] == split}),
                       "chapters": len({r["session_id"] for r in rows if r["source_split"] == split})}
     write_csv(OUT / "librispeech_long.csv", rows)
+    write_locked_csv(LOCKED / "librispeech_long_test.csv", locked)
     # Leakage: speakers/chapters shared across splits (expected none between LibriSpeech dev/test).
     by = defaultdict(set)
     for r in rows:
         by[r["source_split"]].add(r["speaker_id"])
+    for split, spk in test_speakers.items():
+        by[split] |= spk
     report["librispeech_long"] = {"per_split": per,
                                   "speaker_overlap_dev_clean_vs_test_clean": len(by["dev-clean"] & by["test-clean"]),
                                   "speaker_overlap_dev_other_vs_test_other": len(by["dev-other"] & by["test-other"])}
@@ -223,6 +277,8 @@ def build_librispeech_long(report: dict) -> None:
 def write_csv(path: Path, rows: list[dict]) -> None:
     for r in rows:
         r.setdefault("data_class", "REAL")
+        if r.get("source_split") in TEST_SPLITS:
+            raise ValueError(f"test-split row refused in open manifest {path.name}: {r.get('sample_id')}")
     guard_rows(rows)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="") as f:

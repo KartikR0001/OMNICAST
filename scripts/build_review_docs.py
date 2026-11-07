@@ -752,6 +752,13 @@ LFL_STR = (
     f"{LFL['hi']['mms_tts_cer_mean']} for Hindi — no intelligibility gain is claimed; the switch is about speed and the absence of repetition loops."
 )
 
+# Test-split statement (audit F-08), owner-approved wording.
+TEST_SPLIT_STATEMENT = (
+    "Test audio was decoded once for integrity validation during manifest building, and test transcripts are "
+    "stored in fleurs.csv. No tuning or evaluation used test data. Since the audit, test rows live only in "
+    "datasets/manifests/locked/ (ids + checksums) and transcripts load only inside experiments/run_final.py."
+)
+
 CITATIONS_CSV = ROOT / "research" / "citation_table_verified.csv"
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
 TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
@@ -1002,7 +1009,7 @@ def build_presentation_pptx() -> None:
         s10.shapes[13],
         "• Module-1 ↔ Module-2 Contracts: SegmentRecord → QualityReport (D1–D4) → RepairAction (v1/v2 commit or rollback) → Reconstructed WAV + SRT.\n\n"
         "• Batch Verification: Executed across 20 FLEURS validation clips x 2 langs (40 jobs: WER 4.45%, chrF 56.29 hi / 65.94 fr, CER 9.90% hi / 5.92% fr) + 64.90s LibriSpeech-Long dev-clean (9 segments, autonomous fr seg #4 repair CER 0.571 → 0.000).\n\n"
-        "• Zero Test-Split Leakage: 0 reads of FLEURS test or LibriSpeech-Long test-*.",
+        "• Test splits: " + TEST_SPLIT_STATEMENT,
         font_size_pt=11.5,
     )
     _set_speaker_notes(

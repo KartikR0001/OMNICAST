@@ -103,3 +103,10 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 
 ## 2026-11-07 — F-07 fixed (French CER "28.82% → 5.92%")
 - Recomputed like-for-like (PILOT, dev split, not a result): MMS-CTC round-trip CER on the same 8 E0 FLEURS validation clips for Chatterbox (E0 audio) and MMS-TTS (Phase-1 v1 audio). Run dir experiments/results/20261107T123621Z_cer_like_for_like/ (config, environment, rows.jsonl, metrics.json). Result: no intelligibility gain for MMS-TTS; the original comparison was an evaluator artefact. Fresh Chatterbox scores equal the E0-stored held-out values.
+
+## 2026-11-07 — F-08 fixed ("0 reads of test splits")
+- True statement now used: test audio was decoded once for integrity validation during manifest building, and test transcripts were stored in fleurs.csv; no tuning or evaluation used test data.
+- Structural lock: build_manifests.py re-run with test splits checksummed only (FLEURS test parquet read with columns=["id","audio"]; LibriSpeech-Long test FLAC bytes hashed; no decode, no .txt opened). Open manifests lost exactly their test rows (diff = deletions only); test rows now in datasets/manifests/locked/ (ids + checksums). experiments/run_final.py is the only loader of test transcripts and refuses without a committed, hash-matched analysis plan. Tests T37–T41; a planted test row in a scratch copy of the manifests was caught.
+- Note: the old manifests with test transcripts remain in git history (commits ≤ f4faef7); history is not rewritten.
+- **Disclosed incident (audit 20261107-1544):** the independent auditor printed the first 40 characters of one FLEURS en_us test transcript (row fleurs/en_us/test/00000) while inspecting the manifest schema. No further test content was read, and the text was not used anywhere downstream (no threshold, model, metric or document depends on it).
+- This remediation session did not open, print or use any test transcript; the old open manifests were overwritten by the rebuild, not parsed.

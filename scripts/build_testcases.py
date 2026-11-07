@@ -127,6 +127,16 @@ CATALOG: dict[str, tuple[str, str, str, str, str, str]] = {
             "Log file whose second line is not a commit hash", "ValueError"),
     "T36": ("tests/test_render_bug_screenshots.py", "test_committed_bug_logs_are_valid_captures", "R9", "positive",
             "The committed bug_evidence logs", "Each has a 64-hex digest and 40-hex commit; before logs FAILED, after logs PASSED only"),
+    "T37": ("tests/test_split_lock.py", "test_open_manifests_have_no_test_rows", "R9", "negative",
+            "Every CSV in datasets/manifests/ (non-locked)", "No row from a test split"),
+    "T38": ("tests/test_split_lock.py", "test_locked_manifests_hold_ids_and_checksums_only", "R9", "positive",
+            "datasets/manifests/locked/*.csv", "Only id, path, checksum, split and data_class columns"),
+    "T39": ("tests/test_split_lock.py", "test_only_run_final_loads_test_transcripts", "R9", "negative",
+            "All project Python files", "Test-transcript loaders referenced only in experiments/run_final.py"),
+    "T40": ("tests/test_split_lock.py", "test_manifest_writer_refuses_test_rows", "R9", "negative",
+            "build_manifests.write_csv() given a test-split row", "ValueError; no file written"),
+    "T41": ("tests/test_split_lock.py", "test_run_final_refuses_without_committed_plan", "R9", "negative",
+            "run_final.py with a missing and an uncommitted analysis plan", "Refuses with exit code 2 in both cases"),
 }
 
 
