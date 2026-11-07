@@ -1,39 +1,29 @@
 # OMNICAST Project Status (`STATUS.md`)
 
-Last updated: 2026-11-07
+Last updated: 2026-11-07 (after audit 20261107-1544 remediation, branch `fix/audit-20261107-1544`). Numbers below are copied by a script from the files named next to them.
 
-## Current Phase
-- **Phase 0 (Literature Review, Gap Analysis, Feasibility Verdict):** `COMPLETE` (`123` verified papers in `research/literature_review.csv`, including the 4 supervisor-provided guide papers *WhisperX*, *LongSpeech*, *MultiAct*, and *ZeST* analyzed in `research/literature_review/guide_papers_analysis.md`).
-- **Phase 0b (Environment, Data Acquisition, Model Wrappers, E0 Pilot — Part A):** `COMPLETE`
-  - `A1` Baseline commits: `9d3e75e` (Phase 0 docs) and `f3ea168` (Phase 0b code & manifests).
-  - `A2` `_git_tree` live-index mutation bug: **FIXED** in `experiments/runlog.py` using temporary `GIT_INDEX_FILE`; 2 regression tests passing in `tests/test_runlog.py`; documented as Bug 1 in `review/phase1/bugs.md`.
-  - `A3` FLEURS & LibriSpeech-Long acquisition + manifests: **10/10 FLEURS shards** (`en_us`, `hi_in`, `fr_fr`, `de_de`, `es_419` × `validation`, `test`) SHA-256 verified; `LibriSpeech-Long v0_1` (`960` FLAC files) verified; `datasets/manifests/phase1_dev.csv` (20 `FLEURS en_us validation` clips, seed `20261107`) extracted to `datasets/derived/phase1_dev_wavs/`.
-  - `A4` Uninterrupted smoke test: **COMPLETE** (`experiments/results/20261107T082443Z_A4_smoke/summary.json`).
-  - `A5` E0 pilot (Gate G-1): **COMPLETE** (`experiments/results/20261107T083326Z_E0_pilot/` and `experiments/results/metrics.json`).
-  - `A6` Literature streams 7–8 deferral & `MODEL_CARDS.md`: **COMPLETE**.
-- **Phase 1 Complete Build (Parts B–H — REVA Phase-1 Review Pack, 70% Overall Project Completion):** `COMPLETE`
-  - **Part B (Design Pack):** `design/requirements.md` (`R1`–`R12`), `design/system_design.md`, `design/detailed_design.md`, `design/design_decisions.md`, `design/traceability.csv`, `design/v1/*.{mmd,svg,png}` (frozen), and `design/as_built/*.{mmd,svg,png}`.
-  - **Part C & Part D (Checkpoints C1, C2, C3):**
-    - `checkpoint-c1` (`5d91cc1`, `32%`): Module-1 (`pipeline/ingest.py`, `pipeline/segmenter.py`, `pipeline/reconstruct.py`, `ai/registry.py`, `ai/tts/mms_tts.py`, `cli.py`) + C1 evidence in `review/phase1/screenshots/c1/`.
-    - `checkpoint-c2` (`e2e3fb2`, `54%`): Module-2 (`quality/detectors.py`, `quality/policy.py`, `quality/repair.py`, `config/quality.yaml`) + 40-job `FLEURS validation` batch + 2-job `LibriSpeech-Long dev-clean` (`128104_0001.flac`, `64.90s`) + `review/phase1/pilot_metrics.json` + C2 evidence in `review/phase1/screenshots/c2/`.
-    - `checkpoint-c3` (`71a9bdc`, `70%`): FastAPI web application + interactive waveform review studio (`app/`) + 6 live UI screenshots in `review/phase1/screenshots/c3/` + bug before/after screenshots.
-  - **Part E (Automated Test Suite & Coverage):** **32 / 32 tests passing (`100%`)** in `45.41s`, **`86%` statement coverage** across `pipeline`, `quality`, and `app` (`review/phase1/junit.xml`, `review/phase1/test_report.txt`, `review/phase1/coverage.txt`, `review/phase1/testcases.csv`).
-  - **Parts F, G, H (Review Deliverables & Viva Pack):** Generated and verified `review/phase1/OMNICAST_Phase1_Report.docx`, `review/phase1/OMNICAST_Phase1_Presentation.pptx`, `review/phase1/number_trace.csv`, `review/phase1/viva_prep.md`, `review/phase1/bugs.md`, `review/phase1/improvement.md`, `review/phase1/integration.md`, `review/phase1/deviations.md`, and `review/phase1/checkpoints.md`.
+## Audit 20261107-1544
+- Verdict before remediation: **FAIL** (3 S0, 8 S1; frozen in commit `f4faef7`, `audit/20261107-1544/`).
+- Remediated: S0 F-01, F-02, F-03 and S1 F-04 to F-11; one commit per finding (F-01 `7fda83a`, F-02 `0281beb`, F-03 `1f07f02`, F-04 `3de9a40`, F-05 `2571530`, F-06 `9b85c24`, F-07 `d393e23`, F-08 `83c6923`, F-09 `011a0fa`, F-10 `bae7872`, F-11 `a02ea31`); structural guard `d21626a`. Details: `ERRATA.md`, `RESEARCH_LOG.md`.
+- Still open (S2/S3, not in this remediation's scope): F-12 (ASR/MT provider keys ignored by ModelRegistry), F-13 (model revisions not pinned), F-14 (user-edit path skips verification; documented), F-15 (threshold derivation record), F-16 (no completion-% weight table; % claims removed), F-17 (phase1_dev.csv hash column), F-18 (overwrite guard in manual regeneration), F-19 (exact-limit boundary tests), F-20/F-21/F-22 (consistency, UX, owner placeholders).
+- Not done in remediation: PDF render + visual page check of the docx/pptx (Word/Keynote export timed out); optional controlled-perturbation repair demo.
+- A fresh full re-audit is pending (citations beyond the report table, adversarial gap search, licences, mutation testing, network monitoring, security).
 
----
+## Phase 0 (literature, gap analysis, feasibility)
+- Literature matrix `research/literature_review.csv`: 123 rows (119 from the merged streams + 4 supervisor-provided); peer-reviewed 94, preprint 24, unknown 5 (`research/literature_counts.json`). Only the papers named in the report/slides were re-verified on primary sources (`research/citation_table_verified.csv`); the rest of the matrix is unaudited.
+- Research direction: Phase-1 is a rule-based baseline overlapping published work (Vox-Evaluator, AuDirector, LACI). A′ is a candidate Phase-2 contribution pending the G-3 novelty re-check.
 
-## Gate G-1 (TTS feasibility)
-- **Status: NOT MET — cloning** (owner decision D2(a), 2026-11-07, audit finding F-06). Previously recorded here as "RESOLVED & VERIFIED"; that was wrong.
-- **Pre-declared criterion (PHASE0_VERDICT.md §9, verbatim):** "At least one speaker-conditioned TTS covering ≥2 of {hi, fr, de, es} runs locally, with measured RTF making the E4 budget fit in ≤ ~72 h total compute"
-- **Why not met:** the only speaker-conditioned TTS piloted, Chatterbox (E0, `experiments/results/20261107T083326Z_E0_pilot/`), showed repetition loops on French and no E4 compute-budget estimate was produced. The Phase-1 default, MMS-TTS (`facebook/mms-tts-*`), is not speaker-conditioned (`ai/tts/mms_tts.py`: `prompt_used: False`).
-- **Consequence:** Phase-1 continues with non-cloning TTS. Voice cloning moves to Phase-2.
+## Gates
+- **G-1 (TTS feasibility): NOT MET — cloning** (owner decision D2(a)). Criterion (research/PHASE0_VERDICT.md §9, verbatim): "At least one speaker-conditioned TTS covering ≥2 of {hi, fr, de, es} runs locally, with measured RTF making the E4 budget fit in ≤ ~72 h total compute". Chatterbox (the only speaker-conditioned TTS piloted) showed repetition loops and no E4 budget estimate exists; the default MMS-TTS is not speaker-conditioned. Phase-1 continues with non-cloning TTS; voice cloning moves to Phase-2.
+- G-2, G-3, G-4: not evaluated. Relevant to G-2: the FLEURS dev batch produced 0 flagged segments on v1 audio (`review/phase1/repair_census.json`).
 
----
+## Phase 1 build (checkpoints C1–C3; all commits dated 2026-11-07)
+- Module-1 pipeline, Module-2 detectors D1–D3 + D4 empty-translation check, Policy v0, versioned repair with rollback, FastAPI review studio, CLI.
+- Tests: 45 tests, 45 passed, 0 failed, 0 errors, 0 skipped (`review/phase1/junit.xml`); statement coverage of pipeline/quality/app 86% (1051 statements, 142 missed; `review/phase1/test_report.txt`). `review/phase1/testcases.csv` is generated by `scripts/build_testcases.py`.
+- Dev batch (PILOT, dev split, not a result): 40 FLEURS jobs, 0 automatic repairs; LibriSpeech-Long dev-clean 2 jobs, 1 automatic repair (`review/phase1/repair_census.json`).
+- Test splits: rows locked in `datasets/manifests/locked/` (ids + checksums); transcripts load only in `experiments/run_final.py`, which refuses without a committed, hash-matched analysis plan.
+- Review pack: `review/phase1/OMNICAST_Phase1_Report.docx` and `…Presentation.pptx` are generated by `scripts/build_review_docs.py`, which fails unless every number re-traces to its source (`review/phase1/number_trace.csv`).
 
-## Deferred Items (Task A6 — Post-Review / Phase-2)
-
-Per the Phase-1 build plan, the following two literature streams and the **Direction A′** learned attribution study are scheduled for **Phase-2**:
-
-1. **Stream 7 — Gate G-3 Novelty Citation Crawl:** Forward/backward citation traversal from *Vox-Evaluator* (AAAI 2026), *LACI* (arXiv:2609.16989), *AuDirector* (Interspeech 2026), and *Farinhas et al.* (EMNLP 2025).
-2. **Stream 8 — Long-Form Speech Translation Datasets with Human References:** Audit of *mTEDx*, *Europarl-ST*, *MuST-C*, and contiguous *FLoRes/FLEURS* article joins for Phase-2 long-form evaluation (`E5`).
-3. **Phase-2 Direction A′ Research Contribution:** Oracle stage-substitution dataset generation (`WP1`), learned stage-attribution classifier (`WP2`), budgeted repair knapsack (`WP3`), and single-shot held-out evaluation on `FLEURS test` and `LibriSpeech-Long test-clean` (`WP4`).
+## Deferred to Phase-2
+1. WP0 adversarial novelty re-check (G-3) and long-form ST dataset audit (Stream 8).
+2. Oracle stage substitution, learned attribution, budgeted repair, voice cloning (G-1), and the single locked evaluation via `experiments/run_final.py`.
