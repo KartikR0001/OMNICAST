@@ -93,3 +93,7 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 ## 2026-11-07 — F-04 fixed ("123 peer-reviewed papers")
 - 119 vs 123 reconciled from git: 9d3e75e committed 119 merged stream rows; 5d91cc1 appended the 4 supervisor-provided rows outside merge_literature.py. Phase-0 documents dated before 5d91cc1 correctly said 119.
 - Paper counts in the report/slides now come from research/literature_counts.json (scripts/literature_counts.py); the peer-reviewed count moved after F-03 confirmed LongSpeech in ICASSP 2026 proceedings.
+
+## 2026-11-07 — F-05 fixed ("Phase-1 closes Gaps 1 & 2")
+- Report/slides now state: Phase-1 implements a rule-based detect → verify → repair baseline that overlaps Vox-Evaluator, AuDirector and LACI; A′ is Phase-2 work. No Phase-1 novelty claim.
+- Phase-2 plan gains WP0 (adversarial novelty re-check, gate G-3) and the baselines the audit found missing from the report plan: uniform best-of-N with ASR verifier, full regeneration, random selection at matched budget, oracle upper bound.

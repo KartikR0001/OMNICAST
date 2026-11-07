@@ -165,22 +165,7 @@ def build_report_docx() -> None:
     orig_p[6].text = ""
     r = orig_p[6].add_run("1.3 Literature Gaps — ")
     r.bold = True
-    orig_p[6].add_run(
-        f"Our survey of {LIT['total']} papers identifies three critical gaps in existing speech translation and dubbing systems:\n"
-        "• Gap 1 (Open-Loop Cascade Fragility): Existing pipelines (SeamlessM4T, Whisper+NLLB+TTS) execute in a single "
-        "forward pass without verifying whether synthesized segments suffer from acoustic clipping/silence, extreme "
-        "duration drift, or autoregressive TTS alignment tail loops.\n"
-        "• Gap 2 (Lack of Non-Destructive, Verified Selective Repair): Prior isometric dubbing works adjust MT length "
-        "heuristically but never verify candidate re-syntheses against an independent ASR evaluator (MMS-1B-all CTC) "
-        "with automatic rollback when a retry fails to improve quality.\n"
-        "• Gap 3 (Stage Attribution vs. Rule-Based Heuristics): When a dubbed segment fails intelligibility or timing "
-        "checks, current systems lack causal stage attribution to distinguish ASR, MT, and TTS faults under a compute budget.\n"
-        "Scope Addressed in Phase-1 vs. Phase-2: OMNICAST Phase-1 directly closes Gaps 1 and 2 by implementing the "
-        "complete Module-1 long-form media pipeline and Module-2 four-dimensional defect detector (D1–D4) + deterministic "
-        "Rule-Based Policy v0 + verified versioned repair with rollback and SQLite audit logging. Gap 3 (learned stage "
-        "attribution validated via oracle stage substitution + budgeted knapsack repair, Direction A') is our planned "
-        "Phase-2 research contribution."
-    )
+    orig_p[6].add_run(GAP_STATEMENT + "\n" + GAP_SCOPE_NOTE)
 
     # Section 1.4 Requirements (P07 + TBL02)
     orig_p[7].text = ""
@@ -561,10 +546,16 @@ def build_report_docx() -> None:
     r = orig_p[32].add_run("5.2 Phase-2 Pending-Work Plan (Remaining 30% — Direction A') — ")
     r.bold = True
     orig_p[32].add_run(
-        "Phase-1 delivers the complete baseline system (70% overall project completion) using deterministic Rule-Based "
-        "Policy v0. Table 8 details the remaining 30% planned for Phase-2 (Weeks 1–12 of Semester 2)."
+        GAP_STATEMENT + " Table 8 lists the planned Phase-2 work packages; WP0 (adversarial novelty re-check, gate G-3) "
+        "comes first because A′ is only a candidate gap until that search is done."
     )
     p2_rows = [
+        [
+            "WP0: Adversarial novelty re-check of A′ (gate G-3)",
+            "High (P0)",
+            "Documented 2025–2026 search (Semantic Scholar, arXiv, ACL Anthology, ISCA, IEEE, OpenReview) plus citation crawl from Vox-Evaluator, AuDirector and LACI; re-scope the claim around whatever remains open.",
+            "Phase-2 start",
+        ],
         [
             "WP1: Oracle Stage-Substitution Dataset & True Fault Attribution Labels (~10%)",
             "High (P0)",
@@ -586,7 +577,7 @@ def build_report_docx() -> None:
         [
             "WP4: Held-Out Test Split Evaluation & Ablation Study (~6%)",
             "High (P0)",
-            "Unfreeze FLEURS test and LibriSpeech-Long test-clean for a single pre-registered evaluation comparing Open-Loop Cascade vs. Policy v0 vs. Direction A' Learned Attribution + Knapsack.",
+            "Unfreeze FLEURS test and LibriSpeech-Long test-clean for a single pre-registered evaluation of A′ against the PHASE0_VERDICT §5.1 baselines (fixed cascade, uniform best-of-N with ASR verifier, full regeneration, single-action repair = Policy v0) plus random selection at matched budget and an oracle upper bound.",
             "Phase-2 Weeks 10–12",
         ],
     ]
@@ -723,6 +714,17 @@ def _load_testcases() -> dict[str, dict[str, str]]:
         return {r["test_id"]: r for r in csv.DictReader(f)}
 
 
+# Gap framing (audit F-05): Phase-1 is a baseline that overlaps published work; A' is Phase-2 work.
+GAP_STATEMENT = (
+    "Phase-1 implements a rule-based detect → verify → repair baseline. This loop overlaps published work "
+    "(Vox-Evaluator — Wang et al. (2026a); AuDirector — Ren et al. (2026); LACI — Wang et al. (2026b); per "
+    "PHASE0_VERDICT.md and research/research_gap.md §1). The open gap, A′ (budget-constrained, stage-attributed "
+    "choice among heterogeneous corrective actions, validated by oracle stage substitution), is Phase-2 work."
+)
+GAP_SCOPE_NOTE = (
+    "Phase-1 makes no novelty claim. Whether A′ is still open has not yet been re-checked by an adversarial "
+    "literature search (gate G-3); that search is scheduled at the start of Phase-2."
+)
 CITATIONS_CSV = ROOT / "research" / "citation_table_verified.csv"
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
 TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
@@ -801,12 +803,7 @@ def build_presentation_pptx() -> None:
     )
     _set_shape_text(
         s2.shapes[9],
-        "• Gap 1 (Open-Loop Cascade Fragility): WhisperX (Bain et al. (2023)), NLLB-200 (NLLB Team (2024)), and SeamlessM4T (SEAMLESS Communication Team (2025)) execute "
-        "single-pass generation without per-segment acoustic/timing/CER verification.\n\n"
-        "• Gap 2 (Unverified Retry Without Rollback): Isometric MT (Lakew et al. (2022)) constrains text length heuristically "
-        "but never verify synthesized audio via an independent CTC ASR evaluator with versioned rollback.\n\n"
-        "• Addressed by OMNICAST: Phase-1 closes Gaps 1 & 2 via Module-1 + Module-2 (D1–D4 detectors + Rule-Based Policy v0 + "
-        "verified v1→v2 rollback). Phase-2 (Direction A') addresses learned stage attribution via oracle substitution.",
+        "• " + GAP_STATEMENT + "\n\n• " + GAP_SCOPE_NOTE,
         font_size_pt=12.5,
     )
     _set_speaker_notes(
@@ -1017,7 +1014,7 @@ def build_presentation_pptx() -> None:
     _fill_pptx_table(s11.shapes[7].table, s11_rows, font_size_pt=9.5)
     _set_speaker_notes(
         s11,
-        "Emphasize the clean distinction between Phase-1 (Rule-Based Policy v0 baseline, 70% complete) and Phase-2 (Direction A': learned stage attribution via oracle substitution + budgeted knapsack).",
+        "Phase-1 is a rule-based baseline whose detect-verify-repair loop overlaps published work (Vox-Evaluator, AuDirector, LACI). A′ is a candidate Phase-2 contribution, to be re-checked against the literature first (G-3).",
     )
 
     # Slide 12: Learnings and Thank You
