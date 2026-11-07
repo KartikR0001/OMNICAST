@@ -182,3 +182,6 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 - The "Improvement I made" (slide 8, report §3.3, viva Q19, improvement.md) is now the guard. Before: the three S0 findings (F-01, F-02, F-03) came from hand-typed content. After: the build fails on any untraceable number. N comes from the guard's own output (`check_documents(..., result_path=)` writes `review/phase1/guard_result.json`; only the build passes result_path, so test runs never overwrite it). The build was run until N was stable.
 - Proof: `scripts/prove_guard.py` → `review/phase1/guard_proof.log`. On temp copies the clean pack passes and an injected untraceable number fails; the real files are unchanged.
 - Caching (F2, 8.2%) stays in improvement.md and the report as "measured, not claimed".
+
+## 2026-11-07 — Phase-1 finish B4: slide 6 UML, Fig 2.1 re-layout, cropped bug logs
+- Slide 6 now shows the use-case diagram (the class diagram stays in the report). The architecture diagram was re-laid out (spacing/font only, content unchanged) and only that file was re-rendered. The bug-log figures are cropped to the relevant lines, with the full-log SHA-256 and the line range in the footer (T36 extended). Both PDFs were re-rendered with LibreOffice and every page checked; the proof log was re-run on the final files.

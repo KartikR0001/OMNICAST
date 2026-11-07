@@ -650,10 +650,11 @@ def build_presentation(f: dict) -> None:
             S[5].shapes[i].top, S[5].shapes[i].height = PptInches(t), PptInches(h)
     S[5].shapes[10].top, S[5].shapes[10].height = PptInches(6.62), PptInches(0.32)
     _picture(S[5], S[5].shapes[5], ASB / "flowchart.png", pad_in=0.02)
-    _picture(S[5], S[5].shapes[7], ASB / "uml_class.png", pad_in=0.02)
+    _picture(S[5], S[5].shapes[7], ASB / "uml_usecase.png", pad_in=0.02)  # class diagram stays in the report (Figure 2.4)
     _picture(S[5], S[5].shapes[9], ASB / "dfd_level1.png", pad_in=0.02)
     _set_shape_text(S[5].shapes[10], "Traceability: R1 → ingest (T01–T09) • R2–R4 → pipeline (T10–T12, T22) • R5–R6 → quality & repair (T13–T17) • R7–R10 → FastAPI/JobWorker (T19–T21).", 10)
-    _notes(S[5], "Left: Module-2 repair flowchart; centre: UML class diagram; right: level-1 DFD. Full-size versions: report Figure 2.2, Figure 2.3 and Figure 2.4 (design/as_built/).")
+    _notes(S[5], "Left: Module-2 repair flowchart; centre: UML use-case diagram (creator and reviewer); right: level-1 DFD. The UML "
+           "class diagram is in the report (Figure 2.4); full-size flowchart and DFD: Figure 2.3 and Figure 2.2 (design/as_built/).")
 
     s7 = S[6]
     _set_shape_text(s7.shapes[3], foot, 10)
@@ -713,9 +714,10 @@ def build_presentation(f: dict) -> None:
 
     s10 = S[9]
     _set_shape_text(s10.shapes[3], foot, 10)
-    for i, (l, t, w, h) in {4: (0.7, 1.45, 3.05, 3.15), 5: (0.72, 1.47, 3.01, 3.11), 6: (3.85, 1.45, 3.05, 3.15),
-                            7: (3.87, 1.47, 3.01, 3.11), 8: (0.7, 4.75, 6.2, 2.05), 9: (0.9, 4.82, 5.8, 0.4),
-                            10: (0.9, 5.2, 5.8, 1.55)}.items():
+    # cropped log figures are wide: stack them full-width in the left column (B4)
+    for i, (l, t, w, h) in {4: (0.7, 1.4, 6.2, 1.75), 5: (0.72, 1.42, 6.16, 1.71), 6: (0.7, 3.2, 6.2, 1.75),
+                            7: (0.72, 3.22, 6.16, 1.71), 8: (0.7, 5.05, 6.2, 1.8), 9: (0.9, 5.1, 5.8, 0.4),
+                            10: (0.9, 5.48, 5.8, 1.3)}.items():
         s10.shapes[i].left, s10.shapes[i].top = PptInches(l), PptInches(t)
         s10.shapes[i].width, s10.shapes[i].height = PptInches(w), PptInches(h)
     _picture(s10, s10.shapes[5], SHOTS / "bug2_before.png", pad_in=0.01)

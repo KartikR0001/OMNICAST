@@ -21,7 +21,7 @@ def find_chromium() -> str | None:
     return None
 
 
-def render_dir(target_dir: Path) -> int:
+def render_dir(target_dir: Path, only: str | None = None) -> int:
     target_dir = target_dir.resolve()
     chrome = find_chromium()
     pptr_cfg = target_dir / ".puppeteer.json"
@@ -32,10 +32,10 @@ def render_dir(target_dir: Path) -> int:
 
     failures = 0
     try:
-        for mmd in sorted(target_dir.glob("*.mmd")):
+        for mmd in sorted(target_dir.glob(only or "*.mmd")):
             svg = mmd.with_suffix(".svg")
             png = mmd.with_suffix(".png")
-            for out, extra in [(svg, []), (png, ["-s", "2", "-b", "white"])]:
+            for out, extra in [(svg, []), (png, ["-s", "3" if only else "2", "-b", "white"])]:
                 cmd = [str(MMDC), "-p", str(pptr_cfg), "-i", str(mmd), "-o", str(out), *extra]
                 r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
                 if r.returncode != 0 or not out.exists():
@@ -50,8 +50,8 @@ def render_dir(target_dir: Path) -> int:
 
 
 if __name__ == "__main__":
-    dirs = [Path(a) for a in sys.argv[1:]] or [ROOT / "design/v1"]
+    targets = [Path(a) for a in sys.argv[1:]] or [ROOT / "design/v1"]
     rc = 0
-    for d in dirs:
-        rc |= render_dir(d)
+    for d in targets:
+        rc |= render_dir(d) if d.is_dir() else render_dir(d.parent, only=d.name)
     sys.exit(rc)

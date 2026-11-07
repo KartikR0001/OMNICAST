@@ -1,19 +1,19 @@
-# scripts/prove_guard.py  2026-11-07T16:18:06+00:00  HEAD fa2af3cfd647bc5c0a5817b50179adba71eb2637
-copy review/phase1/OMNICAST_Phase1_Report.docx sha256=98b0449a1ec2afeae02aae34d6da70902cda293762950f8dd0e7b1831308dcab -> /var/folders/42/0pv7jjf96t3gqsmxyc4qbyqc0000gn/T/omnicast_guard_t4y4vum1/OMNICAST_Phase1_Report.docx
-copy review/phase1/OMNICAST_Phase1_Presentation.pptx sha256=bc351e13bf5085d7a66b7b1757fe197a91bcc1d193f78c1117ac4406f127641d -> /var/folders/42/0pv7jjf96t3gqsmxyc4qbyqc0000gn/T/omnicast_guard_t4y4vum1/OMNICAST_Phase1_Presentation.pptx
-copy review/phase1/viva_prep.md sha256=672769631f8106eb38f289096cdd50aee491235d12ed13253de7f39246bfc3a3 -> /var/folders/42/0pv7jjf96t3gqsmxyc4qbyqc0000gn/T/omnicast_guard_t4y4vum1/viva_prep.md
+# scripts/prove_guard.py  2026-11-07T16:20:29+00:00  HEAD fd0ea5b52ca6111ffddc8baa8d9e467e99eada74
+copy review/phase1/OMNICAST_Phase1_Report.docx sha256=362f9c27ec40de4f2369a6afd72d086b6303966236af9ab6d8928d92b6cd52db -> /var/folders/42/0pv7jjf96t3gqsmxyc4qbyqc0000gn/T/omnicast_guard_m4_gqx01/OMNICAST_Phase1_Report.docx
+copy review/phase1/OMNICAST_Phase1_Presentation.pptx sha256=18e9c6164c6d74325b53def85d4ae68e06fa14338c59e92f7f87fc6083f9441b -> /var/folders/42/0pv7jjf96t3gqsmxyc4qbyqc0000gn/T/omnicast_guard_m4_gqx01/OMNICAST_Phase1_Presentation.pptx
+copy review/phase1/viva_prep.md sha256=672769631f8106eb38f289096cdd50aee491235d12ed13253de7f39246bfc3a3 -> /var/folders/42/0pv7jjf96t3gqsmxyc4qbyqc0000gn/T/omnicast_guard_m4_gqx01/viva_prep.md
 
 ## run 1: unmodified copies (expected PASS)
 guard status: PASS
 [TRACE CHECK PASS] 426 numbers in docx/pptx + viva_prep.md re-found in their sources (191 trace rows); timestamps match git; deny-list clean
 
 ## run 2: report copy with one injected sentence (expected FAIL): 'Caching made every job 911.918x faster.'
-injected copy sha256=8a34ce17becb2ff2abab59a0a04b745d99909ad2cca50109b17c469407ad5b21
+injected copy sha256=121dba43f6c027456ed04b6ca8a78cdb8f2bdae56fc0c7af2468d6fa3da0a78d
 guard status: FAIL
 [TRACE/DENY CHECK FAIL]
 report:paragraph: number 911.918 has no row in number_trace.csv — 'Caching made every job 911.918x faster.'
-real file unchanged: review/phase1/OMNICAST_Phase1_Report.docx sha256=98b0449a1ec2afeae02aae34d6da70902cda293762950f8dd0e7b1831308dcab
-real file unchanged: review/phase1/OMNICAST_Phase1_Presentation.pptx sha256=bc351e13bf5085d7a66b7b1757fe197a91bcc1d193f78c1117ac4406f127641d
+real file unchanged: review/phase1/OMNICAST_Phase1_Report.docx sha256=362f9c27ec40de4f2369a6afd72d086b6303966236af9ab6d8928d92b6cd52db
+real file unchanged: review/phase1/OMNICAST_Phase1_Presentation.pptx sha256=18e9c6164c6d74325b53def85d4ae68e06fa14338c59e92f7f87fc6083f9441b
 real file unchanged: review/phase1/viva_prep.md sha256=672769631f8106eb38f289096cdd50aee491235d12ed13253de7f39246bfc3a3
 
 PROOF OK: clean copies pass, the injected untraceable number 911.918 is rejected

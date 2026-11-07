@@ -12,6 +12,7 @@ from render_bug_screenshots import (
     EVIDENCE,
     FIGURES,
     render_log_figure,
+    select_lines,
     validate_log_path,
 )
 
@@ -38,9 +39,11 @@ def test_renderer_rejects_log_without_commit_line(tmp_path: Path, observe) -> No
 
 def test_committed_bug_logs_are_valid_captures(observe) -> None:
     seen = {}
-    for log_name, _png, _title in FIGURES:
+    for log_name, _png, _title, _range in FIGURES:
         text, sha, commit = validate_log_path(EVIDENCE / log_name)
         assert len(sha) == 64 and len(commit) == 40
         assert ("FAILED" in text) if "before" in log_name else ("FAILED" not in text and "PASSED" in text)
+        excerpt = select_lines(text, _range)[0]  # the cropped figure still shows the failing assertion / the pass
+        assert ("\nE " in "\n" + excerpt) if "before" in log_name else ("PASSED" in excerpt)
         seen[log_name] = commit[:12]
     observe(**seen)
