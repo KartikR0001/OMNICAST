@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -72,7 +72,7 @@ def observe(request: pytest.FixtureRequest):
         rec = {
             "test_function": request.node.originalname or request.node.name,
             "nodeid": request.node.nodeid,
-            "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "utc": datetime.now(UTC).isoformat(timespec="seconds"),
             "git_commit": _OBS_STATE["commit"],
             "values": _jsonable(values),
         }
