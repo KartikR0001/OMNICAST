@@ -1,0 +1,13 @@
+$ git rev-parse HEAD   # branch fix/audit-20261107-1544 (fixed code)
+fb9ed166af3acd7b5222a15c7ed909d23d7063d4
+$ .venv/bin/pytest -p no:cacheprovider -v tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/kartik0003/Desktop/OMNICAST/.venv/bin/python
+rootdir: /Users/kartik0003/Desktop/OMNICAST
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, cov-7.1.0, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports PASSED [100%]
+
+============================== 1 passed in 0.66s ===============================

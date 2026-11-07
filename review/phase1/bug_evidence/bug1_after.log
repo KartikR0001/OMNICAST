@@ -1,0 +1,14 @@
+$ git rev-parse HEAD   # branch fix/audit-20261107-1544 (fixed code)
+fb9ed166af3acd7b5222a15c7ed909d23d7063d4
+$ .venv/bin/pytest -p no:cacheprovider -v tests/test_runlog.py
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/kartik0003/Desktop/OMNICAST/.venv/bin/python
+rootdir: /Users/kartik0003/Desktop/OMNICAST
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, cov-7.1.0, anyio-4.16.0
+collecting ... collected 2 items
+
+tests/test_runlog.py::test_git_tree_does_not_modify_staging_area PASSED  [ 50%]
+tests/test_runlog.py::test_git_tree_hash_includes_uncommitted_changes PASSED [100%]
+
+============================== 2 passed in 0.47s ===============================

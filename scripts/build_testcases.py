@@ -119,6 +119,14 @@ CATALOG: dict[str, tuple[str, str, str, str, str, str]] = {
             "Non-empty reference, empty hypothesis", "wer() returns 1.0"),
     "T32": ("tests/test_text_metrics.py", "test_wer_basic", "R5", "positive",
             "Identical sentence; sentence with 1 substituted word of 3", "wer() returns 0.0 and 1/3"),
+    "T33": ("tests/test_render_bug_screenshots.py", "test_renderer_rejects_typed_text_string", "R9", "negative",
+            "Bug-figure renderer called with a typed string instead of a log file", "TypeError (typed text cannot become a figure)"),
+    "T34": ("tests/test_render_bug_screenshots.py", "test_renderer_rejects_missing_file", "R9", "negative",
+            "Bug-figure renderer called with a non-existent log path", "FileNotFoundError"),
+    "T35": ("tests/test_render_bug_screenshots.py", "test_renderer_rejects_log_without_commit_line", "R9", "negative",
+            "Log file whose second line is not a commit hash", "ValueError"),
+    "T36": ("tests/test_render_bug_screenshots.py", "test_committed_bug_logs_are_valid_captures", "R9", "positive",
+            "The committed bug_evidence logs", "Each has a 64-hex digest and 40-hex commit; before logs FAILED, after logs PASSED only"),
 }
 
 

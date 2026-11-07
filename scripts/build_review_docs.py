@@ -537,13 +537,13 @@ def build_report_docx() -> None:
             "Bug 1: experiments/runlog.py:_git_tree() silently staged untracked files in live git repo",
             "_git_tree() executed `git add -A` directly on the live .git/index to compute a working-tree SHA-1 hash.",
             "Seed a temporary GIT_INDEX_FILE inside tempfile.TemporaryDirectory() and run `git write-tree` without touching the live index (commit f3ea168).",
-            "Regression tests T26 & T27 passing; before/after terminal capture in review/phase1/screenshots/bug_before.png & bug_after.png.",
+            "Reproduced after the fix by re-introducing the defect (branch repro/bug-1); captured logs review/phase1/bug_evidence/bug1_before.log & bug1_after.log (regression tests T26, T27).",
         ],
         [
             "Bug 2: app/worker.py:regenerate_single_segment() rolled back user-edited segment audio after PATCH",
             "`new_tgt_text.strip() != srow['tgt_text'].strip()` evaluated to False when PATCH /segments/{idx} had already saved the edited text to SQLite before POST /regenerate.",
             "Updated app/worker.py:373 so explicit `new_tgt_text` payloads on /regenerate set `text_edited = True` and accept v2 whenever `not cand_rep.empty_audio`.",
-            "Caught and verified by API test T21 (test_T21_api_segment_edit_regenerate_and_exports); shown in bug_before.png & bug_after.png.",
+            "Reproduced after the fix by re-introducing the defect (branch repro/bug-2); captured logs review/phase1/bug_evidence/bug2_before.log & bug2_after.log (regression test T21).",
         ],
     ]
     _populate_docx_table(doc.tables[7], bug_rows, font_size_pt=8.5)
@@ -552,14 +552,20 @@ def build_report_docx() -> None:
     p27.text = ""
     c_p = _add_image_to_paragraph(
         p27,
-        ROOT / "review" / "phase1" / "screenshots" / "bug_before.png",
-        "Figure 4.1: Real Failure Reproduction Before Fix — Bug 1 (_git_tree live index mutation) & Bug 2 (test_T21 rollback failure)",
+        ROOT / "review" / "phase1" / "screenshots" / "bug1_before.png",
+        "Figure 4.1: Bug 1 — reproduced after the fix by re-introducing the defect (branch repro/bug-1); rendered from bug_evidence/bug1_before.log",
+        max_width_in=5.8,
+    )
+    c_p = _add_image_to_paragraph(
+        c_p,
+        ROOT / "review" / "phase1" / "screenshots" / "bug2_before.png",
+        "Figure 4.2: Bug 2 — reproduced after the fix by re-introducing the defect (branch repro/bug-2); rendered from bug_evidence/bug2_before.log",
         max_width_in=5.8,
     )
     _add_image_to_paragraph(
         c_p,
-        ROOT / "review" / "phase1" / "screenshots" / "bug_after.png",
-        "Figure 4.2: Verified Regression Output After Fix — All 32 Tests Passing (bug_after.png)",
+        ROOT / "review" / "phase1" / "screenshots" / "bug2_after.png",
+        "Figure 4.3: Bug 2 — regression test T21 on the fixed code; rendered from bug_evidence/bug2_after.log",
         max_width_in=5.8,
     )
 
@@ -993,8 +999,8 @@ def build_presentation_pptx() -> None:
     # Slide 10: Debugging and Integration
     s10 = prs.slides[9]
     _set_shape_text(s10.shapes[3], footer_str, font_size_pt=10)
-    _replace_shape_with_picture(s10, s10.shapes[5], ROOT / "review" / "phase1" / "screenshots" / "bug_before.png")
-    _replace_shape_with_picture(s10, s10.shapes[7], ROOT / "review" / "phase1" / "screenshots" / "bug_after.png")
+    _replace_shape_with_picture(s10, s10.shapes[5], ROOT / "review" / "phase1" / "screenshots" / "bug2_before.png")
+    _replace_shape_with_picture(s10, s10.shapes[7], ROOT / "review" / "phase1" / "screenshots" / "bug2_after.png")
     _set_shape_text(
         s10.shapes[10],
         "• Bug 1 (runlog.py:_git_tree): `git add -A` mutated live .git/index → Fixed using temporary GIT_INDEX_FILE (T26, T27).\n"
@@ -1010,7 +1016,7 @@ def build_presentation_pptx() -> None:
     )
     _set_speaker_notes(
         s10,
-        "Explain how test_T21 caught Bug 2 at the boundary between FastAPI PATCH /segments and Module-2 verification.",
+        "Left: Bug 2 reproduced after the fix by re-introducing the defect on branch repro/bug-2 (real pytest log). Right: the same test on the fixed code. Both figures are rendered from captured log files whose SHA-256 and commit appear in the footer.",
     )
 
     # Slide 11: My Contribution and Phase-2 Plan
