@@ -29,6 +29,7 @@ Model predictions (ASR transcripts, MT output, diarization, quality scores) are 
 ## 3. Splits and leakage
 - Official splits only. FLEURS `validation` is used for calibration and pilots; FLEURS `test` and LibriSpeech-Long `test-*` are untouched until final evaluation.
 - No threshold, prompt or hyper-parameter is chosen using test data.
+- Git history: commits before `83c6923` (audit fix F-08) contain test-split rows with transcript columns in `datasets/manifests/fleurs.csv`, `fleurs_parallel.csv` and `librispeech_long.csv` (FLEURS test transcripts among them). Both datasets are public (CC BY 4.0); no tuning or evaluation used these rows. History is not rewritten — the commits are kept so the audit trail and the hashes cited in `ERRATA.md` stay valid. Since `83c6923`, test rows exist only in `datasets/manifests/locked/` (ids, paths, checksums).
 - Split overlap (speakers, sentence IDs) is measured and recorded in the validation report.
 - TTS speaker prompts carry provenance (dataset, split, speaker and chapter where available).
 - Known contamination risk: FLoRes sentences may be in the pretraining data of MT/LLM models. This is reported as a limitation.
