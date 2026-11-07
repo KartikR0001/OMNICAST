@@ -38,8 +38,9 @@ def _git_tree(root: Path = ROOT) -> dict:
             if (git_dir / "index").exists():
                 shutil.copy2(git_dir / "index", tmp_index)  # seed => fast (stat cache reused)
             env = {**os.environ, "GIT_INDEX_FILE": str(tmp_index)}
-            subprocess.run(["git", "add", "-A"], cwd=root, env=env, check=True, capture_output=True)
-            tree = subprocess.run(["git", "write-tree"], cwd=root, env=env, capture_output=True,
+            # REPRO (bugs.md #1): defect re-introduced on throwaway branch — stages into the LIVE index.
+            subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True)
+            tree = subprocess.run(["git", "write-tree"], cwd=root, capture_output=True,
                                   text=True, check=True).stdout.strip()
         return {"commit": head, "worktree_tree_hash": tree}
     except Exception as e:
