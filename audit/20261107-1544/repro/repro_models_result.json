@@ -1,0 +1,46 @@
+{
+ "seg4_db": {
+  "tgt_text": "En fait,",
+  "active_version": 2,
+  "active_audio_path": "/Users/kartik0003/Desktop/OMNICAST/storage/segments/lsl_dev_128104_0001_fr/seg_004_v2.wav",
+  "start_s": 22.0,
+  "end_s": 22.6,
+  "status": "REPAIRED"
+ },
+ "seg4_files": [
+  "seg_004_v1.wav",
+  "seg_004_v2.wav"
+ ],
+ "seg4_v1_recomputed": {
+  "cer": 0.5714,
+  "duration_ratio": 1.12,
+  "flags": [
+   "content"
+  ],
+  "eval_transcript": "en vête"
+ },
+ "seg4_v2_recomputed": {
+  "cer": 0.0,
+  "duration_ratio": 1.4667,
+  "flags": [],
+  "eval_transcript": "en fait"
+ },
+ "tts_seed_hashes": {
+  "s0a": "0559dfb1d5d9a682c92715436ffdd62b1119806ae3ef7a39f74ce134fe45b507",
+  "s0b": "0559dfb1d5d9a682c92715436ffdd62b1119806ae3ef7a39f74ce134fe45b507",
+  "s101": "c63a7ff89ca940e3cb35ee72d164f60d331a75e9e984f7293559ac4bd5de38f9"
+ },
+ "tts_same_seed_identical": true,
+ "tts_diff_seed_differs": true,
+ "kill_raised": true,
+ "kill_exception": "OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://",
+ "kill_status": {
+  "status": "FAILED",
+  "stage": "FAILED",
+  "error_reason": "OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at "
+ },
+ "kill_outputs": [
+  "segments/93562607012d/seg_000_src.wav"
+ ],
+ "asr_swap_to_faster_whisper_loaded_class": "WhisperMLX"
+}

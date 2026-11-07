@@ -1,0 +1,41 @@
+{
+ "summary": {
+  "hi": {
+   "n": 20,
+   "wer_mean": 0.0445,
+   "chrf_mean": 57.86,
+   "cer_mean": 0.0957,
+   "claimed": {
+    "asr_wer_mean": 0.0445,
+    "mt_chrf_mean": 56.29,
+    "tts_inloop_cer_mean": 0.099
+   }
+  },
+  "fr": {
+   "n": 20,
+   "wer_mean": 0.0445,
+   "chrf_mean": 65.94,
+   "cer_mean": 0.0592,
+   "claimed": {
+    "asr_wer_mean": 0.0445,
+    "mt_chrf_mean": 65.94,
+    "tts_inloop_cer_mean": 0.0592
+   }
+  }
+ },
+ "per_clip_mismatches_beyond_tolerance": [
+  {
+   "pid": "fleurs_val_1556_hi",
+   "wer": 0.17857142857142858,
+   "chrf": 58.987620053641656,
+   "seg_cer": 0.1933,
+   "claimed_wer": 0.1786,
+   "claimed_chrf": 27.62,
+   "claimed_cer": 0.2592
+  }
+ ],
+ "repair_actions_total": 3,
+ "repair_actions_accepted": 2,
+ "fleurs_quality_reports_with_any_flag": 1,
+ "quality_reports_with_bt_chrf_not_null": 0
+}

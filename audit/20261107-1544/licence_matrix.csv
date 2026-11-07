@@ -1,0 +1,10 @@
+asset,type,claimed_licence,verified_licence,url,access_date,verdict,notes
+FLEURS (google/fleurs@70bb2e84),dataset,CC-BY-4.0 (manifest licence column),,https://huggingface.co/datasets/google/fleurs,2026-11-07,NOT AUDITED,HF tree fetched for checksums only
+LibriSpeech-Long v0_1,dataset,Yes (PHASE0_VERDICT §3),,https://storage.googleapis.com/librispeech_long/v0_1.tar.gz,2026-11-07,NOT AUDITED,
+mlx-community/whisper-large-v3-turbo,model,MIT code / MIT weights (MODEL_CARDS),,,,NOT AUDITED,revision not pinned in code
+facebook/nllb-200-distilled-600M,model,"CC-BY-NC-4.0 weights (MODEL_CARDS, ai/translation/nllb.py:1)",,,,NOT AUDITED,NC: research only
+facebook/mms-1b-all,model,CC-BY-NC-4.0 weights,,,,NOT AUDITED,
+facebook/mms-tts-hin/fra/deu/spa,model,CC-BY-NC-4.0 weights,,,,NOT AUDITED,
+ResembleAI/chatterbox,model,MIT/MIT (MODEL_CARDS),,,,NOT AUDITED,hi/fr support not verified
+ffmpeg 9.0.2 (conda-forge),software,not stated,"GPL build (--enable-gpl, libx264, libx265) per ffmpeg -version",local binary,2026-11-07,VERIFIED (configuration),"local tool, not redistributed (not in git)"
+fastapi/uvicorn/playwright etc.,software,unpinned lower bounds in pyproject.toml; exact versions in uv.lock,,uv.lock,2026-11-07,VERIFIED-WITH-CAVEAT,licences NOT AUDITED

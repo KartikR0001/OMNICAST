@@ -1,0 +1,27 @@
+location,claim,traced_source,verdict,notes
+Report P4/Slide 2,11.32x (53.58s->4.73s),review/phase1/pilot_metrics.json caching_improvement_benchmark,VERIFIED-WITH-CAVEAT,not re-timed
+Report P4/Slide 2,5.92% fr / 9.90% hi mean CER,DB recompute,VERIFIED,hi 9.57% in current DB due to post-pilot edit
+Report P4/P6/Slide 2/12,"dur ratio 4.80, CER 134.3% (fr 1514/1531)",E0 rows.jsonl,VERIFIED,
+Report P5/P6/Slide 3 notes,123 peer-reviewed papers,literature_review.csv,CONTRADICTED,F-04
+Report Table 1/Slide 3,guide paper authors/sizes,guide_papers_analysis.md,CONTRADICTED,F-03
+Report Table 1,NLLB chrF 56.29-72.96 'on FLEURS hi/fr in our benchmarks',"pilot 56.29 (sentence-mean, hi, Phase-1) + E0 72.96 (corpus chrF, fr, n=8)",VERIFIED-WITH-CAVEAT,mixes two runs and two chrF aggregations
+Report Table 1,NLLB 'expands syllable counts by 25-45%',none found,UNVERIFIABLE,no source in repo
+Report Table 1/Slide 3/5,MMS-TTS RTF ~0.09,pilot_metrics wall times only,UNVERIFIABLE,MODEL_CARDS says RTF ~0.03; not recomputed
+Report P23/P64/Slide 5/12,Chatterbox in .venv-tts,filesystem,CONTRADICTED,actual .tools/envs/chatterbox (F-20)
+Report P23,Chatterbox RTF 3.07-3.81,E0 metrics.json,VERIFIED,
+Report P46,ruff zero warnings,ruff run,VERIFIED,
+Report P46,"7,549.84 MB RSS",pilot_metrics.json,VERIFIED-WITH-CAVEAT,not re-measured
+Report P46,full-job 5.52 s hi / 6.98 s fr,pilot_metrics wall_seconds_mean,VERIFIED,
+Report P46/improvement.md,fr CER 28.82% -> 5.92%,E0 vs pilot,VERIFIED-WITH-CAVEAT,invalid comparison F-07
+Report P51/Slide 9,"32/32 passed, 86% coverage, 1,049 stmts/142 missed",audit pytest run,VERIFIED,"1,051 stmts after ruff commit"
+Report P51,45.41 s,review/phase1/junit.xml time=45.400,VERIFIED-WITH-CAVEAT,audit run 52.29 s
+Report Table 6/Slide 9,"T22 hi 7.81s CER 0.036, fr 5.39s CER 0.015",none,CONTRADICTED,S0 F-02
+Report P58/Slide 8/10,seg #4 CER 0.5714 -> 0.0000,repair_actions id1 + audit re-run,VERIFIED,
+Slide 10,"WER 4.45%, chrF 56.29 hi / 65.94 fr",pilot_metrics + recompute,VERIFIED,
+Slide 10,0 reads of test splits,build_manifests.py,CONTRADICTED,F-08
+Slide 7/Report Table 5,32/54/70%,none,UNVERIFIABLE,F-16
+Slide 7 notes,2x Playwright screenshots for every checkpoint,scripts,VERIFIED-WITH-CAVEAT,"C1 PNG and bug PNGs are rendered HTML, not app captures"
+Report P55/Slide 10,bug_before.png real failure,render_bug_screenshots.py,FABRICATION-SUSPECTED,S0 F-01
+Report P32/Slide 8 notes,"LSL reconstructed 67.8s, 9 segments",DB out_duration_s 67.84; pilot n_segments 9,VERIFIED,
+Report P61/Slide 11,Weeks 1-14,git log,CONTRADICTED,F-09
+Report P62,70% overall completion,none,UNVERIFIABLE,F-16

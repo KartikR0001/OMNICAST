@@ -1,0 +1,395 @@
+=== DOCX PARAGRAPHS ===
+P0 [Heading 1]: REVA University 
+P1 [Heading 1]: Major Project Report-Phase-1 Review 
+P2 [Heading 2]: Student and Project Details
+P3 [Heading 2]: 1. Literature Survey and Requirement Analysis 
+P4 [Normal]: 1.1 Problem Statement — Digital educators, podcasters, and regional journalists produce long-form spoken English content (10–60 minutes) that remains inaccessible to non-English audiences in multilingual countries such as India. Conventional automatic dubbing pipelines chain ASR (Whisper), machine translation (NLLB-200), and TTS (VITS / Chatterbox) in an open loop: when any stage fails on a segment—such as an ASR entity error, an over-long translation causing >2x speaking-rate distortion, or an autoregressive TTS repetition tail loop (observed in our E0 pilot on French clips 1514 and 1531 with duration ratio up to 4.80 and CER up to 134.3%)—the defect is silently baked into the final master track. Manual 100% human listening review across multiple target languages does not scale. OMNICAST solves this by coupling an end-to-end local media pipeline (Module-1) with an automated per-segment quality detector and verified selective repair engine (Module-2) plus an interactive waveform review studio, reducing warm-cached per-clip processing latency by 11.32x (53.58s to 4.73s) and achieving 5.92% mean CER in French and 9.90% mean CER in Hindi across the 20-clip FLEURS validation benchmark.
+P5 [Normal]: 1.2 Literature Survey — We surveyed and verified 123 peer-reviewed papers (research/literature_review.csv), including the four foundational papers provided by our faculty guide (WhisperX, LongSpeech, MultiAct, and ZeST). Table 1 summarizes 10 key representative works spanning long-form segmentation, multilingual translation, speech synthesis, and automatic dubbing quality control.
+P6 [Normal]: 1.3 Literature Gaps — Our survey of 123 papers identifies three critical gaps in existing speech translation and dubbing systems:
+• Gap 1 (Open-Loop Cascade Fragility): Existing pipelines (SeamlessM4T, Whisper+NLLB+TTS) execute in a single forward pass without verifying whether synthesized segments suffer from acoustic clipping/silence, extreme duration drift, or autoregressive TTS alignment tail loops.
+• Gap 2 (Lack of Non-Destructive, Verified Selective Repair): Prior isometric dubbing works adjust MT length heuristically but never verify candidate re-syntheses against an independent ASR evaluator (MMS-1B-all CTC) with automatic rollback when a retry fails to improve quality.
+• Gap 3 (Stage Attribution vs. Rule-Based Heuristics): When a dubbed segment fails intelligibility or timing checks, current systems lack causal stage attribution to distinguish ASR, MT, and TTS faults under a compute budget.
+Scope Addressed in Phase-1 vs. Phase-2: OMNICAST Phase-1 directly closes Gaps 1 and 2 by implementing the complete Module-1 long-form media pipeline and Module-2 four-dimensional defect detector (D1–D4) + deterministic Rule-Based Policy v0 + verified versioned repair with rollback and SQLite audit logging. Gap 3 (learned stage attribution validated via oracle stage substitution + budgeted knapsack repair, Direction A') is our planned Phase-2 research contribution.
+P7 [Normal]: 1.4 Requirements (R1–R12) — Table 2 specifies all 8 Functional Requirements (R1–R8) and 4 Non-Functional Requirements (R9–R12) with concrete, testable acceptance thresholds.
+P8 [Normal]: Evidence: 123-paper literature catalog (research/literature_review.csv), MODEL_CARDS.md, and design/requirements.md (Weeks 1–2).
+P9 [Heading 2]: 2. System and Detailed Design 
+P10 [Normal]: 2.1 System Design — OMNICAST follows a layered, local-first architecture comprising five subsystems: (1) Interface Layer (FastAPI REST/HTML server app/main.py + unified CLI cli.py), (2) Asynchronous Execution Engine (JobWorker in app/worker.py backed by SQLite WAL persistence in app/db.py), (3) Module-1 Media Pipeline (pipeline/ingest.py, pipeline/segmenter.py, pipeline/reconstruct.py), (4) Module-2 Quality & Selective Repair Engine (quality/detectors.py, quality/policy.py, quality/repair.py), and (5) Config-Driven Model Registry (ai/registry.py managing WhisperMLX, NLLB, MMSTTS, ChatterboxTTS subprocess, and held-out MMSCTC). Data is persisted across four stores: D1 Read-Only Originals (storage/originals/), D2 SQLite WAL Database (storage/omnicast.db: projects, segments, quality_reports, repair_actions), D3 Versioned Segment Audio (storage/segments/{id}/seg_NNN_vK.wav), and D4 Reconstructed Exports (storage/exports/{id}/).
+P11 [Normal]: 2.2 Detailed Design: Diagrams Included — All seven system and detailed design diagrams were authored in Mermaid, frozen in design/v1/ prior to coding, and updated in design/as_built/ at Checkpoint C3. Table 3 summarizes each diagram and its role.
+P14 [Normal]: Figure 2.1: OMNICAST System Architecture (design/as_built/architecture.png)
+P16 [Normal]: Figure 2.2: Level-1 Data Flow Diagram — Module-1 Pipeline & Module-2 Repair Loop (design/as_built/dfd_level1.png)
+P18 [Normal]: Figure 2.3: Module-2 Defect Detection & Verified Selective Repair Flowchart (design/as_built/flowchart.png)
+P20 [Normal]: Figure 2.4: UML Class Diagram (design/as_built/uml_class.png)
+P22 [Normal]: Figure 2.5: UML Sequence Diagram — Upload, Selective Repair, and Interactive Regeneration (design/as_built/uml_sequence.png)
+P23 [Normal]: 2.3 Design Decisions — (1) Dual TTS Architecture (MMS-TTS VITS Default + Isolated Chatterbox Subprocess): In our E0 pilot, ChatterboxTTS required Python 3.11 (numba==0.61.2 ABI constraint), synthesized at RTF 3.07–3.81, and suffered alignment token-6486 tail loops on French clips 1514 and 1531. We rejected a single-environment monolithic setup and instead isolated Chatterbox in .venv-tts over JSON-RPC while adding non-autoregressive VITS (facebook/mms-tts-hin, facebook/mms-tts-fra) as the fast default batch engine (RTF ~0.09, zero tail loops). (2) Independent CTC Evaluator (facebook/mms-1b-all) vs. Reusing Whisper ASR: We rejected reusing Whisper-large-v3-turbo for D1 intelligibility checking to prevent shared-bias blind spots and unnecessary English-biased decoding on Hindi/French TTS. (3) SQLite WAL + Immutable Versioned Segment Files (seg_NNN_vK.wav) vs. In-Place Overwrite: We rejected overwriting segment WAVs on retry so failed repair candidates can be rolled back in O(1) pointer updates while preserving every version on disk for auditability.
+P24 [Normal]: 2.4 Bidirectional Requirement Traceability (R1–R12) — Table 4 maps every requirement (R1–R12) to its design element, diagram, production code symbol, and automated pytest IDs (T01–T32).
+P25 [Normal]: Evidence: design/system_design.md, design/detailed_design.md, design/design_decisions.md, design/traceability.csv, and 7 rendered diagrams in design/v1/ and design/as_built/ (Weeks 4–6).
+P26 [Heading 2]: 3. Implementation and Functionality 
+P27 [Normal]: 3.1 Progress Against Checkpoints (C1, C2, C3) — Development progressed across three git-tagged checkpoints (checkpoint-c1 at 5d91cc1, checkpoint-c2 at e2e3fb2, and checkpoint-c3 at 71a9bdc). Table 5 summarizes target vs. actual completion and working deliverables.
+P30 [Normal]: Figure 3.1: Checkpoint C1 Evidence — CLI End-to-End Execution on fleurs_en_val_1548.wav (hi & fr)
+P32 [Normal]: Figure 3.2: Checkpoint C2 Evidence — Reconstructed Master Waveform on Multi-Minute LibriSpeech-Long dev-clean (67.8s, 9 Segments)
+P34 [Normal]: Figure 3.3: Checkpoint C2 Evidence — Module-2 Selective Repair Audit Log (COMMITTED v2 & ROLLED BACK v1)
+P36 [Normal]: Figure 3.4: Checkpoint C3 Live Web Studio — Upload Gate, Quality Thresholds, and Processed Projects Table (01_projects.png)
+P38 [Normal]: Figure 3.5: Checkpoint C3 Live Web Studio — HTTP 415 INVALID_SIGNATURE Rejection on Spoofed .wav Upload (02_upload_validation_error.png)
+P40 [Normal]: Figure 3.6: Checkpoint C3 Live Web Studio — Per-Segment Inspection, Defect Flag Badges, and Editable Devanagari Text (04_review_flags.png)
+P42 [Normal]: Figure 3.7: Checkpoint C3 Live Web Studio — Segment #4 Autonomous Repair Audit Trail (CER 0.571 → 0.000, COMMITTED v2) (05_repair_log.png)
+P44 [Normal]: Figure 3.8: Checkpoint C3 Live Web Studio — Reconstructed Master Waveform Canvas & WAV/SRT Export Controls (06_export.png)
+P45 [Normal]: 3.2 Key Features Implemented — (1) Defense-in-Depth Media Ingestion (pipeline/ingest.py:validate_media, ingest_file): Enforces <=200 MB size, binary magic-byte signature verification (RIFF/WAVE, ID3, fLaC, ftyp), ffprobe <=60 min duration check, ffmpeg -xerror stream decode check, and read-only 0o444 original preservation.
+(2) Energy-Aware Cut & Merge Segmentation (pipeline/segmenter.py:cut_and_merge_windows, segment_and_transcribe): Slices long audio at minimum-RMS energy pauses into <=28s windows, transcribes with WhisperMLX, and clamps monotonic non-overlapping boundaries.
+(3) Four-Dimensional Quality Detectors D1–D4 (quality/detectors.py:evaluate_segment): Computes held-out MMS-1B-all CTC CER (preserving Devanagari vowel signs Mc/Mn), duration_ratio, clipping_fraction, silence_ratio, and translation adequacy, storing NULL when a metric is uncomputable.
+(4) Verified Selective Repair with Immutable Versioning (quality/policy.py:RepairPolicy, quality/repair.py:RepairEngine): Executes Rule-Based Policy v0 (max_attempts=2), saves candidate audio to seg_NNN_v2.wav, and commits only if verify_candidate() confirms fewer defect flags without CER regression.
+(5) Interactive FastAPI Waveform Studio & Unified CLI (app/main.py, app/worker.py, cli.py): Non-blocking HTTP 202 job queue, HTML5 Canvas waveform rendering, inline translation editing, single-segment regeneration, and WAV/SRT export.
+P46 [Normal]: 3.3 Code Quality and Performance Optimization — The codebase enforces strict separation between pipeline/, quality/, ai/, and app/, passes `.venv/bin/ruff check .` with zero warnings, and uses typed dataclasses/Pydantic models throughout. Measurable Improvement 1 (ModelRegistry Warm Caching, ai/registry.py): Before caching, cold-loading WhisperMLX, NLLB-200, MMSTTS, and MMS-1B-all per job on fleurs_en_val_1548.wav (hi) took 53.578 s. After implementing lazy singleton + per-language VITS caching in ModelRegistry, warm execution on the exact same clip dropped to 4.734 s (an 11.32x speedup, -91.2% latency) at a steady 7,549.84 MB RSS. Measurable Improvement 2 (Non-Autoregressive VITS Default): Switching batch synthesis from autoregressive ChatterboxTTS (mean 31.63s hi / 47.35s fr TTS-only in E0, with French tail loops up to 4.80x duration ratio) to MMS-TTS VITS reduced full-job wall time to 5.52s (hi) and 6.98s (fr) while reducing mean French in-loop CER from 28.82% to 5.92%.
+P47 [Normal]: 3.4 Deviations from the Section 2 Design — (1) Explicit User-Edit Detection in regenerate_single_segment() (app/worker.py:373): In v1 design, manual segment regeneration shared the same relative CER comparison against v1 as unedited retries; changed in as-built so explicit user text edits (PATCH + POST /regenerate) commit v2 whenever v2 passes absolute defect gates (fixing Bug 2). (2) Per-Language MMS-TTS Dictionary Cache in ModelRegistry (ai/registry.py): v1 class diagram held a single _tts slot; expanded to a language-keyed cache (_mms_tts_by_lang) so alternating Hindi and French jobs avoid 1.4s checkpoint reloads. (3) Pre-ffprobe Magic-Byte Header Verification (pipeline/ingest.py): Added explicit magic-byte checks before ffprobe so spoofed .txt-as-.wav files deterministically return HTTP 415 INVALID_SIGNATURE.
+P48 [Normal]: Evidence: review/phase1/checkpoints.md, review/phase1/improvement.md, review/phase1/deviations.md, and screenshots in review/phase1/screenshots/{c1,c2,c3}/ (Weeks 8–14).
+P49 [Heading 2]: 4. Testing, Debugging and Integration 
+P50 [Normal]: 4.1 Testcase Design (T01–T32) — Table 6 presents all 32 automated pytest test cases (review/phase1/testcases.csv) covering positive, negative, boundary, API, and real-model end-to-end integration scenarios across R1–R12.
+P51 [Normal]: 4.2 Test Summary and Statement Coverage — Executed via `.venv/bin/pytest -v --junitxml=review/phase1/junit.xml --cov=pipeline --cov=quality --cov=app`: 32 total tests collected, 32 passed (100% pass rate), 0 failed, 0 skipped in 45.41s. Overall statement coverage across pipeline/, quality/, and app/ reached 86% (1,049 statements, 142 missed), with quality/repair.py at 95%, pipeline/reconstruct.py at 94%, quality/policy.py at 90%, quality/detectors.py at 89%, app/models.py at 98%, and app/db.py at 88% (review/phase1/coverage.txt).
+P52 [Normal]: 4.3 Bugs Found and Fixed — Table 7 documents the two real bugs encountered during development and integration testing, their one-line root causes, fixes, and regression tests (review/phase1/bugs.md).
+P55 [Normal]: Figure 4.1: Real Failure Reproduction Before Fix — Bug 1 (_git_tree live index mutation) & Bug 2 (test_T21 rollback failure)
+P57 [Normal]: Figure 4.2: Verified Regression Output After Fix — All 32 Tests Passing (bug_after.png)
+P58 [Normal]: 4.4 Integration of Module-1 and Module-2 — Module-1 (pipeline/) and Module-2 (quality/) integrate through three typed SQLite/filesystem contracts in app/worker.py: Module-1's segment_and_transcribe(), NLLB.translate(), and MMSTTS.synthesize() populate `segments` and `seg_NNN_v1.wav`; Module-2's evaluate_segment() writes `quality_reports` (D1–D4) and RepairEngine.run_segment_repair() synthesizes `seg_NNN_v2.wav`, verifies improvement via verify_candidate(), updates `segments.active_version`, and logs `repair_actions`; finally Module-1's reconstruct_timeline() and write_srt() assemble the active audio versions into master WAV and SRT exports. Across 40 FLEURS validation jobs (20 clips x 2 langs) + 2 multi-minute LibriSpeech-Long dev-clean jobs (128104_0001.flac, 64.90s), Module-2 automatically detected and repaired Segment #4 on lsl_dev_128104_0001_fr (reducing CER from 0.5714 to 0.0000 on v2) and resolved the PATCH/regenerate state hand-off bug (Bug 2).
+P59 [Normal]: Evidence: review/phase1/junit.xml, review/phase1/test_report.txt, review/phase1/coverage.txt, review/phase1/testcases.csv, review/phase1/bugs.md, and review/phase1/integration.md (Weeks 10–14).
+P60 [Heading 2]: 5. Documentation, Phase-2 Plan and Viva Readiness 
+P61 [Normal]: 5.1 Individual Contribution — Kartik Raghuvanshi personally designed, implemented, and verified the complete Phase-1 system: (Weeks 1–3) 123-paper literature survey including the 4 guide papers, SHA-256-verified dataset acquisition (10 FLEURS shards + LibriSpeech-Long dev-clean), split-hygiene manifests, and Bug 1 fix in experiments/runlog.py; (Weeks 4–6) requirements R1–R12, v1 architecture/DFD/UML/flowchart diagrams, and E0 pilot benchmark; (Weeks 7–10) Module-1 media pipeline (pipeline/ingest.py, segmenter.py, reconstruct.py), Module-2 quality detectors and verified selective repair engine (quality/detectors.py, policy.py, repair.py), and ModelRegistry caching (11.32x speedup); (Weeks 11–14) FastAPI + HTML5 Canvas waveform review studio (app/), unified CLI (cli.py), 42-job integration benchmark, Bug 2 fix, and the 32-test automated pytest suite (86% statement coverage).
+P62 [Normal]: 5.2 Phase-2 Pending-Work Plan (Remaining 30% — Direction A') — Phase-1 delivers the complete baseline system (70% overall project completion) using deterministic Rule-Based Policy v0. Table 8 details the remaining 30% planned for Phase-2 (Weeks 1–12 of Semester 2).
+P64 [Normal]: 5.3 Challenges and Learnings — The hardest technical challenge was diagnosing cross-stage failure modes and Python/MPS runtime constraints on Apple Silicon: (1) resolving the Python 3.12 vs. numba==0.61.2 ABI conflict in resemble-perth by engineering a dual-venv JSON-RPC worker (.venv-tts) for ChatterboxTTS; (2) discovering via our E0 pilot that autoregressive ChatterboxTTS suffers alignment token-6486 repetition loops on French utterances (inflating duration ratio to 4.80x and CER to 134.3%), which motivated integrating non-autoregressive VITS (MMS-TTS) and our D1+D2 quality gates; and (3) preserving Devanagari vowel signs (Unicode categories Mc/Mn) during CER normalization so Indic scripts are evaluated accurately.
+P65 [Normal]: 5.4 Viva Preparation Summary (Full notes in review/phase1/viva_prep.md):
+P66 [List Paragraph]: Why this design & alternatives rejected: Cascaded pipeline with explicit intermediate checkpoints (enabling segment-level inspection and stage-specific repair) vs. black-box direct S2ST; independent MMS-1B-all CTC evaluator vs. circular Whisper evaluation; immutable versioned segment files (seg_NNN_vK.wav) + SQLite WAL vs. destructive in-place overwrites.
+P67 [List Paragraph]: How each diagram maps to code: architecture.png & dfd_level1.png map directly to pipeline/{ingest,segmenter,reconstruct}.py and quality/{detectors,policy,repair}.py; flowchart.png maps to RepairPolicy.decide() and verify_candidate(); uml_class.png & uml_sequence.png map to app/{db,models,worker,main}.py and ai/registry.py.
+P68 [List Paragraph]: Key algorithms & complexity: Energy-aware Cut & Merge windowing runs in O(N) samples over 20 ms RMS frames; Levenshtein WER/CER runs in O(|R|·|H|) dynamic programming per segment; Rule-Based Policy v0 + bounded selective repair executes at most K <= 2 retries per flagged segment (O(S·K) bounded model calls for S segments).
+P69 [List Paragraph]: Bugs found & root causes: Bug 1 in experiments/runlog.py:_git_tree() (`git add -A` mutated live .git/index → fixed with temporary GIT_INDEX_FILE); Bug 2 in app/worker.py:regenerate_single_segment() (false rollback after PATCH text edit → fixed by explicit text_edited detection, verified by test_T21).
+P70 [List Paragraph]: What is left for Phase-2 (Direction A'): Oracle stage-substitution dataset generation on FLEURS validation, learned stage-attribution classifier (predicting ASR vs. MT vs. TTS fault cause), budgeted knapsack repair policy, and single-shot evaluation on held-out FLEURS test and LibriSpeech-Long test-clean splits.
+P71 [Normal]: Evidence: Phase-2 pending-work plan document (Week 14); structured viva (Week 16).
+P72 [Heading 2]: Declaration
+P73 [Normal]: I declare that this report is my own work and that the evidence I uploaded is genuine.
+=== DOCX TABLE 0 ===
+Field | Details
+Student name | Kartik Raghuvanshi (kartikr0003@gmail.com)
+SRN / Roll number | [TO FILL: SRN]
+Program and Section | [TO FILL: Programme, semester, section]
+Project title | OMNICAST: An End-to-End AI Studio for Long-Form Audio Production and Multilingual Distribution / • Module-1: Media pipeline (ingest → ASR → segmentation → translation → TTS → reconstruction → export) / • Module-2: Quality assurance (per-segment defect detection → repair policy → verified selective repair with audit log)
+Faculty guide | [TO FILL: Faculty guide]
+=== DOCX TABLE 1 ===
+Paper (author, year, venue) | Approach / technique | Strength | Limitation
+Bain et al. (2023), INTERSPEECH — WhisperX [Guide Paper 1] | Forced phoneme alignment + VAD Cut & Merge into <=30s segments for Whisper ASR. | Eliminates long-form timestamp drift and sliding-window hallucinations. | Addresses ASR ingestion only; does not handle downstream MT/TTS timing or content repair.
+Lv et al. (2026), arXiv:2601.13539 — LongSpeech [Guide Paper 2] | 506-hour long-form speech benchmark evaluating 16 LALM architectures up to 65 min. | Proves needle-in-a-haystack localization and temporal order degrade severely over long audio. | Diagnostic benchmark only; offers no closed-loop dubbing repair architecture.
+Yasuda et al. (2025), IEEE — MultiAct [Guide Paper 3] | Hierarchical activity recognition & captioning on 585.9-hour long-form recordings. | Demonstrates multi-resolution temporal grounding reduces boundary fragmentation. | Targets environmental activity captioning rather than isometric speech dubbing.
+Elizalde et al. (2025), IEEE — ZeST [Guide Paper 4] | Zero-resource speech-to-speech translation using self-supervised acoustic units. | Enables S2ST without source/target transcriptions using SSL discrete units. | Black-box unit-to-speech cannot expose editable text transcripts or stage-specific repair.
+Seamless Communication / Barrault et al. (2023), Meta AI / Nature — SeamlessM4T | Unified multimodal speech-to-speech & speech-to-text foundation model (100 languages). | Strong end-to-end multilingual baseline across speech and text modalities. | Monolithic generation lacks per-segment rollback verification or human-in-the-loop audit logs.
+Costa-jussà et al. (2022), Meta AI — NLLB-200 | Mixture-of-Experts and distilled 600M/1.3B sequence-to-sequence MT across 200 languages. | High translation adequacy (chrF 56.29–72.96 on FLEURS hi/fr in our benchmarks). | Unconstrained target text length often expands syllable counts by 25–45%, straining dubbing slots.
+Pratap et al. (2024), JMLR — Massively Multilingual Speech (MMS) | Wav2vec 2.0 CTC ASR adapters (MMS-1B-all) and non-autoregressive VITS TTS for 1,100+ languages. | Fast local VITS synthesis (RTF ~0.09) and independent CTC ASR for circularity-free evaluation. | Fixed single-speaker VITS voice per language without zero-shot speaker cloning.
+Conneau et al. (2023), IEEE SLT — FLEURS Benchmark | N-way parallel speech dataset across 102 languages (~12h per language, derived from FLORES-101). | Enables n-way parallel ASR, MT, and S2ST evaluation across English, Hindi, and French. | Utterance-level clips (4–15s); must be paired with LibriSpeech-Long for multi-minute tests.
+Lakew et al. (2021), EACL — Isometric Machine Translation for Dubbing | Length-constrained neural MT controlling target character/syllable ratio relative to source. | Improves lip/timeline synchronicity in automatic video dubbing. | Operates open-loop at text translation time without verifying actual synthesized TTS duration.
+lim et al. / EMNLP (2024) — What Is Lost in Normalization? | Analyzes script-destructive bugs in standard ASR/TTS text normalizers on Indic scripts. | Shows stripping Unicode category M* (Mc/Mn) destroys Devanagari vowel signs (matras). | Provides normalization specification; integrated directly into OMNICAST text_metrics.py.
+=== DOCX TABLE 2 ===
+ID | Requirement | Type (functional / non-functional) | Priority
+R1 | Upload WAV/MP3/FLAC/M4A. Validate format (magic bytes + ffprobe + decode), size <= 200 MB, duration <= 60 min. Reject bad files with HTTP 400/413/415 and reason. | Functional | Must-Have (P0)
+R2 | Transcribe English speech into monotonic, non-overlapping timestamped segments (<=28s energy Cut & Merge windows) via Whisper-large-v3-turbo (MLX). | Functional | Must-Have (P0)
+R3 | Translate each segment into the selected target language (Hindi hi, French fr, German de, Spanish es) via NLLB-200-distilled-600M. | Functional | Must-Have (P0)
+R4 | Synthesize each translated segment via configurable TTS (MMS-TTS VITS / Chatterbox) and reconstruct the full-length loudness-normalized (-18 dBFS) audio. | Functional | Must-Have (P0)
+R5 | Compute per-segment quality checks—D1 round-trip CER (MMS-1B-all CTC), D2 duration ratio, D3 clipping/silence/empty audio, D4 translation adequacy—and set defect flags. | Functional | Must-Have (P0)
+R6 | Execute selective repair (REGENERATE_TTS / RETRANSLATE / HUMAN_REVIEW, max_attempts=2): verify each candidate (v2, v3), roll back to prior version if worse, and log every decision. | Functional | Must-Have (P0)
+R7 | Provide FastAPI + HTML5/Canvas waveform review studio to play source and generated segments, inspect flags/metrics, edit target text, and trigger single-segment regeneration. | Functional | Must-Have (P0)
+R8 | Export reconstructed master dubbed WAV (16 kHz mono PCM) and monotonically aligned SubRip (.srt) subtitle file. | Functional | Must-Have (P0)
+R9 | Honest state & failure reporting: status reflects real SQLite backend state; failures expose exact error_reason; uncomputed metrics stored as NULL; zero mock outputs. | Non-Functional | Must-Have (P0)
+R10 | Asynchronous responsiveness: POST /api/projects returns HTTP 202 Accepted in <150 ms; long jobs run in background JobWorker while API polling stays non-blocking (SQLite WAL). | Non-Functional | Must-Have (P0)
+R11 | Local privacy & immutability: 100% local Apple Silicon inference (zero external API calls); uploaded originals saved read-only (0o444) in storage/originals/ and never overwritten. | Non-Functional | Must-Have (P0)
+R12 | Modularity & config-driven selection: all AI models implement uniform ComponentResult interfaces and are selected/configured via config/models.yaml and ModelRegistry. | Non-Functional | Must-Have (P0)
+=== DOCX TABLE 3 ===
+Diagram | Shows
+System Architecture (architecture.png) | 5-layer component topology connecting CLI/FastAPI, JobWorker, Module-1, Module-2, ModelRegistry, and SQLite/FS stores.
+DFD Level-0 Context (dfd_level0.png) | External Creator/Reviewer entity, OMNICAST Studio boundary, local model weights, and D1–D4 data stores.
+DFD Level-1 Pipeline & Repair (dfd_level1.png) | Processes 1.0 Ingest, 2.0 ASR & Cut-and-Merge, 3.0 NLLB, 4.0 TTS, 5.0 Quality Detectors D1–D4, 6.0 Policy & Verified Repair, 7.0 Reconstruct & Export.
+Module-2 Repair Flowchart (flowchart.png) | Decision tree for D1–D4 evaluation, attempt counter (<2 vs ==2), REGENERATE_TTS / RETRANSLATE dispatch, and commit-or-rollback verification gate.
+UML Class Diagram (uml_class.png) | Domain schema & service classes: Project, Segment, QualityReport, RepairAction, ModelRegistry, RepairPolicy, and RepairEngine.
+UML Sequence Diagram (uml_sequence.png) | Asynchronous HTTP 202 upload, background Module-1/Module-2 execution, PATCH/POST interactive regeneration, and WAV/SRT export.
+UML Use-Case Diagram (uml_usecase.png) | Creator and Reviewer interactions across upload validation, dubbing, flag inspection, text editing, selective retry, and export.
+=== DOCX TABLE 4 ===
+Requirement ID | Design element that satisfies it
+R1 | Module-1 Ingest & Media Validator (dfd_level1) → pipeline/ingest.py:validate_media [Tests: T01;T02;T03;T04;T05;T06;T07;T08;T20]
+R2 | Module-1 Segmenter & In-Loop ASR (architecture) → pipeline/segmenter.py:segment_and_transcribe [Tests: T10;T11;T22]
+R3 | Module-1 NLLB Translator (dfd_level1) → ai/translation/nllb.py:NLLB.translate [Tests: T22]
+R4 | Module-1 TTS & Timeline Reconstructor (dfd_level1) → pipeline/reconstruct.py:reconstruct_timeline [Tests: T12;T22]
+R5 | Module-2 Quality Detectors (D1-D4) (flowchart) → quality/detectors.py:evaluate_segment [Tests: T13;T14;T22;T28;T29;T30;T31;T32]
+R6 | Module-2 RepairPolicy & RepairEngine (flowchart) → quality/repair.py:RepairEngine.run_segment_repair [Tests: T15;T16;T17;T21;T22]
+R7 | FastAPI Review UI & Segment Endpoints (uml_usecase) → app/api/segments.py:regenerate_segment [Tests: T19;T21]
+R8 | Module-1 Exporter & SRT Generator (dfd_level1) → pipeline/reconstruct.py:write_srt [Tests: T12;T21;T22]
+R9 | Project & Segment State Machine (uml_sequence) → app/worker.py:JobWorker [Tests: T03;T04;T05;T06;T07;T08;T19;T20;T21;T30]
+R10 | Asynchronous JobWorker Queue (uml_sequence) → app/api/projects.py:create_project [Tests: T19]
+R11 | Read-Only D1 Store & Versioned D3 Audio (dfd_level0) → pipeline/ingest.py:ingest_file [Tests: T09;T16;T17;T23;T24;T25;T26;T27]
+R12 | ModelRegistry & ComponentResult Interface (uml_class) → ai/registry.py:ModelRegistry [Tests: T18]
+=== DOCX TABLE 5 ===
+Checkpoint | Target | What is working (features) | Honest completion (%)
+Checkpoint C1 — Core Module-1 Pipeline (tag: checkpoint-c1, commit 5d91cc1) | 32% | Media validation & read-only archival (pipeline/ingest.py), WhisperMLX ASR + energy Cut & Merge (pipeline/segmenter.py), NLLB translation, MMSTTS synthesis, timeline reconstruction, and CLI run on fleurs_en_val_1548.wav (hi: 7.81s, fr: 5.39s). | 32%
+Checkpoint C2 — Module-2 Quality & Selective Repair + Batch Integration (tag: checkpoint-c2, commit e2e3fb2) | 54% | Per-segment detectors D1–D4 (quality/detectors.py), Rule-Based Policy v0 (quality/policy.py), verified versioned repair & rollback (quality/repair.py), .srt export, 40-job FLEURS dev batch (20 clips x 2 langs) + 64.90s LibriSpeech-Long dev-clean (128104_0001.flac). | 54%
+Checkpoint C3 — FastAPI Studio UI, 32-Test Suite & Review Pack (tag: checkpoint-c3, commit 71a9bdc) | 70% | FastAPI web app + HTML5/Canvas waveform review studio (app/), 32 automated tests passing (86% coverage across pipeline, quality, app), 6 live UI screenshots, as-built diagrams, and benchmarked 11.32x ModelRegistry caching speedup. | 70%
+=== DOCX TABLE 6 ===
+Test ID | Feature / requirement | Input | Expected output | Actual output | Pass / fail
+T01 (positive) | R1 | Valid WAV, MP3, FLAC, and M4A audio files (3.2s 16kHz sine tone) | validate_media() returns MediaMetadata with valid duration_s (~3.2s), codec, and sample_rate | Returned MediaMetadata for all 4 containers (duration_s=3.20s, codecs pcm_s16le/mp3/flac/aac) | PASS
+T02 (positive) | R1 | Stereo 48 kHz and Mono 8 kHz WAV files | ingest_file() decodes and normalizes working copy to 16 kHz mono float32 PCM WAV | Decoded both inputs to 16000 Hz mono float32 WAV with matching duration | PASS
+T03 (negative) | R1;R9 | 0-byte empty file (empty.wav) | Rejected with MediaValidationError (HTTP 400 EMPTY_FILE) and non-empty reason | Raised MediaValidationError(code='EMPTY_FILE', http_status=400) | PASS
+T04 (negative) | R1;R9 | Plain text file renamed to .wav (fake_text.wav) | Rejected by magic-byte / header check with HTTP 415 INVALID_SIGNATURE | Raised MediaValidationError(code='INVALID_SIGNATURE', http_status=415) | PASS
+T05 (negative) | R1;R9 | Truncated/corrupted MP3 file with broken frame stream | Rejected by ffprobe/ffmpeg decode check with HTTP 400/415 and structured reason | Raised MediaValidationError with decode failure reason | PASS
+T06 (negative) | R1;R9 | Unsupported executable extension (malware.exe) | Rejected with HTTP 415 UNSUPPORTED_EXTENSION before invoking ffmpeg | Raised MediaValidationError(code='UNSUPPORTED_EXTENSION', http_status=415) | PASS
+T07 (boundary) | R1;R9 | 201 MB sparse file exceeding 200 MB limit | Rejected with HTTP 413 FILE_TOO_LARGE before reading payload into memory | Raised MediaValidationError(code='FILE_TOO_LARGE', http_status=413) | PASS
+T08 (boundary) | R1;R9 | 61-minute (3660s) silent WAV file exceeding 60-minute limit | Rejected with HTTP 400 DURATION_TOO_LONG after header inspection | Raised MediaValidationError(code='DURATION_TOO_LONG', http_status=400) | PASS
+T09 (positive) | R11 | Source WAV file ingested via ingest_file() | Original file copied to storage/originals/ with read-only permissions (0o444) and bit-identical SHA-256 | Saved read-only 0o444 copy in storage/originals/ with matching SHA-256; overwrite attempt raises FileExistsError | PASS
+T10 (boundary) | R2 | Overlapping, out-of-order, negative, and >duration raw ASR segment timestamps | normalize_segment_boundaries() clamps to [0, duration] and enforces strictly monotonic non-overlapping intervals | Returned monotonic non-overlapping boundaries within [0.0, 10.0] | PASS
+T11 (positive) | R2 | 45-second synthetic multi-burst speech-like signal with low-energy pause at ~22s | cut_and_merge_windows() splits at minimum-RMS energy valley into windows <= 28s | Split 45s signal at low-energy pause into valid <= 28s windows | PASS
+T12 (positive) | R4;R8 | Three synthesized segment WAVs with target timeline intervals | reconstruct_timeline() + write_srt() produce valid 16kHz WAV and monotonic SRT with matching cue count | Generated valid 16kHz mono WAV and 3-cue monotonic SRT file | PASS
+T13 (positive) | R5 | Clipped sine wave, pure digital silence, and 0.02s empty audio snippet | compute_clipping_fraction(), compute_silence_ratio(), and evaluate_segment() accurately flag acoustic defects | Detected clipping_fraction > 0.01, silence_ratio > 0.85, and empty_audio=True | PASS
+T14 (positive) | R5 | Segments exhibiting high CER (>0.35), extreme duration ratio (>2.2), clipping, and empty translation | evaluate_segment() sets D1 (content), D2 (timing), D3 (acoustic), and D4 (translation) flags; stores NULL when metric is undefined | Flagged ['content', 'timing', 'acoustic', 'translation'] and preserved None for uncomputed bt_chrf | PASS
+T15 (boundary) | R6 | Flagged QualityReport evaluated at attempt 0, attempt 1, and attempt 2 (max_attempts=2) | decide_repair_action() returns REGENERATE_TTS/RETRANSLATE for attempts < 2 and escalates to HUMAN_REVIEW at attempt == 2 | Returned expected repair actions for attempts 0-1 and HUMAN_REVIEW at attempt 2 | PASS
+T16 (positive) | R6;R11 | Flagged segment v1 (CER=0.60) repaired by candidate v2 (CER=0.05, 0 flags) | RepairEngine commits v2 as active_version=2 while preserving seg_000_v1.wav on disk and logging RepairAction(accepted=True) | Committed active_version=2, preserved v1 WAV on disk, logged accepted=True | PASS
+T17 (negative) | R6;R11 | Flagged segment v1 (CER=0.45) followed by worse candidate v2 (CER=0.75) | RepairEngine rolls back active_version to 1, preserves both WAVs, and logs RepairAction(accepted=False) | Rolled back to active_version=1, logged accepted=False | PASS
+T18 (positive) | R12 | config/models.yaml loaded into ModelRegistry | ModelRegistry resolves configured ASR, MT, TTS, and eval_asr providers from YAML without code edits | Parsed config/models.yaml and instantiated configured provider mappings | PASS
+T19 (api) | R7;R9;R10 | POST /api/projects with valid WAV upload followed by GET /api/projects/{id} polling | Upload returns HTTP 202 Accepted immediately with status=QUEUED; background worker completes job to status=COMPLETED | Returned HTTP 202 (QUEUED) in <150ms and transitioned to COMPLETED with valid exports | PASS
+T20 (api) | R1;R9 | POST /api/projects with 0-byte file and spoofed .txt-as-.wav file | Returns HTTP 400 (EMPTY_FILE) and HTTP 415 (INVALID_SIGNATURE) JSON payloads with non-empty message | Returned HTTP 400 and HTTP 415 with structured error_code and message | PASS
+T21 (api) | R7;R8;R9 | PATCH /api/projects/{id}/segments/0 followed by POST /regenerate and GET /export/wav & /export/srt | Updates segment text, synthesizes v2 audio, commits active_version=2, and serves non-empty WAV and SRT exports | Committed active_version=2 (status=REPAIRED) and returned HTTP 200 for audio, WAV, and SRT endpoints | PASS
+T22 (integration) | R2;R3;R4;R5;R6;R8 | Real FLEURS en_us validation clip fleurs_en_val_1548.wav run end-to-end for Hindi (hi) and French (fr) | Full pipeline transcribes, translates, synthesizes, evaluates D1-D4, and exports non-empty WAV + monotonic SRT for both hi and fr | Completed hi (out_duration_s=7.81s, CER=0.036) and fr (out_duration_s=5.39s, CER=0.015) with valid WAV and SRT exports | PASS
+T23 (positive) | R11 | SHA-256 and MD5 file hash computation in datasets/acquisition/common.py | file_hashes() computes exact SHA-256 and MD5 digests | Matched reference SHA-256 and MD5 hashes | PASS
+T24 (positive) | R11 | GCS x-goog-hash MD5 base64 header parser | Parses base64 MD5 header into lowercase hex digest | Returned expected 32-char hex MD5 | PASS
+T25 (negative) | R11 | Manifest row pointing to tests/fixtures/ path passed to guard_rows() | Raises FixtureInManifestError to prevent synthetic test fixtures from entering dataset manifests | Raised FixtureInManifestError | PASS
+T26 (positive) | R11 | experiments/runlog.py:_git_tree() executed in repository with unstaged and untracked files | Computes worktree SHA-1 hash via temporary GIT_INDEX_FILE without staging files in live .git/index | Live git index unchanged before vs after _git_tree() | PASS
+T27 (positive) | R11 | experiments/runlog.py:_git_tree() modified file detection | Returns distinct worktree_tree_hash when working tree content changes | Returned distinct tree hashes for modified working tree | PASS
+T28 (positive) | R5 | Devanagari vowel signs (matras कि की कु) passed to orchestration.quality.text_metrics.normalize() | Preserves Unicode combining marks (categories Mc/Mn) during NFKC normalization | Returned 'कि की कु' with all vowel signs intact | PASS
+T29 (positive) | R5 | Latin/French text with punctuation and mixed case passed to normalize() | Strips Unicode P*/S* categories and casefolds text | Returned 'hello world ça va' | PASS
+T30 (boundary) | R5;R9 | Empty/whitespace reference passed to wer() and cer() | Returns None (stored as SQL NULL) rather than 0.0 or raising ZeroDivisionError | Returned None for both wer('', 'x') and cer('  ', 'x') | PASS
+T31 (boundary) | R5 | Non-empty reference with empty hypothesis passed to wer() | Returns 1.0 (100% word error rate) | Returned 1.0 | PASS
+T32 (positive) | R5 | Standard English reference and hypothesis pairs passed to wer() | Computes exact Levenshtein word error rate (0.0 for exact match, 1/3 for 1 substitution in 3 words) | Returned 0.0 and 0.3333333333 | PASS
+=== DOCX TABLE 7 ===
+Bug | Root cause (one line) | Fix | Evidence
+Bug 1: experiments/runlog.py:_git_tree() silently staged untracked files in live git repo | _git_tree() executed `git add -A` directly on the live .git/index to compute a working-tree SHA-1 hash. | Seed a temporary GIT_INDEX_FILE inside tempfile.TemporaryDirectory() and run `git write-tree` without touching the live index (commit f3ea168). | Regression tests T26 & T27 passing; before/after terminal capture in review/phase1/screenshots/bug_before.png & bug_after.png.
+Bug 2: app/worker.py:regenerate_single_segment() rolled back user-edited segment audio after PATCH | `new_tgt_text.strip() != srow['tgt_text'].strip()` evaluated to False when PATCH /segments/{idx} had already saved the edited text to SQLite before POST /regenerate. | Updated app/worker.py:373 so explicit `new_tgt_text` payloads on /regenerate set `text_edited = True` and accept v2 whenever `not cand_rep.empty_audio`. | Caught and verified by API test T21 (test_T21_api_segment_edit_regenerate_and_exports); shown in bug_before.png & bug_after.png.
+=== DOCX TABLE 8 ===
+Pending work (about 30%) | Priority | Planned approach | Target week
+WP1: Oracle Stage-Substitution Dataset & True Fault Attribution Labels (~10%) | High (P0) | On FLEURS validation parallel clips, substitute gold ASR transcript (gold_en) and gold translation (gold_hi, gold_fr) one stage at a time to measure marginal ΔCER and ΔchrF, producing ground-truth stage-fault labels (e_ASR, e_MT, e_TTS). | Phase-2 Weeks 1–3
+WP2: Learned Stage-Attribution Classifier vs. Rule-Based Policy v0 (~8%) | High (P0) | Train a lightweight calibrated classifier over detector features (D1–D4, ASR log-probs, NLLB token entropy, length ratio) to predict fault stage and compare precision/recall/F1 against Phase-1 Rule-Based Policy v0. | Phase-2 Weeks 4–6
+WP3: Budgeted Selective-Repair Knapsack Policy (~6%) | High (P0) | Formulate episode-level selective repair under compute budget B (max retry seconds per minute of audio), prioritizing segments with highest expected ΔQ / cost ratio. | Phase-2 Weeks 7–9
+WP4: Held-Out Test Split Evaluation & Ablation Study (~6%) | High (P0) | Unfreeze FLEURS test and LibriSpeech-Long test-clean for a single pre-registered evaluation comparing Open-Loop Cascade vs. Policy v0 vs. Direction A' Learned Attribution + Knapsack. | Phase-2 Weeks 10–12
+=== DOCX TABLE 9 ===
+Student signature and date | Faculty guide signature and date
+Kartik Raghuvanshi / Date: [TO FILL: Review date] | [TO FILL: Faculty guide] / Date: [TO FILL: Review date]
+IMG docPr name=Picture 1 descr=None
+IMG docPr name=Picture 2 descr=None
+IMG docPr name=Picture 3 descr=None
+IMG docPr name=Picture 4 descr=None
+IMG docPr name=Picture 5 descr=None
+IMG docPr name=Picture 6 descr=None
+IMG docPr name=Picture 7 descr=None
+IMG docPr name=Picture 8 descr=None
+IMG docPr name=Picture 9 descr=None
+IMG docPr name=Picture 10 descr=None
+IMG docPr name=Picture 11 descr=None
+IMG docPr name=Picture 12 descr=None
+IMG docPr name=Picture 13 descr=None
+IMG docPr name=Picture 14 descr=None
+IMG docPr name=Picture 15 descr=None
+
+=== PPTX ===
+
+--- SLIDE 1 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=731520 w=109728]
+[Text 1 x=1097280 w=10058400] Project Presentation
+[Text 2 x=1097280 w=10058400] OMNICAST: An End-to-End AI Studio for Long-Form Audio Production and Multilingual Distribution
+[Text 3 x=1097280 w=10058400] Kartik Raghuvanshi (kartikr0003@gmail.com)  |  [TO FILL: SRN]  |  [TO FILL: Programme, semester, section]
+Faculty guide: [TO FILL: Faculty guide]   •   Phase-1 Review (70% Complete — Checkpoints C1, C2, C3 Tagged)
+REVA University  |  [TO FILL: Review date]
+NOTES: Good morning panel. I am presenting OMNICAST, an end-to-end local AI studio for long-form multilingual audio dubbing (Module-1) and closed-loop per-segment quality verification & selective repair (Module-2).
+
+--- SLIDE 2 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Problem Statement and Literature Gaps
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[SHAPE Shape 5 type=AUTO_SHAPE (1) x=640080 w=5394960]
+[Text 6 x=822960 w=5029200] Problem and users
+[Text 7 x=822960 w=5029200] • Problem: Standard speech-to-speech cascades (ASR → MT → TTS) run open-loop: an ASR entity mistake, an NLLB translation expansion (>2x speaking rate), or an autoregressive TTS alignment tail loop (observed in our E0 pilot on French clips 1514 & 1531 with duration ratio 4.80x and CER 134.3%) silently corrupts long-form dubbed audio.
+
+• Users & Impact: Educators, podcasters, and regional creators localizing 10–60 min English episodes into Hindi (hi) and French (fr) cannot manually audit every second.
+
+• Measurable Outcome: Automated D1–D4 quality gating + verified selective repair achieving 5.92% mean CER (fr), 9.90% mean CER (hi), and an 11.32x warm-cached speedup (53.58s → 4.73s).
+[SHAPE Shape 8 type=AUTO_SHAPE (1) x=6309360 w=5486400]
+[Text 9 x=6492240 w=5120640] Gap in existing work
+[Text 10 x=6492240 w=5120640] • Gap 1 (Open-Loop Cascade Fragility): WhisperX (Bain 2023), NLLB-200 (2022), and SeamlessM4T (2023) execute single-pass generation without per-segment acoustic/timing/CER verification.
+
+• Gap 2 (Unverified Retry Without Rollback): Isometric MT works (Lakew 2021) constrain text length heuristically but never verify synthesized audio via an independent CTC ASR evaluator with versioned rollback.
+
+• Addressed by OMNICAST: Phase-1 closes Gaps 1 & 2 via Module-1 + Module-2 (D1–D4 detectors + Rule-Based Policy v0 + verified v1→v2 rollback). Phase-2 (Direction A') addresses learned stage attribution via oracle substitution.
+NOTES: Highlight our empirical E0 discovery: ChatterboxTTS suffered alignment token-6486 loops on French clips 1514 & 1531, proving why closed-loop verification (Module-2) is essential.
+
+--- SLIDE 3 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Literature Survey
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+  T: Paper (author, year) | Approach | Strength | Limitation
+  T: WhisperX (Bain et al., INTERSPEECH 2023) [Guide Paper] | Forced alignment + VAD Cut & Merge into <=30s ASR windows | Eliminates long-form timestamp drift & hallucinations | ASR-only; no downstream MT/TTS timing or content repair
+  T: LongSpeech (Lv et al., arXiv 2026) & MultiAct (Yasuda et al., IEEE 2025) [Guide Papers] | 506h–586h long-form audio benchmarks & multi-resolution grounding | Quantifies severe temporal degradation in long-form audio models | Diagnostic/captioning only; no generative dubbing repair loop
+  T: ZeST (Elizalde et al., IEEE 2025) [Guide Paper] & SeamlessM4T (Meta 2023) | SSL unit-based & unified multimodal S2ST architectures | End-to-end multilingual speech translation capability | Black-box output; cannot edit intermediate text or repair single stage
+  T: Meta MMS (Pratap et al., JMLR 2024) & NLLB-200 (2022) | MMS-1B-all CTC ASR + VITS TTS (1,100+ langs) + NLLB-200 MT | Fast VITS synthesis (RTF ~0.09) + disjoint CTC evaluator | Open-loop without duration-ratio gating or selective retry policy
+NOTES: We surveyed 123 papers in research/literature_review.csv, including all 4 faculty-guide papers (WhisperX, LongSpeech, MultiAct, ZeST).
+
+--- SLIDE 4 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Requirements
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+  T: ID | Requirement | Type | Priority
+  T: R1, R9, R11 | Validate WAV/MP3/FLAC/M4A (magic bytes + ffprobe + decode, <=200 MB, <=60 min); reject corrupt files (HTTP 400/413/415); preserve 0o444 originals locally. | Functional & Non-Functional | Must-Have (P0) — Verified by T01–T09, T20
+  T: R2, R3, R4, R8 | Segment & transcribe English audio (<=28s Cut & Merge + WhisperMLX), translate (NLLB-200 hi/fr), synthesize TTS, reconstruct -18 dBFS WAV + monotonic .srt. | Functional (Module-1) | Must-Have (P0) — Verified by T10–T12, T22
+  T: R5, R6 | Per-segment detectors D1 (MMS-1B CER <=0.35), D2 (duration ratio [0.45, 2.20]), D3 (clip/silence), D4 (adequacy) + Policy v0 verified repair (max 2 attempts, rollback if worse). | Functional (Module-2) | Must-Have (P0) — Verified by T13–T17, T28–T32
+  T: R7, R10, R12 | Async HTTP 202 JobWorker + FastAPI waveform review studio (play, inspect flags, edit text, regenerate) + YAML-driven ModelRegistry. | Functional & Non-Functional | Must-Have (P0) — Verified by T18, T19, T21
+NOTES: All 12 requirements R1–R12 are traced bidirectionally in design/traceability.csv to production functions and 32 automated tests.
+
+--- SLIDE 5 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] System Design
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[SHAPE Shape 5 type=AUTO_SHAPE (1) x=640080 w=7315200]
+[SHAPE Text 6 type=AUTO_SHAPE (1) x=777240 w=7040880]
+[SHAPE Shape 7 type=AUTO_SHAPE (1) x=8229600 w=3566160]
+[Text 8 x=8412480 w=3200400] Why this design
+[Text 9 x=8412480 w=3200400] 1. Dual TTS + Disjoint CTC Evaluator:
+• MMS-TTS VITS (RTF ~0.09) for fast deterministic batching + isolated .venv-tts JSON-RPC worker for Chatterbox.
+• Independent MMS-1B-all CTC ASR for D1 CER prevents circular Whisper self-evaluation.
+
+2. Immutable Versioned Audio + SQLite WAL:
+• Retries write seg_NNN_v2.wav without overwriting v1; failed repairs roll back in O(1) while keeping full audit history.
+[PICTURE Picture 12 descr=architecture.png w=6931152]
+NOTES: Walk through the 5 layers in architecture.png and explain why MMS-1B-all CTC is used as an independent evaluator.
+
+--- SLIDE 6 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Detailed Design: Flowchart, UML, DFD
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[SHAPE Shape 5 type=AUTO_SHAPE (1) x=640080 w=3566160]
+[SHAPE Text 6 type=AUTO_SHAPE (1) x=777240 w=3291840]
+[SHAPE Shape 7 type=AUTO_SHAPE (1) x=4297680 w=3566160]
+[SHAPE Text 8 type=AUTO_SHAPE (1) x=4434840 w=3291840]
+[SHAPE Shape 9 type=AUTO_SHAPE (1) x=7955280 w=3840480]
+[SHAPE Text 10 type=AUTO_SHAPE (1) x=8092440 w=3566160]
+[Text 11 x=640080 w=11155680] Bidirectional Traceability: R1→P1.0 Ingest (T01–T09) • R2–R4→P2.0–P4.0 Pipeline (T10–T12, T22) • R5–R6→P5.0–P6.0 Quality & Repair (T13–T17) • R7–R10→FastAPI/JobWorker (T19–T21).
+[PICTURE Picture 14 descr=flowchart.png w=2550051]
+[PICTURE Picture 15 descr=uml_class.png w=3182112]
+[PICTURE Picture 16 descr=dfd_level1.png w=2399040]
+NOTES: Left: Module-2 repair flowchart; Center: UML class diagram; Right: Level-1 DFD with stores D1–D4.
+
+--- SLIDE 7 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Implementation Progress
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[Text 5 x=640080 w=5486400] Checkpoint C1 (tag: checkpoint-c1, 5d91cc1): Module-1 Pipeline
+[Text 6 x=6766560 w=5029200] target: 32%  |  actual: 32%
+[SHAPE Shape 7 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[SHAPE Shape 8 type=AUTO_SHAPE (1) x=640080 w=3346704]
+[Text 9 x=640080 w=5486400] Checkpoint C2 (tag: checkpoint-c2, e2e3fb2): Module-2 + 42-Job Batch
+[Text 10 x=6766560 w=5029200] target: 54%  |  actual: 54%
+[SHAPE Shape 11 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[SHAPE Shape 12 type=AUTO_SHAPE (1) x=640080 w=6135624]
+[Text 13 x=640080 w=5486400] Checkpoint C3 (tag: checkpoint-c3, 71a9bdc): Web Studio + 32 Tests
+[Text 14 x=6766560 w=5029200] target: 70%  |  actual: 70%
+[SHAPE Shape 15 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[SHAPE Shape 16 type=AUTO_SHAPE (1) x=640080 w=7808976]
+[Text 17 x=640080 w=11155680] Working across C1→C3: C1 CLI dubbing (hi/fr) → C2 D1–D4 detectors, Policy v0, v1→v2 repair & rollback on 20 FLEURS clips + 64.9s LibriSpeech-Long → C3 FastAPI waveform studio, 32/32 tests (86% cov).
+NOTES: Every checkpoint is a real git tag with saved logs, audio files, and 2x Playwright screenshots.
+
+--- SLIDE 8 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Key Features and Demo
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[SHAPE Shape 5 type=AUTO_SHAPE (1) x=640080 w=3566160]
+[SHAPE Text 6 type=AUTO_SHAPE (1) x=777240 w=3291840]
+[SHAPE Shape 7 type=AUTO_SHAPE (1) x=4297680 w=3566160]
+[SHAPE Text 8 type=AUTO_SHAPE (1) x=4434840 w=3291840]
+[SHAPE Shape 9 type=AUTO_SHAPE (1) x=7955280 w=3840480]
+[SHAPE Text 10 type=AUTO_SHAPE (1) x=8092440 w=3566160]
+[SHAPE Shape 11 type=AUTO_SHAPE (1) x=640080 w=5486400]
+[Text 12 x=822960 w=5120640] How I built it
+[Text 13 x=822960 w=5120640] pipeline/{ingest,segmenter,reconstruct}.py + quality/{detectors,policy,repair}.py + app/worker.py: magic-byte validation, energy Cut & Merge, D1–D4 detectors, and verified v1→v2 selective repair.
+[SHAPE Shape 14 type=AUTO_SHAPE (1) x=6309360 w=5486400]
+[Text 15 x=6492240 w=5120640] Improvement I made
+[Text 16 x=6492240 w=5120640] ModelRegistry Warm Caching (ai/registry.py): Cold start 53.578s → Warm cached 4.734s on fleurs_en_val_1548.wav (11.32x speedup, -91.2% latency at 7,549.84 MB RSS).
+[PICTURE Picture 19 descr=02_upload_validation_error.png w=3182112]
+[PICTURE Picture 20 descr=05_repair_log.png w=3182112]
+[PICTURE Picture 21 descr=06_export.png w=3456432]
+NOTES: Left screenshot: HTTP 415 spoofed-WAV rejection; Middle: autonomous segment #4 repair (CER 0.571 -> 0.000); Right: 67.84s reconstructed Hindi master waveform & WAV/SRT export.
+
+--- SLIDE 9 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Testing
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[SHAPE Shape 5 type=AUTO_SHAPE (1) x=640080 w=3566160]
+[Text 6 x=640080 w=3566160] 32
+[Text 7 x=640080 w=3566160] testcases executed (86% coverage)
+[SHAPE Shape 8 type=AUTO_SHAPE (1) x=4434840 w=3566160]
+[Text 9 x=4434840 w=3566160] 32
+[Text 10 x=4434840 w=3566160] passed (100% pass rate)
+[SHAPE Shape 11 type=AUTO_SHAPE (1) x=8229600 w=3566160]
+[Text 12 x=8229600 w=3566160] 0 / 2
+[Text 13 x=8229600 w=3566160] 0 failing (2 bugs caught & fixed)
+  T: Test ID | Input | Expected | Actual | Result
+  T: T04 / T07 / T08 (Neg & Boundary) | .txt renamed to .wav; 201 MB file; 61-min WAV | Reject with HTTP 415 / 413 / 400 and reason | Raised INVALID_SIGNATURE (415), FILE_TOO_LARGE (413), DURATION_TOO_LONG (400) | PASS
+  T: T16 / T17 (Module-2 Repair & Rollback) | Flagged v1 (CER=0.60) + improved v2 (0.05) vs worse v2 (0.75) | Commit v2 when improved; roll back to v1 when worse | Committed active_version=2 on improvement; rolled back to v1 on regression | PASS
+  T: T21 / T22 (API & Real E2E Integration) | PATCH/POST regenerate + fleurs_en_val_1548.wav (hi & fr) | Commit v2 audio + export valid WAV & monotonic SRT | active_version=2 committed; hi (7.81s, CER=0.036) & fr (5.39s, CER=0.015) exported | PASS
+NOTES: All 32 tests run via pytest with JUnit XML (review/phase1/junit.xml) and 86% statement coverage across pipeline, quality, and app.
+
+--- SLIDE 10 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Debugging and Integration
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[SHAPE Shape 5 type=AUTO_SHAPE (1) x=640080 w=2743200]
+[SHAPE Text 6 type=AUTO_SHAPE (1) x=777240 w=2468880]
+[SHAPE Shape 7 type=AUTO_SHAPE (1) x=3566160 w=2743200]
+[SHAPE Text 8 type=AUTO_SHAPE (1) x=3703320 w=2468880]
+[SHAPE Shape 9 type=AUTO_SHAPE (1) x=640080 w=5669280]
+[Text 10 x=822960 w=5303520] Root cause and fix
+[Text 11 x=822960 w=5303520] • Bug 1 (runlog.py:_git_tree): `git add -A` mutated live .git/index → Fixed using temporary GIT_INDEX_FILE (T26, T27).
+• Bug 2 (worker.py:regenerate_single_segment): Rolled back user-edited text after PATCH because srow['tgt_text'] already matched new_tgt_text → Fixed explicit text_edited check (T21).
+[SHAPE Shape 12 type=AUTO_SHAPE (1) x=6583680 w=5212080]
+[Text 13 x=6766560 w=4846320] Module-1 + Module-2 integration
+[Text 14 x=6766560 w=4846320] • Module-1 ↔ Module-2 Contracts: SegmentRecord → QualityReport (D1–D4) → RepairAction (v1/v2 commit or rollback) → Reconstructed WAV + SRT.
+
+• Batch Verification: Executed across 20 FLEURS validation clips x 2 langs (40 jobs: WER 4.45%, chrF 56.29 hi / 65.94 fr, CER 9.90% hi / 5.92% fr) + 64.90s LibriSpeech-Long dev-clean (9 segments, autonomous fr seg #4 repair CER 0.571 → 0.000).
+
+• Zero Test-Split Leakage: 0 reads of FLEURS test or LibriSpeech-Long test-*.
+[PICTURE Picture 17 descr=bug_before.png w=2359152]
+[PICTURE Picture 18 descr=bug_after.png w=2359152]
+NOTES: Explain how test_T21 caught Bug 2 at the boundary between FastAPI PATCH /segments and Module-2 verification.
+
+--- SLIDE 11 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] My Contribution and Phase-2 Plan
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[SHAPE Shape 5 type=AUTO_SHAPE (1) x=640080 w=5394960]
+[Text 6 x=822960 w=5029200] My contribution
+[Text 7 x=822960 w=5029200] Kartik Raghuvanshi (Solo Developer — 100% of Phase-1):
+• Weeks 1–3: 123-paper survey (incl. 4 guide papers), SHA-256 dataset acquisition (10 FLEURS shards + LibriSpeech-Long dev-clean), split-hygiene guards, Bug 1 fix.
+• Weeks 4–6: Requirements R1–R12, 7 Mermaid diagrams (design/v1/), E0 pilot benchmark.
+• Weeks 7–10: Module-1 pipeline (ingest, segmenter, reconstruct), Module-2 detectors D1–D4 + Policy v0 + verified repair, ModelRegistry caching (11.32x speedup).
+• Weeks 11–14: FastAPI waveform studio, CLI, 42-job dev integration batch, Bug 2 fix, 32-test suite (86% coverage).
+  T: Pending work (about 30%) | Approach | Target week
+  T: WP1: Oracle Stage-Substitution Dataset (~10%) | Substitute gold_en & gold_hi/fr on FLEURS val to measure marginal ΔCER/ΔchrF and label true stage faults (e_ASR, e_MT, e_TTS). | Phase-2 Weeks 1–4
+  T: WP2: Learned Stage-Attribution Classifier (~10%) | Train calibrated classifier on D1–D4 + model confidence features to beat Rule-Based Policy v0 precision/recall. | Phase-2 Weeks 5–8
+  T: WP3: Budgeted Knapsack Repair & Held-Out Test (~10%) | Optimize expected ΔQ/cost under budget B and run single-shot evaluation on FLEURS test & LibriSpeech-Long test-clean. | Phase-2 Weeks 9–12
+NOTES: Emphasize the clean distinction between Phase-1 (Rule-Based Policy v0 baseline, 70% complete) and Phase-2 (Direction A': learned stage attribution via oracle substitution + budgeted knapsack).
+
+--- SLIDE 12 ---
+[SHAPE Shape 0 type=AUTO_SHAPE (1) x=0 w=228600]
+[Text 1 x=640080 w=8595360] Learnings and Thank You
+[SHAPE Shape 3 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 4 x=640080 w=8229600] OMNICAST Phase-1 Review  |  Kartik Raghuvanshi  |  [TO FILL: SRN]
+[SHAPE Shape 5 type=AUTO_SHAPE (1) x=640080 w=11155680]
+[Text 6 x=822960 w=10789920] Hardest problem and what I learnt
+[Text 7 x=822960 w=10789920] • Hardest Problem: Resolving cross-stage failure modes & Apple Silicon MPS constraints—specifically isolating ChatterboxTTS (Python 3.11 numba ABI) in a JSON-RPC subprocess worker and diagnosing its French alignment token-6486 repetition tail loops (4.80x duration ratio, 134.3% CER in E0).
+• What Worked: Integrating non-autoregressive VITS (MMS-TTS, RTF ~0.09, zero tail loops), preserving Devanagari vowel signs (Mc/Mn) in CER normalization, and enforcing verified v1→v2 rollback via an independent MMS-1B-all CTC evaluator.
+[Text 8 x=640080 w=11155680] Thank you. Questions?
+[Text 9 x=640080 w=11155680] kartikr0003@gmail.com  |  Local Git Repository: OMNICAST (tags: checkpoint-c1, checkpoint-c2, checkpoint-c3)
+NOTES: Thank the panel and invite questions. Ready to run live CLI, live FastAPI review studio, or pytest suite on request.

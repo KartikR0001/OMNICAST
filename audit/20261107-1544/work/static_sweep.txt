@@ -1,0 +1,112 @@
+## grep 1: mock|fake|dummy|stub|placeholder|TODO|FIXME|hardcod|lorem|sample_output|example_output
+scripts/build_review_docs.py:5:4. Automated Part G consistency & placeholder audit.
+scripts/build_review_docs.py:246:        ["R9", "Honest state & failure reporting: status reflects real SQLite backend state; failures expose exact error_reason; uncomputed metrics stored as NULL; zero mock outputs.", "Non-Functional", "Must-Have (P0)"],
+scripts/build_review_docs.py:720:    # Clear placeholder text
+scripts/build_review_docs.py:1130:    # 1. Check for any unreplaced template bracket placeholders (excluding documented [TO FILL: ...])
+
+## grep 2: result-like numeric literals
+quality/detectors.py:51:    clip_level: float = 0.999,
+quality/detectors.py:110:            cer=None,
+quality/detectors.py:131:            cer=None,
+quality/detectors.py:182:        cer=round(rt_cer, 4) if rt_cer is not None else None,
+app/worker.py:260:                rate = 1.0 if (seed % 2 == 0) else 0.94
+app/worker.py:419:                cer=prev_rep_row["cer"],
+scripts/run_phase1_integration.py:78:    ax.plot(t[::step], audio[::step], color="#38bdf8", linewidth=0.65, alpha=0.92)
+scripts/build_review_docs.py:125:        "(observed in our E0 pilot on French clips 1514 and 1531 with duration ratio up to 4.80 and CER up to 134.3%)—"
+scripts/build_review_docs.py:129:        "waveform review studio, reducing warm-cached per-clip processing latency by 11.32x (53.58s to 4.73s) and achieving "
+scripts/build_review_docs.py:130:        "5.92% mean CER in French and 9.90% mean CER in Hindi across the 20-clip FLEURS validation benchmark."
+scripts/build_review_docs.py:178:            "High translation adequacy (chrF 56.29–72.96 on FLEURS hi/fr in our benchmarks).",
+scripts/build_review_docs.py:383:            "FastAPI web app + HTML5/Canvas waveform review studio (app/), 32 automated tests passing (86% coverage across pipeline, quality, app), 6 live UI screenshots, as-built diagrams, and benchmarked 11.32x ModelRegistry caching speedup.",
+scripts/build_review_docs.py:430:        "Figure 3.7: Checkpoint C3 Live Web Studio — Segment #4 Autonomous Repair Audit Trail (CER 0.571 → 0.000, COMMITTED v2) (05_repair_log.png)",
+scripts/build_review_docs.py:469:        "NLLB-200, MMSTTS, and MMS-1B-all per job on fleurs_en_val_1548.wav (hi) took 53.578 s. After implementing lazy "
+scripts/build_review_docs.py:470:        "singleton + per-language VITS caching in ModelRegistry, warm execution on the exact same clip dropped to 4.734 s "
+scripts/build_review_docs.py:471:        "(an 11.32x speedup, -91.2% latency) at a steady 7,549.84 MB RSS. "
+scripts/build_review_docs.py:473:        "(mean 31.63s hi / 47.35s fr TTS-only in E0, with French tail loops up to 4.80x duration ratio) to MMS-TTS VITS reduced "
+scripts/build_review_docs.py:474:        "full-job wall time to 5.52s (hi) and 6.98s (fr) while reducing mean French in-loop CER from 28.82% to 5.92%."
+scripts/build_review_docs.py:522:        "Overall statement coverage across pipeline/, quality/, and app/ reached 86% (1,049 statements, 142 missed), "
+scripts/build_review_docs.py:578:        "(reducing CER from 0.5714 to 0.0000 on v2) and resolved the PATCH/regenerate state hand-off bug (Bug 2)."
+scripts/build_review_docs.py:592:        "and verified selective repair engine (quality/detectors.py, policy.py, repair.py), and ModelRegistry caching (11.32x speedup); "
+scripts/build_review_docs.py:594:        "Bug 2 fix, and the 32-test automated pytest suite (86% statement coverage)."
+scripts/build_review_docs.py:641:        "ChatterboxTTS suffers alignment token-6486 repetition loops on French utterances (inflating duration ratio to 4.80x "
+scripts/build_review_docs.py:642:        "and CER to 134.3%), which motivated integrating non-autoregressive VITS (MMS-TTS) and our D1+D2 quality gates; and "
+scripts/build_review_docs.py:796:        "(observed in our E0 pilot on French clips 1514 & 1531 with duration ratio 4.80x and CER 134.3%) silently "
+scripts/build_review_docs.py:800:        "• Measurable Outcome: Automated D1–D4 quality gating + verified selective repair achieving 5.92% mean CER (fr), "
+scripts/build_review_docs.py:801:        "9.90% mean CER (hi), and an 11.32x warm-cached speedup (53.58s → 4.73s).",
+scripts/build_review_docs.py:935:        "Working across C1→C3: C1 CLI dubbing (hi/fr) → C2 D1–D4 detectors, Policy v0, v1→v2 repair & rollback on 20 FLEURS clips + 64.9s LibriSpeech-Long → C3 FastAPI waveform studio, 32/32 tests (86% cov).",
+scripts/build_review_docs.py:957:        "ModelRegistry Warm Caching (ai/registry.py): Cold start 53.578s → Warm cached 4.734s on fleurs_en_val_1548.wav "
+scripts/build_review_docs.py:958:        "(11.32x speedup, -91.2% latency at 7,549.84 MB RSS).",
+scripts/build_review_docs.py:963:        "Left screenshot: HTTP 415 spoofed-WAV rejection; Middle: autonomous segment #4 repair (CER 0.571 -> 0.000); Right: 67.84s reconstructed Hindi master waveform & WAV/SRT export.",
+scripts/build_review_docs.py:970:    _set_shape_text(s9.shapes[6], "testcases executed (86% coverage)", font_size_pt=13)
+scripts/build_review_docs.py:1001:        "All 32 tests run via pytest with JUnit XML (review/phase1/junit.xml) and 86% statement coverage across pipeline, quality, and app.",
+scripts/build_review_docs.py:1018:        "• Batch Verification: Executed across 20 FLEURS validation clips x 2 langs (40 jobs: WER 4.45%, chrF 56.29 hi / 65.94 fr, CER 9.90% hi / 5.92% fr) + 64.90s LibriSpeech-Long dev-clean (9 segments, autonomous fr seg #4 repair CER 0.571 → 0.000).\n\n"
+scripts/build_review_docs.py:1035:        "• Weeks 7–10: Module-1 pipeline (ingest, segmenter, reconstruct), Module-2 detectors D1–D4 + Policy v0 + verified repair, ModelRegistry caching (11.32x speedup).\n"
+scripts/build_review_docs.py:1036:        "• Weeks 11–14: FastAPI waveform studio, CLI, 42-job dev integration batch, Bug 2 fix, 32-test suite (86% coverage).",
+scripts/build_review_docs.py:1069:        "repetition tail loops (4.80x duration ratio, 134.3% CER in E0).\n"
+scripts/build_review_docs.py:1099:        ["E0 Pilot ChatterboxTTS mean latency & RTF (hi / fr)", "31.63s (RTF 3.81) / 47.35s (RTF 3.07)", "experiments/results/metrics.json", "by_lang.hi.tts_seconds.mean=31.63, by_lang.fr.tts_seconds.mean=47.35", "Report §3.3, improvement.md"],
+scripts/build_review_docs.py:1100:        ["E0 Pilot ChatterboxTTS French tail-loop max duration ratio & CER", "4.802 / 1.3431", "experiments/results/metrics.json", "by_lang.fr.dur_ratio.max=4.8024, tts_cer_inloop.max=1.3431", "Report §1.1, §2.3, Slide 2, Slide 12"],
+scripts/build_review_docs.py:1102:        ["ModelRegistry cold-start wall time on fleurs_en_val_1548.wav (hi)", "53.578 s", "review/phase1/pilot_metrics.json", "caching_improvement_benchmark.cold_start_wall_seconds=53.578", "Report §1.1, §3.3, Slide 8, improvement.md"],
+scripts/build_review_docs.py:1103:        ["ModelRegistry warm-cached wall time on fleurs_en_val_1548.wav (hi)", "4.734 s", "review/phase1/pilot_metrics.json", "caching_improvement_benchmark.warm_cached_wall_seconds=4.734", "Report §1.1, §3.3, Slide 8, improvement.md"],
+scripts/build_review_docs.py:1104:        ["ModelRegistry warm-caching speedup factor", "11.32x", "review/phase1/pilot_metrics.json", "caching_improvement_benchmark.speedup_factor=11.32", "Report §1.1, §3.3, Slide 2, Slide 8, improvement.md"],
+scripts/build_review_docs.py:1105:        ["Benchmark process RSS (cold / warm / batch peak)", "7549.84 MB / 7549.84 MB / 7982.20 MB", "review/phase1/pilot_metrics.json", "cold_rss_mb=7549.84, warm_rss_mb=7549.84, peak_rss_mb=7982.2", "Report §3.3, Slide 8, improvement.md"],
+scripts/build_review_docs.py:1107:        ["Phase-1 Dev Batch ASR WER (mean / median)", "0.0445 (4.45%) / 0.0", "review/phase1/pilot_metrics.json", "language_summaries.hi.asr_wer_mean=0.0445, median=0.0", "Slide 10, viva_prep.md"],
+scripts/build_review_docs.py:1108:        ["Phase-1 Dev Batch MT chrF mean (hi / fr)", "56.29 / 65.94", "review/phase1/pilot_metrics.json", "language_summaries.hi.mt_chrf_mean=56.29, fr.mt_chrf_mean=65.94", "Slide 10, viva_prep.md"],
+scripts/build_review_docs.py:1109:        ["Phase-1 Dev Batch in-loop TTS CER mean (hi / fr)", "0.0990 (9.90%) / 0.0592 (5.92%)", "review/phase1/pilot_metrics.json", "language_summaries.hi.tts_inloop_cer_mean=0.099, fr=0.0592", "Report §1.1, §3.3, Slide 2, Slide 10"],
+scripts/build_review_docs.py:1113:        ["LibriSpeech-Long 128104_0001_fr Segment #4 autonomous repair CER improvement", "0.5714 -> 0.0000 (v1 -> v2)", "storage/omnicast.db (repair_actions id=1)", "before.cer=0.5714 (flags=['content']) -> after.cer=0.0 (flags=[])", "Report §4.4, Slide 8, Slide 10"],
+scripts/build_review_docs.py:1115:        ["Statement coverage across pipeline, quality, and app", "86% (1,049 stmts, 142 missed)", "review/phase1/coverage.txt", "TOTAL 1049 Stmts, 142 Miss, 86% Cover", "Report §4.2, Slide 9, viva_prep.md"],
+datasets/validation/build_manifests.py:73:    if peak >= 0.999:
+
+## grep 3: random
+scripts/prepare_phase1_dev.py:58:    rng = random.Random(SEED)
+experiments/pilot/e0_pilot.py:73:    ids = sorted(random.Random(a.seed).sample(eligible, min(a.n, len(eligible))))
+
+## grep 4: sleep
+app/templates/index.html:215:      const timer = setInterval(async () => {
+app/templates/index.html:230:            setTimeout(() => {
+app/templates/review.html:320:      setTimeout(() => window.location.reload(), 2000);
+scripts/capture_c3_screenshots.py:29:            time.sleep(0.25)
+experiments/pilot/e0_pilot.py:50:            time.sleep(0.5)
+experiments/pilot/smoke.py:35:            time.sleep(0.25)
+
+## grep 5: broad except
+quality/detectors.py:124:    except Exception:
+quality/detectors.py-125-        flags.append("acoustic")
+quality/detectors.py-126-        return QualityReportData(
+--
+app/worker.py:324:    except Exception as e:
+app/worker.py-325-        _set_project_state(root, project_id, "FAILED", "FAILED", f"{type(e).__name__}: {e}")
+app/worker.py-326-        raise
+--
+app/worker.py:512:            except Exception:
+app/worker.py-513-                pass
+app/worker.py-514-            finally:
+--
+app/db.py:133:    except Exception:
+app/db.py-134-        conn.rollback()
+app/db.py-135-        raise
+--
+app/api/segments.py:73:    except Exception as exc:
+app/api/segments.py-74-        return JSONResponse(
+app/api/segments.py-75-            status_code=500,
+--
+ai/tts/chatterbox_worker.py:29:        except Exception:
+ai/tts/chatterbox_worker.py-30-            last_steps[0] = None
+ai/tts/chatterbox_worker.py-31-        return toks
+--
+ai/tts/chatterbox_worker.py:51:        except Exception as e:  # report, never fabricate output
+ai/tts/chatterbox_worker.py-52-            print(json.dumps({"ok": False, "error": f"{type(e).__name__}: {e}"}), flush=True)
+ai/tts/chatterbox_worker.py-53-
+
+## grep 6: env switches
+app/db.py:18:DEFAULT_STORAGE = Path(os.environ.get("OMNICAST_STORAGE", ROOT / "storage"))
+app/db.py:109:    root = Path(custom_root) if custom_root else Path(os.environ.get("OMNICAST_STORAGE", DEFAULT_STORAGE))
+experiments/runlog.py:40:            env = {**os.environ, "GIT_INDEX_FILE": str(tmp_index)}
+datasets/acquisition/common.py:21:DATA_ROOT = Path(os.environ.get("OMNICAST_DATA", ROOT / "data"))
+
+## grep 7: fixtures/review/cached json read at runtime in production paths
+pipeline/ingest.py:139:        info = json.loads(proc.stdout)
+quality/detectors.py:25:    return yaml.safe_load(p.read_text()) if p.exists() else {}
+app/worker.py:413:            prev_flags = json.loads(prev_rep_row["flags_json"])
+app/db.py:147:                d[k.replace("_json", "")] = json.loads(d[k])
+ai/registry.py:23:        self.cfg: dict[str, Any] = yaml.safe_load(self.config_path.read_text()) if self.config_path.exists() else {}
+ai/tts/chatterbox_worker.py:36:        req = json.loads(line)
+ai/tts/chatterbox_client.py:33:                return json.loads(line)

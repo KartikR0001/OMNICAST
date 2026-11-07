@@ -1,0 +1,264 @@
+### git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   review/phase1/checkpoints.md
+	modified:   review/phase1/improvement.md
+	modified:   review/phase1/testcases.csv
+	modified:   review/phase1/viva_prep.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	audit/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+### git log graph
+* 1976a1c chore: commit ruff cleanups while keeping design/v1 frozen
+* 78385aa docs(review): complete Phase-1 Report DOCX, Presentation PPTX, number_trace.csv, viva_prep.md, and STATUS.md
+* 71a9bdc feat(c3): complete FastAPI review UI, 32-test suite (86% cov), as-built diagrams, and C3 screenshots (70%)
+* e2e3fb2 feat(c2): complete Module-2 quality detectors, policy v0, verified repair, and C2 integration batch (54%)
+* 5d91cc1 feat(pipeline): Checkpoint C1 — Module-1 media pipeline CLI (R1-R4) verified on FLEURS hi/fr
+* 426be7a Part A4 + Part B v1 design pack + Module-1 pipeline & registry
+* f3ea168 Phase 0b: local AI wrappers, verified FLEURS/LibriSpeech-Long manifests, and _git_tree index-isolation fix
+* 9d3e75e Phase 0: literature review (119 papers), dataset & model audit, gap analysis, and PHASE0_VERDICT
+### tags
+checkpoint-c1
+checkpoint-c2
+checkpoint-c3
+### count-objects
+count: 337
+size: 16.32 MiB
+in-pack: 0
+packs: 0
+size-pack: 0 bytes
+prune-packable: 0
+garbage: 0
+size-garbage: 0 bytes
+### uname
+Darwin Kartiks-MacBook-Pro.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:16:36 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T6030 arm64
+### sw_vers
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+### cpu/mem
+Apple M3 Pro
+19327352832
+### python
+Python 3.12.16
+/Users/kartik0003/anaconda3/bin/python
+Python 3.11.5
+### uv
+uv 0.13.6 (329bf9448 2026-10-26 aarch64-apple-darwin)
+### uv pip list
+Package            Version
+------------------ ----------
+annotated-doc      0.0.5
+annotated-types    0.8.0
+anyio              4.16.0
+certifi            2026.10.23
+cffi               2.1.1
+charset-normalizer 3.5.2
+click              8.5.1
+cloudpickle        3.1.2
+colorama           0.4.6
+contourpy          1.4.0
+coverage           7.17.2
+cycler             0.12.1
+decorator          5.3.1
+fastapi            0.162.0
+filelock           4.2.9
+fonttools          4.68.0
+fsspec             2026.9.0
+greenlet           3.5.6
+h11                0.16.0
+hf-xet             1.8.0
+httpcore           1.0.9
+httpcore2          2.16.0
+httpx              0.28.1
+httpx2             2.16.0
+huggingface-hub    2.4.0
+idna               3.20
+iniconfig          2.3.1
+jinja2             3.1.6
+jiwer              4.0.0
+joblib             1.6.0
+kiwisolver         1.5.1
+lazy-loader        0.6
+librosa            1.0.0
+llvmlite           0.50.0
+lxml               6.1.3
+markdown-it-py     4.2.0
+markupsafe         3.0.4
+matplotlib         3.11.2
+mdurl              0.1.2
+mlx                0.32.4
+mlx-metal          0.32.4
+mlx-whisper        0.4.3
+more-itertools     11.2.1
+mpmath             1.3.0
+msgpack            1.2.4
+narwhals           2.28.0
+networkx           3.7
+numba              0.68.1
+numpy              2.5.4
+opentelemetry-api  1.45.2
+packaging          26.3
+pandas             3.1.1
+pillow             13.0.0
+platformdirs       4.14.5
+playwright         1.64.1
+pluggy             1.7.0
+pooch              1.9.0
+portalocker        4.4.2
+psutil             7.2.2
+pyarrow            26.0.1
+pycparser          3.12
+pydantic           2.14.3
+pydantic-core      2.50.4
+pyee               14.0.0
+pygments           2.21.0
+pyparsing          3.3.3
+pytest             9.2.0
+pytest-cov         7.1.0
+python-dateutil    4.0.0
+python-docx        1.2.0
+python-multipart   0.0.33
+python-pptx        1.0.2
+pyyaml             6.0.3
+rapidfuzz          3.14.6
+regex              2026.11.7
+requests           2.34.2
+rich               15.0.0
+ruff               0.17.4
+sacrebleu          2.6.0
+safetensors        0.8.0
+scikit-learn       1.9.1
+scipy              1.18.1
+sentencepiece      0.2.3
+setuptools         84.2.1
+shellingham        1.5.4
+soundfile          0.14.0
+soxr               1.1.0
+starlette          1.10.0
+sympy              1.14.0
+tabulate           0.10.0
+threadpoolctl      3.8.0
+tiktoken           0.14.0
+tokenizers         0.23.3
+torch              2.15.0
+torchaudio         2.11.1
+tqdm               4.70.1
+transformers       5.22.2
+truststore         0.10.5
+typer              0.28.0
+typing-extensions  4.16.0
+typing-inspection  0.4.5
+tzdata             2026.6
+urllib3            2.8.0
+uvicorn            0.54.0
+xlsxwriter         3.3.1
+### chatterbox env
+chatterbox
+3.11.5 (main, Sep 11 2023, 08:31:25) [Clang 14.0.6 ] 2.6.0 True
+### ffmpeg
+total 8
+drwxr-xr-x@  13 kartik0003  staff    416 Nov  7 13:01 .
+drwxr-xr-x@   5 kartik0003  staff    160 Nov  7 14:02 ..
+drwxr-xr-x@ 154 kartik0003  staff   4928 Nov  7 13:00 bin
+drwxr-xr-x@  91 kartik0003  staff   2912 Nov  7 13:01 conda-meta
+drwxr-xr-x@   6 kartik0003  staff    192 Nov  7 13:01 etc
+drwxr-xr-x@  33 kartik0003  staff   1056 Nov  7 13:00 fonts
+drwxr-xr-x@  95 kartik0003  staff   3040 Nov  7 13:00 include
+drwxr-xr-x@ 526 kartik0003  staff  16832 Nov  7 13:00 lib
+drwxr-xr-x@   3 kartik0003  staff     96 Nov  7 13:00 libexec
+-rw-r--r--@   1 kartik0003  staff    771 Nov  7 13:00 org.freedesktop.dbus-session.plist
+drwxr-xr-x@  21 kartik0003  staff    672 Nov  7 13:00 share
+drwxr-xr-x@  10 kartik0003  staff    320 Nov  7 13:00 ssl
+drwxr-xr-x@   3 kartik0003  staff     96 Nov  7 13:00 var
+(eval):7: no such file or directory: .tools/ffmpeg/ffmpeg
+(eval):7: permission denied: .tools/ffmpeg
+### du
+1.1G	.tools/envs
+399M	.tools/ffmpeg
+368M	.tools/mermaid
+9.6G	data/raw
+1.1G	.tools/envs/chatterbox
+### experiments
+__init__.py
+__pycache__
+pilot
+results
+runlog.py
+
+experiments/__pycache__:
+__init__.cpython-312.pyc
+runlog.cpython-312.pyc
+
+experiments/pilot:
+__init__.py
+e0_pilot.py
+smoke.py
+
+experiments/results:
+20261107T082443Z_A4_smoke
+20261107T083326Z_E0_pilot
+metrics.json
+
+experiments/results/20261107T082443Z_A4_smoke:
+config.json
+environment.json
+src.wav
+summary.json
+tts_hi.wav
+
+experiments/results/20261107T083326Z_E0_pilot:
+audio
+config.json
+environment.json
+metrics.json
+rows.jsonl
+summary.json
+
+experiments/results/20261107T083326Z_E0_pilot/audio:
+1514_fr.wav
+1514_hi.wav
+1514_src.wav
+1531_fr.wav
+1531_hi.wav
+1531_src.wav
+1568_fr.wav
+1568_hi.wav
+1568_src.wav
+1577_fr.wav
+1577_hi.wav
+1577_src.wav
+1595_fr.wav
+1595_hi.wav
+1595_src.wav
+1609_fr.wav
+1609_hi.wav
+1609_src.wav
+1629_fr.wav
+1629_hi.wav
+1629_src.wav
+1642_fr.wav
+1642_hi.wav
+1642_src.wav
+### logs
+total 704
+drwxr-xr-x@  9 kartik0003  staff     288 Nov  7 14:03 .
+drwxr-xr-x@ 35 kartik0003  staff    1120 Nov  7 15:44 ..
+-rw-r--r--@  1 kartik0003  staff     138 Nov  7 13:05 acq_fleurs.log
+-rw-r--r--@  1 kartik0003  staff     207 Nov  7 13:46 acq_fleurs_es_test.log
+-rw-r--r--@  1 kartik0003  staff  101904 Nov  7 13:07 acq_lsl.log
+-rw-r--r--@  1 kartik0003  staff    3463 Nov  7 13:52 build_manifests.log
+-rw-r--r--@  1 kartik0003  staff  189076 Nov  7 14:22 e0_pilot.log
+drwxr-xr-x@  5 kartik0003  staff     160 Nov  7 13:59 smoke
+-rw-r--r--@  1 kartik0003  staff    9500 Nov  7 13:59 smoke.log
+(eval):9: no matches found: experiments/runs/*
+### ffmpeg (corrected path .tools/ffmpeg/bin/ffmpeg)
+ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers
+built with clang version 21.1.8
+configuration: --prefix=/Users/kartik0003/Desktop/OMNICAST/.tools/ffmpeg --cc=arm64-apple-darwin20.0.0-clang --cxx=arm64-apple-darwin20.0.0-clang++ --nm=arm64-apple-darwin20.0.0-nm --ar=arm64-apple-darwin20.0.0-ar --disable-doc --enable-openssl --enable-demuxer=dash --enable-hardcoded-tables --enable-libfreetype --enable-libharfbuzz --enable-libfontconfig --enable-libopenh264 --enable-libdav1d --enable-neon --disable-gnutls --enable-libvpx --enable-libass --enable-libplacebo --enable-pthreads --enable-libopenvino --enable-gpl --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libaom --enable-libsvtav1 --enable-libxml2 --enable-pic --enable-shared --disable-static --enable-version3 --enable-zlib --enable-libvorbis --enable-libopus --enable-librsvg --enable-libjxl --enable-libwebp --enable-ffplay --enable-vulkan --pkg-config=/Users/runner/miniforge3/conda-bld/ffmpeg_1792527938399/_build_env/bin/pkg-config
+ffmpeg-9.0.2-gpl_h45cda2f_105.json
