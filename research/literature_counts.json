@@ -1,0 +1,9 @@
+{
+ "source": "research/literature_review.csv",
+ "total": 123,
+ "peer_reviewed": 94,
+ "preprint": 24,
+ "unknown": 5,
+ "guide_provided": 4,
+ "from_streams": 119
+}

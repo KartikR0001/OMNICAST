@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import re
+import sys
 from pathlib import Path
 
 import docx
@@ -27,6 +28,14 @@ PPTX_TEMPLATE = ROOT / "review" / "templates" / "Project_Presentation_Template.p
 OUT_DOCX = ROOT / "review" / "phase1" / "OMNICAST_Phase1_Report.docx"
 OUT_PPTX = ROOT / "review" / "phase1" / "OMNICAST_Phase1_Presentation.pptx"
 OUT_TRACE = ROOT / "review" / "phase1" / "number_trace.csv"
+
+# Paper counts are computed from research/literature_review.csv at build time (audit F-04) — never typed.
+sys.path.insert(0, str(ROOT / "scripts"))
+from literature_counts import counts as _lit_counts
+
+LIT = _lit_counts()
+LIT_STR = (f"{LIT['total']} papers ({LIT['peer_reviewed']} peer-reviewed, {LIT['preprint']} preprints, "
+           f"{LIT['unknown']} of unknown status)")
 
 
 def _set_cell_text(cell, text: str, bold: bool = False, font_size_pt: float = 9.5) -> None:
@@ -136,7 +145,7 @@ def build_report_docx() -> None:
     r = orig_p[5].add_run("1.2 Literature Survey — ")
     r.bold = True
     orig_p[5].add_run(
-        "We surveyed and verified 123 peer-reviewed papers (research/literature_review.csv), including the four "
+        f"We surveyed {LIT_STR} (research/literature_review.csv), including the {LIT['guide_provided']} "
         "foundational papers provided by our faculty guide (WhisperX, LongSpeech, MultiAct, and ZeST). Table 1 "
         "summarizes 10 key representative works spanning long-form segmentation, multilingual translation, speech "
         "synthesis, and automatic dubbing quality control."
@@ -157,7 +166,7 @@ def build_report_docx() -> None:
     r = orig_p[6].add_run("1.3 Literature Gaps — ")
     r.bold = True
     orig_p[6].add_run(
-        "Our survey of 123 papers identifies three critical gaps in existing speech translation and dubbing systems:\n"
+        f"Our survey of {LIT['total']} papers identifies three critical gaps in existing speech translation and dubbing systems:\n"
         "• Gap 1 (Open-Loop Cascade Fragility): Existing pipelines (SeamlessM4T, Whisper+NLLB+TTS) execute in a single "
         "forward pass without verifying whether synthesized segments suffer from acoustic clipping/silence, extreme "
         "duration drift, or autoregressive TTS alignment tail loops.\n"
@@ -196,7 +205,7 @@ def build_report_docx() -> None:
         ["R12", "Modularity & config-driven selection: all AI models implement uniform ComponentResult interfaces and are selected/configured via config/models.yaml and ModelRegistry.", "Non-Functional", "Must-Have (P0)"],
     ]
     _populate_docx_table(doc.tables[2], req_rows, font_size_pt=8.5)
-    orig_p[8].text = "Evidence: 123-paper literature catalog (research/literature_review.csv), MODEL_CARDS.md, and design/requirements.md (Weeks 1–2)."
+    orig_p[8].text = f"Evidence: {LIT['total']}-paper literature catalog (research/literature_review.csv), MODEL_CARDS.md, and design/requirements.md (Weeks 1–2)."
 
     # Section 2.1 System Design (P10)
     orig_p[10].text = ""
@@ -538,7 +547,7 @@ def build_report_docx() -> None:
     r.bold = True
     orig_p[31].add_run(
         "Kartik Raghuvanshi personally designed, implemented, and verified the complete Phase-1 system: "
-        "(Weeks 1–3) 123-paper literature survey including the 4 guide papers, SHA-256-verified dataset acquisition "
+        f"(Weeks 1–3) {LIT['total']}-paper literature survey including the {LIT['guide_provided']} guide papers, SHA-256-verified dataset acquisition "
         "(10 FLEURS shards + LibriSpeech-Long dev-clean), split-hygiene manifests, and Bug 1 fix in experiments/runlog.py; "
         "(Weeks 4–6) requirements R1–R12, v1 architecture/DFD/UML/flowchart diagrams, and E0 pilot benchmark; "
         "(Weeks 7–10) Module-1 media pipeline (pipeline/ingest.py, segmenter.py, reconstruct.py), Module-2 quality detectors "
@@ -818,7 +827,7 @@ def build_presentation_pptx() -> None:
     _fill_pptx_table(s3.shapes[4].table, s3_rows, font_size_pt=10.0)
     _set_speaker_notes(
         s3,
-        "We surveyed 123 papers in research/literature_review.csv, including all 4 faculty-guide papers (WhisperX, LongSpeech, MultiAct, ZeST).",
+        f"We surveyed {LIT_STR} in research/literature_review.csv, including all {LIT['guide_provided']} faculty-guide papers (WhisperX, LongSpeech, MultiAct, ZeST).",
     )
 
     # Slide 4: Requirements (R1–R12 summarized in 4 grouped rows of the 5x4 table)
@@ -982,7 +991,7 @@ def build_presentation_pptx() -> None:
     _set_shape_text(
         s11.shapes[6],
         "Kartik Raghuvanshi (Solo Developer — 100% of Phase-1):\n"
-        "• Weeks 1–3: 123-paper survey (incl. 4 guide papers), SHA-256 dataset acquisition (10 FLEURS shards + LibriSpeech-Long dev-clean), split-hygiene guards, Bug 1 fix.\n"
+        f"• Weeks 1–3: {LIT['total']}-paper survey (incl. {LIT['guide_provided']} guide papers), SHA-256 dataset acquisition (10 FLEURS shards + LibriSpeech-Long dev-clean), split-hygiene guards, Bug 1 fix.\n"
         "• Weeks 4–6: Requirements R1–R12, 7 Mermaid diagrams (design/v1/), E0 pilot benchmark.\n"
         "• Weeks 7–10: Module-1 pipeline (ingest, segmenter, reconstruct), Module-2 detectors D1–D4 + Policy v0 + verified repair, ModelRegistry caching (11.32x speedup).\n"
         "• Weeks 11–14: FastAPI waveform studio, CLI, 42-job dev integration batch, Bug 2 fix, 32-test suite (86% coverage).",
@@ -1040,7 +1049,7 @@ def build_presentation_pptx() -> None:
 
 def build_number_trace_csv() -> None:
     rows = [
-        ["Literature papers surveyed & verified", "123", "research/literature_review.csv", "wc -l research/literature_review.csv (124 lines incl. header)", "Report §1.2, Slide 3, viva_prep.md"],
+        ["Literature papers (total / peer-reviewed / preprint / unknown)", f"{LIT['total']} / {LIT['peer_reviewed']} / {LIT['preprint']} / {LIT['unknown']}", "research/literature_counts.json", "scripts/literature_counts.py over research/literature_review.csv", "Report §1.2, Slide 3, viva_prep.md"],
         ["Supervisor-provided guide papers integrated", "4", "research/literature_review.csv", "Rows 120–123 (WhisperX, LongSpeech, MultiAct, ZeST)", "Report §1.2, Slide 3"],
         ["FLEURS parquet shards verified", "10", "datasets/manifests/validation_report.json", "fleurs_row_count=2979 across 5 langs x 2 splits", "Report §5.1, viva_prep.md"],
         ["FLEURS parallel 5-language utterances", "651", "datasets/manifests/validation_report.json", "fleurs_parallel_row_count=651 (272 val, 379 test)", "viva_prep.md"],

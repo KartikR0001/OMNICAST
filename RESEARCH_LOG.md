@@ -89,3 +89,7 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 - Every paper named in the report/slides re-verified on its primary source this session (doi.org CSL-JSON; arXiv abs/HTML; JMLR page): research/citation_table_verified.csv (13 rows, with verified_via and access_date). guide_papers_analysis.md was used only as a lead; it was right on LongSpeech (Yang et al.), MultiAct (Zhang et al., 8.97 h) and ZeST (Nguyen & Sakti); the report table was wrong.
 - Also found: literature_review.csv listed 3 authors for "What is lost in Normalization?"; doi metadata lists 2 (Manohar, Pillai). Corrected with the 4 guide rows.
 - Venue confirmations: LongSpeech and MultiAct are in ICASSP 2026 proceedings (DOIs 10.1109/icassp55912.2026.11461821 / .11461538); LACI remains an arXiv preprint.
+
+## 2026-11-07 — F-04 fixed ("123 peer-reviewed papers")
+- 119 vs 123 reconciled from git: 9d3e75e committed 119 merged stream rows; 5d91cc1 appended the 4 supervisor-provided rows outside merge_literature.py. Phase-0 documents dated before 5d91cc1 correctly said 119.
+- Paper counts in the report/slides now come from research/literature_counts.json (scripts/literature_counts.py); the peer-reviewed count moved after F-03 confirmed LongSpeech in ICASSP 2026 proceedings.

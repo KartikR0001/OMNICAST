@@ -1,5 +1,5 @@
 claim,value,source_file,source_line_or_query,used_in
-Literature papers surveyed & verified,123,research/literature_review.csv,wc -l research/literature_review.csv (124 lines incl. header),"Report §1.2, Slide 3, viva_prep.md"
+Literature papers (total / peer-reviewed / preprint / unknown),123 / 94 / 24 / 5,research/literature_counts.json,scripts/literature_counts.py over research/literature_review.csv,"Report §1.2, Slide 3, viva_prep.md"
 Supervisor-provided guide papers integrated,4,research/literature_review.csv,"Rows 120–123 (WhisperX, LongSpeech, MultiAct, ZeST)","Report §1.2, Slide 3"
 FLEURS parquet shards verified,10,datasets/manifests/validation_report.json,fleurs_row_count=2979 across 5 langs x 2 splits,"Report §5.1, viva_prep.md"
 FLEURS parallel 5-language utterances,651,datasets/manifests/validation_report.json,"fleurs_parallel_row_count=651 (272 val, 379 test)",viva_prep.md
