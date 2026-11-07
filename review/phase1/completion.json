@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-07T15:16:53+00:00",
+  "generated_utc": "2026-11-07T15:39:49+00:00",
   "generator": "scripts/compute_completion.py",
   "weights": {
     "file": "design/completion_weights.csv",
@@ -11,9 +11,9 @@
     "phase2": "counts as 0"
   },
   "head": {
-    "commit": "26ff6bce607a30e6471d875b0b508220a28af22e",
+    "commit": "b5ba22f46646fca2cedadd855589bd0c657ac811",
     "junit": "review/phase1/junit.xml",
-    "junit_timestamp": "2026-11-07T20:45:41.186530+05:30",
+    "junit_timestamp": "2026-11-07T21:08:53.444834+05:30",
     "n_tests": 48,
     "percent": 72.2,
     "weight_earned": 13.0,

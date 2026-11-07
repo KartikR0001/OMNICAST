@@ -90,7 +90,7 @@ max_attempts: 2,config/quality.yaml,text,max_attempts: 2
 0o444,pipeline/ingest.py,text,0o444
 48,review/phase1/junit.xml,text,48
 0,review/phase1/junit.xml,text,0
-71.533,review/phase1/junit.xml,text,71.533
+55.614,review/phase1/junit.xml,text,55.614
 48,review/phase1/junit.xml,junit_passed,tests-failures-errors-skipped
 1051,review/phase1/test_report.txt,text,1051
 142,review/phase1/test_report.txt,text,142

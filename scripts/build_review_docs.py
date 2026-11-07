@@ -27,6 +27,7 @@ import pptx
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt, RGBColor
 from PIL import Image
+from pptx.dml.color import RGBColor as PptRGB
 from pptx.util import Inches as PptInches
 from pptx.util import Pt as PptPt
 
@@ -218,6 +219,17 @@ def _populate_docx_table(table, rows_data: list[list[str]], font_size_pt: float 
                 _set_cell_text(cells[ci], val, font_size_pt=font_size_pt)
 
 
+def _set_col_widths(table, widths_in: list[float]) -> None:
+    """Fixed column widths (inches) so narrow template columns do not break words (PDF page check, F4)."""
+    table.autofit = False
+    grid = table._tbl.tblGrid
+    for gc, w in zip(grid.findall(docx.oxml.ns.qn("w:gridCol")), widths_in):
+        gc.set(docx.oxml.ns.qn("w:w"), str(int(w * 1440)))
+    for row in table.rows:
+        for cell, w in zip(row.cells, widths_in):
+            cell.width = Inches(w)
+
+
 def _insert_paragraph_after(paragraph, text: str = "", style: str = "Normal"):
     new_p = docx.oxml.OxmlElement("w:p")
     paragraph._p.addnext(new_p)
@@ -236,7 +248,7 @@ def _add_image(paragraph, img: Path, caption: str, max_width_in: float = 5.8):
     img_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     with Image.open(img) as im:
         w, h = im.size
-    width = min(max_width_in, 6.2)
+    width = min(max_width_in, 6.5)
     if width * h / max(w, 1) > 4.2:
         width = 4.2 * w / h
     img_p.add_run().add_picture(str(img), width=Inches(width))
@@ -298,6 +310,7 @@ def build_report(f: dict) -> None:
     _para(P[7], "1.4 Requirements (R1–R12) — ",
           "Table 2 reproduces the functional (R1–R8) and non-functional (R9–R12) requirements from design/requirements.md.")
     _populate_docx_table(doc.tables[2], f["req_rows"], font_size_pt=8.5)
+    _set_col_widths(doc.tables[2], [0.5, 3.9, 1.3, 0.8])
     P[8].text = (f"Evidence: research/literature_review.csv, MODEL_CARDS.md and design/requirements.md "
                  f"(template: Week 2; actual: {f['t_p0']}, commit 9d3e75e).")
 
@@ -321,7 +334,7 @@ def build_report(f: dict) -> None:
         ["UML Use-Case Diagram (uml_usecase.png)", "Creator and Reviewer interactions: upload, dubbing, flag inspection, text editing, retry, export."],
     ], font_size_pt=8.5)
     P[12].text = ""
-    cp = _add_image(P[12], ASB / "architecture.png", "Figure 2.1: OMNICAST System Architecture (design/as_built/architecture.png)")
+    cp = _add_image(P[12], ASB / "architecture.png", "Figure 2.1: OMNICAST System Architecture (design/as_built/architecture.png)", 6.5)
     cp = _add_image(cp, ASB / "dfd_level1.png", "Figure 2.2: Level-1 Data Flow Diagram (design/as_built/dfd_level1.png)")
     cp = _add_image(cp, ASB / "flowchart.png", "Figure 2.3: Module-2 Detection & Repair Flowchart (design/as_built/flowchart.png)", 5.6)
     cp = _add_image(cp, ASB / "uml_class.png", "Figure 2.4: UML Class Diagram (design/as_built/uml_class.png)")
@@ -358,6 +371,7 @@ def build_report(f: dict) -> None:
         [f"Checkpoint C3 — Review studio + tests (checkpoint-c3, 71a9bdc; {f['t_c3']})", "Review UI",
          "FastAPI + HTML5/Canvas review studio (app/), automated pytest suite, as-built diagrams.", f"{f['pct_c3']}% ({f['ntests_c3']} tests at tag; {COMP})"],
     ], font_size_pt=8.5)
+    _set_col_widths(doc.tables[5], [1.9, 0.8, 2.5, 1.3])
     _set_cell_text(doc.tables[5].rows[0].cells[1], "Scope", bold=True)
     _set_cell_text(doc.tables[5].rows[0].cells[3], "Completion (%), computed", bold=True)
     P[18].text = ""
@@ -406,6 +420,9 @@ def build_report(f: dict) -> None:
           "review/phase1/junit.xml and review/phase1/test_observations.jsonl: the 'actual' column holds only values the tests recorded.")
     _populate_docx_table(doc.tables[6], [[f"{r['test_id']} ({r['type']})", r["requirement_id"], r["input"], r["expected"], r["actual"], r["result"]]
                                          for r in tc.values()], font_size_pt=7.5)
+    _set_col_widths(doc.tables[6], [0.75, 0.55, 1.6, 1.4, 1.65, 0.55])
+    _set_cell_text(doc.tables[6].rows[0].cells[1], "Req.", bold=True)
+    _set_cell_text(doc.tables[6].rows[0].cells[5], "Result", bold=True)
     _para(P[25], "4.2 Test Summary and Statement Coverage — ",
           f"pytest with --junitxml=review/phase1/junit.xml: {ju['tests']} tests, {ju['passed']} passed, {ju['failures']} failed, "
           f"{ju['errors']} errors, {ju['skipped']} skipped in {ju['time']} s. Statement coverage of pipeline/, quality/ and app/: "
@@ -423,6 +440,7 @@ def build_report(f: dict) -> None:
          "Any explicit new_tgt_text (or status TEXT_EDITED) marks the segment as edited; the new version is kept unless its audio is empty.",
          "Re-introduced on branch repro/bug-2; captured logs review/phase1/bug_evidence/bug2_before.log & bug2_after.log."],
     ], font_size_pt=8.5)
+    _set_col_widths(doc.tables[7], [1.3, 1.6, 1.8, 1.8])
     P[27].text = ""
     cp = _add_image(P[27], SHOTS / "bug1_before.png",
                     "Figure 4.1: Bug 1 — reproduced after the fix by re-introducing the defect (branch repro/bug-1); rendered from bug_evidence/bug1_before.log")
@@ -464,6 +482,7 @@ def build_report(f: dict) -> None:
          "single-action repair = Policy v0) plus random selection at matched budget and an oracle upper bound."), "Phase-2, planned (5th)"],
     ], font_size_pt=8.5)
     # template header row of Table 8 claimed "(about 30%)" and week targets: replaced (no completion %, no weeks)
+    _set_col_widths(doc.tables[8], [1.8, 0.7, 2.8, 1.2])
     _set_cell_text(doc.tables[8].rows[0].cells[0], "Pending work", bold=True)
     _set_cell_text(doc.tables[8].rows[0].cells[3], "Planned order", bold=True)
     _para(P[34], "5.3 Challenges and Learnings — ",
@@ -498,6 +517,11 @@ def _set_shape_text(shape, text: str, font_size_pt: float | None = None, bold: b
     if not shape.has_text_frame:
         return
     tf = shape.text_frame
+    color = None  # keep the template's text colour (e.g. white on the dark title slide)
+    for para in tf.paragraphs:
+        for r0 in para.runs:
+            if r0.font.color is not None and r0.font.color.type is not None and color is None:
+                color = r0.font.color.rgb
     tf.clear()
     tf.word_wrap = True
     for i, line in enumerate(text.split("\n")):
@@ -508,6 +532,8 @@ def _set_shape_text(shape, text: str, font_size_pt: float | None = None, bold: b
             run.font.size = PptPt(font_size_pt)
         if bold is not None:
             run.font.bold = bold
+        if color is not None:
+            run.font.color.rgb = color
 
 
 def _picture(slide, shape, img: Path, pad_in: float = 0.06) -> None:
@@ -557,7 +583,7 @@ def build_presentation(f: dict) -> None:
                     "• Problem: ASR → MT → TTS cascades run open-loop; one bad segment (ASR error, over-long translation, TTS repetition "
                     f"loop) is stitched silently into the output. E0 pilot: Chatterbox French loops, max duration ratio {f['e0_fr_dur_max']} ({E0}).\n\n"
                     "• Users: creators localizing long-form English audio into Hindi and French who cannot listen to every second.\n\n"
-                    f"• Measured ({f['pilot_label']}): MMS-CTC round-trip CER {f['cer_fr']}% (fr) / {f['cer_hi']}% (hi); caching "
+                    f"• Measured ({f['pilot_label']}): MMS-CTC round-trip CER {f['cer_fr']}% (fr) / {f['cer_hi']}% (hi); "
                     f"whole MMS-TTS job {f['wall_hi']} s vs Chatterbox TTS step alone {f['e0_tts_hi']} s (hi; {E0}).", 12)
     _set_shape_text(S[1].shapes[9], "• " + f["gap"] + "\n\n• " + f["gap_scope"], 12)
     _notes(S[1], "Phase-1 is a baseline; the detect-verify-repair loop is published prior art (Vox-Evaluator, AuDirector, LACI). A′ is Phase-2 work.")
@@ -581,19 +607,27 @@ def build_presentation(f: dict) -> None:
     _notes(S[3], "Requirements R1–R12 are traced in design/traceability.csv to code and tests.")
 
     _set_shape_text(S[4].shapes[3], foot, 10)
-    _picture(S[4], S[4].shapes[5], ASB / "architecture.png")
+    sh5 = S[4].shapes  # wide diagram: frame across the full width, "why" panel below (PDF page check, F4)
+    for i, (l, t, w, h) in {4: (0.7, 1.45, 12.2, 3.05), 5: (0.75, 1.5, 12.1, 2.95), 6: (0.7, 4.65, 12.2, 2.2),
+                            7: (0.9, 4.72, 11.8, 0.4), 8: (0.9, 5.12, 11.8, 1.65)}.items():
+        sh5[i].left, sh5[i].top, sh5[i].width, sh5[i].height = PptInches(l), PptInches(t), PptInches(w), PptInches(h)
+    _picture(S[4], S[4].shapes[5], ASB / "architecture.png", pad_in=0.02)
     _set_shape_text(S[4].shapes[8],
-                    "1. MMS-TTS default + isolated Chatterbox subprocess; held-out MMS CTC evaluator for D1 (different family from Whisper).\n\n"
-                    "2. Versioned segment audio (seg_NNN_vK.wav): a failed repair is rolled back by pointer, every version kept.\n\n"
+                    "1. MMS-TTS default + isolated Chatterbox subprocess; held-out MMS CTC evaluator for D1 (different family from Whisper).\n"
+                    "2. Versioned segment audio (seg_NNN_vK.wav): a failed repair is rolled back by pointer, every version kept.\n"
                     "3. Gate G-1: NOT MET — cloning. Phase-1 uses non-cloning MMS-TTS; voice cloning moves to Phase-2 (criterion quoted in notes).", 11.5)
     _notes(S[4], f["g1"])
 
     _set_shape_text(S[5].shapes[3], foot, 10)
-    _picture(S[5], S[5].shapes[5], ASB / "flowchart.png")
-    _picture(S[5], S[5].shapes[7], ASB / "uml_class.png")
-    _picture(S[5], S[5].shapes[9], ASB / "dfd_level1.png")
-    _set_shape_text(S[5].shapes[10], "Traceability: R1 → ingest (T01–T09) • R2–R4 → pipeline (T10–T12, T22) • R5–R6 → quality & repair (T13–T17) • R7–R10 → FastAPI/JobWorker (T19–T21).", 11)
-    _notes(S[5], "Left: Module-2 repair flowchart; centre: UML class diagram; right: level-1 DFD.")
+    for fr, img in ((4, 5), (6, 7), (8, 9)):  # taller frames for legibility (PDF page check, F4)
+        for i, (t, h) in ((fr, (1.4, 5.2)), (img, (1.45, 5.1))):
+            S[5].shapes[i].top, S[5].shapes[i].height = PptInches(t), PptInches(h)
+    S[5].shapes[10].top, S[5].shapes[10].height = PptInches(6.62), PptInches(0.32)
+    _picture(S[5], S[5].shapes[5], ASB / "flowchart.png", pad_in=0.02)
+    _picture(S[5], S[5].shapes[7], ASB / "uml_class.png", pad_in=0.02)
+    _picture(S[5], S[5].shapes[9], ASB / "dfd_level1.png", pad_in=0.02)
+    _set_shape_text(S[5].shapes[10], "Traceability: R1 → ingest (T01–T09) • R2–R4 → pipeline (T10–T12, T22) • R5–R6 → quality & repair (T13–T17) • R7–R10 → FastAPI/JobWorker (T19–T21).", 10)
+    _notes(S[5], "Left: Module-2 repair flowchart; centre: UML class diagram; right: level-1 DFD. Full-size versions: report Figure 2.2, Figure 2.3 and Figure 2.4 (design/as_built/).")
 
     s7 = S[6]
     _set_shape_text(s7.shapes[3], foot, 10)
@@ -640,8 +674,13 @@ def build_presentation(f: dict) -> None:
 
     s10 = S[9]
     _set_shape_text(s10.shapes[3], foot, 10)
-    _picture(s10, s10.shapes[5], SHOTS / "bug2_before.png")
-    _picture(s10, s10.shapes[7], SHOTS / "bug2_after.png")
+    for i, (l, t, w, h) in {4: (0.7, 1.45, 3.05, 3.15), 5: (0.72, 1.47, 3.01, 3.11), 6: (3.85, 1.45, 3.05, 3.15),
+                            7: (3.87, 1.47, 3.01, 3.11), 8: (0.7, 4.75, 6.2, 2.05), 9: (0.9, 4.82, 5.8, 0.4),
+                            10: (0.9, 5.2, 5.8, 1.55)}.items():
+        s10.shapes[i].left, s10.shapes[i].top = PptInches(l), PptInches(t)
+        s10.shapes[i].width, s10.shapes[i].height = PptInches(w), PptInches(h)
+    _picture(s10, s10.shapes[5], SHOTS / "bug2_before.png", pad_in=0.01)
+    _picture(s10, s10.shapes[7], SHOTS / "bug2_after.png", pad_in=0.01)
     _set_shape_text(s10.shapes[10], "• Bug 1 (experiments/runlog.py:_git_tree): staged files in the live index → temporary GIT_INDEX_FILE (T26, T27).\n"
                     "• Bug 2 (app/worker.py:regenerate_single_segment): false rollback after PATCH → explicit text_edited (T21).\n"
                     "Both reproduced after the fix by re-introducing the defect (review/phase1/bug_evidence/).", 10.5)
@@ -651,7 +690,7 @@ def build_presentation(f: dict) -> None:
                     f"• Controlled perturbation, not natural defects: {J(PERT, 'totals_perturbed.flagged_any')}/{J(PERT, 'perturbed_segments')} perturbed "
                     f"segments detected and repaired; {J(PERT, 'unperturbed.false_flags')} false flags on {J(PERT, 'unperturbed.n')} unperturbed ({PERT}).\n"
                     "• Test splits: " + f["test_split"], 10)
-    _notes(s10, f["pert_str"] + " Left: Bug 2 reproduced on branch repro/bug-2 (real pytest log). Right: the same test on the fixed code. Figures are rendered from log files whose SHA-256 and commit are in the footer.")
+    _notes(s10, f["pert_str"] + " Left: Bug 2 reproduced on branch repro/bug-2 (real pytest log). Right: the same test on the fixed code. Figures are rendered from log files whose SHA-256 and commit are in the footer; full-size in report Figure 4.2 and Figure 4.3.")
 
     s11 = S[10]
     _set_shape_text(s11.shapes[3], foot, 10)
@@ -667,7 +706,9 @@ def build_presentation(f: dict) -> None:
     for col, hdr in ((0, "Pending work"), (2, "Planned order")):
         cell = s11.shapes[7].table.cell(0, col)
         cell.text = ""
-        cell.text_frame.paragraphs[0].add_run().text = hdr
+        hr = cell.text_frame.paragraphs[0].add_run()
+        hr.text, hr.font.size, hr.font.bold = hdr, PptPt(13), True
+        hr.font.color.rgb = PptRGB(0xFF, 0xFF, 0xFF)
     _notes(s11, "Phase-1 is a rule-based baseline overlapping published work (Vox-Evaluator, AuDirector, LACI). A′ is a candidate Phase-2 contribution, re-checked first (G-3).")
 
     s12 = S[11]
