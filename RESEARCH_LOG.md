@@ -117,3 +117,6 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 ## 2026-11-07 — F-10 fixed ("repair & rollback on 20 FLEURS clips")
 - review/phase1/repair_census.json (scripts/repair_census.py over storage/omnicast.db): FLEURS dev batch 40 jobs / 48 segments, 0 v1 flags on D1–D4, 0 automatic repairs; LibriSpeech-Long dev-clean 2 jobs / 18 segments, 1 D1 flag, 1 automatic repair (segment #4 of lsl_dev_128104_0001_fr, CER 0.5714 → 0.0, committed). The 2 FLEURS repair_actions rows are manual (one user edit committed, one manual regeneration rolled back).
 - Finding: the natural defect rate under MMS-TTS on this dev batch is near zero, which limits selective-repair headroom (relevant to gate G-2 / RQ-headroom). The optional controlled-perturbation demo was NOT run in this session.
+
+## 2026-11-07 — F-11 fixed (D4 "translation adequacy")
+- D4 renamed to "empty-translation check" in the report, slides, UI text, viva notes and detector docstring; the word "adequacy" is dropped. A real back-translation chrF proxy (dev-only threshold, documented derivation) is deferred to Phase-2. No behaviour change.

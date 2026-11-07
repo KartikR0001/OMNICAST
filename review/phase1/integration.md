@@ -14,7 +14,7 @@ OMNICAST separates **media generation (Module-1, `pipeline/`)** from **closed-lo
      - **Signal (`signal`):** `empty_audio` (`duration < 0.05s` or `RMS < 1e-4`), `clipping_fraction` (fraction of samples with `|x| >= 0.999`, threshold `0.005`), and `silence_ratio` (20 ms frame RMS below `-40 dBFS`, threshold `0.65`).
      - **Timing (`timing`):** `duration_ratio = gen_duration_s / src_duration_s` flagged outside `[0.55, 1.55]`.
      - **Content (`content`):** In-loop ASR (`facebook/mms-1b-all` for `hi`/`fr`/`de`/`es` or `WhisperMLX` for `en`) transcribes `seg_{idx:04d}_v{k}.wav` and computes script-safe Character Error Rate (`cer`, NFKC + casefold + keep Indic vowel signs `Mc`/`Mn`) against `tgt_text` (threshold `0.35`).
-     - **Translation (`translation`):** Back-translation `chrF` (`bt_chrf`) when back-translation is enabled (`NULL` when skipped to avoid false imputation).
+     - **Translation (`translation`) — D4 empty-translation check:** flags an empty target text. `bt_chrf` is always `NULL` in Phase-1 because no production caller supplies a back-translation (audit F-11).
    - Emits deterministic defect flags (`flags_json`: subset of `["signal", "timing", "content", "translation"]`).
 
 3. **`RepairAction` (`quality/policy.py` + `quality/repair.py` → `repair_actions` table, Data Store `D4`):**

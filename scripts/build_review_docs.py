@@ -181,7 +181,7 @@ def build_report_docx() -> None:
         ["R2", "Transcribe English speech into monotonic, non-overlapping timestamped segments (<=28s energy Cut & Merge windows) via Whisper-large-v3-turbo (MLX).", "Functional", "Must-Have (P0)"],
         ["R3", "Translate each segment into the selected target language (Hindi hi, French fr, German de, Spanish es) via NLLB-200-distilled-600M.", "Functional", "Must-Have (P0)"],
         ["R4", "Synthesize each translated segment via configurable TTS (MMS-TTS VITS / Chatterbox) and reconstruct the full-length loudness-normalized (-18 dBFS) audio.", "Functional", "Must-Have (P0)"],
-        ["R5", "Compute per-segment quality checks—D1 round-trip CER (MMS-1B-all CTC), D2 duration ratio, D3 clipping/silence/empty audio, D4 translation adequacy—and set defect flags.", "Functional", "Must-Have (P0)"],
+        ["R5", "Compute per-segment quality checks—D1 round-trip CER (MMS-1B-all CTC), D2 duration ratio, D3 clipping/silence/empty audio, D4 empty-translation check—and set defect flags.", "Functional", "Must-Have (P0)"],
         ["R6", "Execute selective repair (REGENERATE_TTS / RETRANSLATE / HUMAN_REVIEW, max_attempts=2): verify each candidate (v2, v3), roll back to prior version if worse, and log every decision.", "Functional", "Must-Have (P0)"],
         ["R7", "Provide FastAPI + HTML5/Canvas waveform review studio to play source and generated segments, inspect flags/metrics, edit target text, and trigger single-segment regeneration.", "Functional", "Must-Have (P0)"],
         ["R8", "Export reconstructed master dubbed WAV (16 kHz mono PCM) and monotonically aligned SubRip (.srt) subtitle file.", "Functional", "Must-Have (P0)"],
@@ -390,9 +390,9 @@ def build_report_docx() -> None:
         "(2) Energy-Aware Cut & Merge Segmentation (pipeline/segmenter.py:cut_and_merge_windows, segment_and_transcribe): "
         "Slices long audio at minimum-RMS energy pauses into <=28s windows, transcribes with WhisperMLX, and clamps "
         "monotonic non-overlapping boundaries.\n"
-        "(3) Four-Dimensional Quality Detectors D1–D4 (quality/detectors.py:evaluate_segment): Computes held-out MMS-1B-all "
-        "CTC CER (preserving Devanagari vowel signs Mc/Mn), duration_ratio, clipping_fraction, silence_ratio, and translation "
-        "adequacy, storing NULL when a metric is uncomputable.\n"
+        "(3) Quality Detectors D1–D4 (quality/detectors.py:evaluate_segment): Computes held-out MMS-1B-all "
+        "CTC CER (preserving Devanagari vowel signs Mc/Mn), duration_ratio, clipping_fraction, silence_ratio, and "
+        "a D4 empty-translation check (no translation-quality measure in Phase-1), storing NULL when a metric is uncomputable.\n"
         "(4) Verified Selective Repair with Immutable Versioning (quality/policy.py:RepairPolicy, quality/repair.py:RepairEngine): "
         "Executes Rule-Based Policy v0 (max_attempts=2), saves candidate audio to seg_NNN_v2.wav, and commits only if "
         "verify_candidate() confirms fewer defect flags without CER regression.\n"
@@ -908,7 +908,7 @@ def build_presentation_pptx() -> None:
         ],
         [
             "R5, R6",
-            "Per-segment detectors D1 (MMS-1B CER <=0.35), D2 (duration ratio [0.45, 2.20]), D3 (clip/silence), D4 (adequacy) + Policy v0 verified repair (max 2 attempts, rollback if worse).",
+            "Per-segment detectors D1 (MMS-1B CER <=0.35), D2 (duration ratio [0.45, 2.20]), D3 (clip/silence), D4 (empty-translation check) + Policy v0 verified repair (max 2 attempts, rollback if worse).",
             "Functional (Module-2)",
             "Must-Have (P0) — Verified by T13–T17, T28–T32",
         ],

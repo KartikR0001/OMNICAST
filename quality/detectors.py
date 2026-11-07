@@ -86,7 +86,11 @@ def evaluate_segment(
     back_translated_text: str | None = None,
     config_path: Path | str = DEFAULT_QUALITY_CFG,
 ) -> QualityReportData:
-    """Run D1 (round-trip CER), D2 (duration ratio), D3 (acoustic), and optional D4 (BT chrF)."""
+    """Run D1 (round-trip CER), D2 (duration ratio), D3 (acoustic) and D4 (empty-translation check).
+
+    D4 note (audit F-11): in Phase-1 D4 only flags an empty translation. The back-translation chrF branch runs
+    only if a caller passes `back_translated_text`; no production caller does, so `bt_chrf` is always NULL.
+    """
     cfg = load_quality_config(config_path).get("detectors", {})
     cer_max = float(cfg.get("cer_max", 0.35))
     r_lo = float(cfg.get("duration_ratio_min", 0.45))
@@ -163,7 +167,7 @@ def evaluate_segment(
         if rt_cer is not None and rt_cer > cer_max:
             flags.append("content")
 
-    # D4 (optional proxy): translation check
+    # D4: empty-translation check (back-translation chrF branch unused in Phase-1 production paths)
     bt_chrf: float | None = None
     if not (tgt_text or "").strip():
         flags.append("translation")
