@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import review_facts as F
-from review_facts import J, T
+from review_facts import J
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "review/phase1/viva_prep.md"
