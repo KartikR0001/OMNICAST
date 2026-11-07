@@ -345,7 +345,7 @@ def build_report_docx() -> None:
     c_p = _add_image_to_paragraph(
         c_p,
         ROOT / "review" / "phase1" / "screenshots" / "c2" / "c2_repair_log.png",
-        "Figure 3.3: Checkpoint C2 Evidence — Module-2 Selective Repair Audit Log (COMMITTED v2 & ROLLED BACK v1)",
+        f"Figure 3.3: Checkpoint C2 Evidence — repair_actions log: {_LS['automatic_repairs']} automatic repair (committed) and {_FL['manual_actions']} manual actions on the FLEURS dev batch ({_FL['manual_actions_accepted']} committed edit, {_FL['manual_rollbacks']} rolled back)",
         max_width_in=5.8,
     )
     c_p = _add_image_to_paragraph(
@@ -369,7 +369,7 @@ def build_report_docx() -> None:
     c_p = _add_image_to_paragraph(
         c_p,
         ROOT / "review" / "phase1" / "screenshots" / "c3" / "05_repair_log.png",
-        "Figure 3.7: Checkpoint C3 Live Web Studio — Segment #4 Autonomous Repair Audit Trail (CER 0.571 → 0.000, COMMITTED v2) (05_repair_log.png)",
+        f"Figure 3.7: Checkpoint C3 Live Web Studio — automatic repair audit trail for {REPAIR_FACT} (05_repair_log.png)",
         max_width_in=5.8,
     )
     _add_image_to_paragraph(
@@ -521,9 +521,7 @@ def build_report_docx() -> None:
         "and `seg_NNN_v1.wav`; Module-2's evaluate_segment() writes `quality_reports` (D1–D4) and RepairEngine.run_segment_repair() "
         "synthesizes `seg_NNN_v2.wav`, verifies improvement via verify_candidate(), updates `segments.active_version`, and logs "
         "`repair_actions`; finally Module-1's reconstruct_timeline() and write_srt() assemble the active audio versions into "
-        "master WAV and SRT exports. Across 40 FLEURS validation jobs (20 clips x 2 langs) + 2 multi-minute LibriSpeech-Long "
-        "dev-clean jobs (128104_0001.flac, 64.90s), Module-2 automatically detected and repaired Segment #4 on lsl_dev_128104_0001_fr "
-        "(reducing CER from 0.5714 to 0.0000 on v2) and resolved the PATCH/regenerate state hand-off bug (Bug 2)."
+        "master WAV and SRT exports. " + CENSUS_STR + " Integration testing also surfaced the PATCH/regenerate state hand-off bug (Bug 2)."
     )
     orig_p[29].text = f"Evidence: review/phase1/junit.xml, review/phase1/test_report.txt, review/phase1/coverage.txt, review/phase1/testcases.csv, review/phase1/bugs.md, review/phase1/bug_evidence/, and review/phase1/integration.md (template: Weeks 10, 12 and 14; actual: test suite at C3 {T_C3}; bug reproductions re-captured after the audit)."
 
@@ -775,6 +773,21 @@ T_REVIEW = _gt("78385aa")
 SPRINT_NOTE = (f"Implementation was compressed into a single sprint: every commit from Phase-0 ({T_PHASE0}) "
                f"to the original review pack ({T_REVIEW}) is dated on the same day.")
 
+# Repair census (audit F-10): counts come from review/phase1/repair_census.json (scripts/repair_census.py).
+CENSUS = json.loads((ROOT / "review" / "phase1" / "repair_census.json").read_text(encoding="utf-8"))["groups"]
+_FL, _LS = CENSUS["fleurs_dev_batch"], CENSUS["librispeech_long_dev_clean"]
+_REP = _LS["automatic_repair_records"][0]
+REPAIR_FACT = f"segment #{_REP['segment']} of job {_REP['job']} (CER {_REP['before_cer']} → {_REP['after_cer']}, v2 committed)"
+CENSUS_STR = (
+    f"Across the {_FL['jobs']} FLEURS dev-batch jobs ({_FL['segments']} segments) the detectors raised "
+    + ", ".join(f"{k} {v}" for k, v in _FL["v1_flags_per_detector"].items())
+    + f" flags on the initial (v1) audio, so automatic repairs = {_FL['automatic_repairs']}. Across the "
+    f"{_LS['jobs']} LibriSpeech-Long dev-clean jobs ({_LS['segments']} segments) there was "
+    f"{_LS['automatic_repairs']} automatic repair: {REPAIR_FACT}. The rollback in the repair log came from a "
+    "manual regeneration, not from the automatic loop. The low natural defect rate is itself a finding: it limits "
+    "the headroom for selective repair (Phase-2 gate G-2)."
+)
+
 CITATIONS_CSV = ROOT / "research" / "citation_table_verified.csv"
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
 TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
@@ -958,7 +971,7 @@ def build_presentation_pptx() -> None:
     _set_shape_text(s7.shapes[13], "target: 70%  |  actual: 70%", font_size_pt=14, bold=True)
     _set_shape_text(
         s7.shapes[16],
-        SPRINT_NOTE + " C1 CLI dubbing (hi/fr) → C2 detectors, Policy v0 and verified repair on the dev batch → C3 FastAPI waveform studio and test suite.",
+        SPRINT_NOTE + f" C1 CLI dubbing (hi/fr) → C2 detectors, Policy v0 and verified repair ({_FL['automatic_repairs']} automatic repairs on the FLEURS dev batch, {_LS['automatic_repairs']} on LibriSpeech-Long) → C3 FastAPI waveform studio and test suite.",
         font_size_pt=11.5,
     )
     _set_speaker_notes(
@@ -986,7 +999,7 @@ def build_presentation_pptx() -> None:
     )
     _set_speaker_notes(
         s8,
-        "Left screenshot: HTTP 415 spoofed-WAV rejection; Middle: autonomous segment #4 repair (CER 0.571 -> 0.000); Right: 67.84s reconstructed Hindi master waveform & WAV/SRT export.",
+        f"Left screenshot: HTTP 415 spoofed-WAV rejection; Middle: the only automatic repair, {REPAIR_FACT}; Right: reconstructed Hindi master waveform & WAV/SRT export.",
     )
 
     # Slide 9: Testing
@@ -1024,7 +1037,7 @@ def build_presentation_pptx() -> None:
     _set_shape_text(
         s10.shapes[13],
         "• Module-1 ↔ Module-2 Contracts: SegmentRecord → QualityReport (D1–D4) → RepairAction (v1/v2 commit or rollback) → Reconstructed WAV + SRT.\n\n"
-        "• Batch Verification: Executed across 20 FLEURS validation clips x 2 langs (40 jobs: WER 4.45%, chrF 56.29 hi / 65.94 fr, CER 9.90% hi / 5.92% fr) + 64.90s LibriSpeech-Long dev-clean (9 segments, autonomous fr seg #4 repair CER 0.571 → 0.000).\n\n"
+        "• Dev batch (PILOT): WER 4.45%, chrF 56.29 hi / 65.94 fr, CER 9.90% hi / 5.92% fr. " + CENSUS_STR + "\n\n"
         "• Test splits: " + TEST_SPLIT_STATEMENT,
         font_size_pt=11.5,
     )

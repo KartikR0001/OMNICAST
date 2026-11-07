@@ -1,0 +1,52 @@
+{
+ "source": "storage/omnicast.db",
+ "db_sha256": "2d58ffb1d5f0925403fcd7815956c0ab582b1cb1fc6f8c873a305e89927a0cd3",
+ "groups": {
+  "fleurs_dev_batch": {
+   "jobs": 40,
+   "segments": 48,
+   "v1_flagged_segments": 0,
+   "v1_flags_per_detector": {
+    "D1 round-trip CER": 0,
+    "D2 duration ratio": 0,
+    "D3 acoustic": 0,
+    "D4 empty translation": 0
+   },
+   "automatic_repairs": 0,
+   "automatic_repairs_accepted": 0,
+   "automatic_rollbacks": 0,
+   "manual_actions": 2,
+   "manual_actions_accepted": 1,
+   "manual_rollbacks": 1,
+   "automatic_repair_records": []
+  },
+  "librispeech_long_dev_clean": {
+   "jobs": 2,
+   "segments": 18,
+   "v1_flagged_segments": 1,
+   "v1_flags_per_detector": {
+    "D1 round-trip CER": 1,
+    "D2 duration ratio": 0,
+    "D3 acoustic": 0,
+    "D4 empty translation": 0
+   },
+   "automatic_repairs": 1,
+   "automatic_repairs_accepted": 1,
+   "automatic_rollbacks": 0,
+   "manual_actions": 0,
+   "manual_actions_accepted": 0,
+   "manual_rollbacks": 0,
+   "automatic_repair_records": [
+    {
+     "repair_action_id": 1,
+     "job": "lsl_dev_128104_0001_fr",
+     "segment": 4,
+     "action": "REGENERATE_TTS",
+     "accepted": true,
+     "before_cer": 0.5714,
+     "after_cer": 0.0
+    }
+   ]
+  }
+ }
+}
