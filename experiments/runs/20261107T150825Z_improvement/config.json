@@ -1,0 +1,27 @@
+{
+  "script": "scripts/bench_improvement.py",
+  "optimisation": "ModelRegistry model caching (ai/registry.py)",
+  "clip": "datasets/derived/phase1_dev_wavs/fleurs_en_val_1548.wav",
+  "split": "validation (dev)",
+  "target_lang": "hi",
+  "tts": "mms_tts",
+  "quality_repair": true,
+  "jobs_per_run": 2,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "order": [
+    "off:0",
+    "on:0",
+    "off:1",
+    "on:1",
+    "off:2",
+    "on:2"
+  ],
+  "env": {
+    "HF_HUB_OFFLINE": "1",
+    "TOKENIZERS_PARALLELISM": "false"
+  }
+}

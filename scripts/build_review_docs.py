@@ -49,6 +49,7 @@ CENSUSP = "review/phase1/repair_census.json"
 LITP = "research/literature_counts.json"
 QCFG = "config/quality.yaml"
 COMP = "review/phase1/completion.json"
+IMP = "experiments/runs/20261107T150825Z_improvement/metrics.json"
 
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
 TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
@@ -73,9 +74,22 @@ def facts() -> dict:
     f["e0_tts_hi"], f["e0_tts_fr"] = J(E0, "per_lang.hi.tts_seconds.mean", "r2"), J(E0, "per_lang.fr.tts_seconds.mean", "r2")
     f["e0_n"] = J(E0, "n_sentences")
     # Phase-1 dev batch (PILOT) — review/phase1/pilot_metrics.json
-    f["cold"], f["warm"] = J(PILOT, "caching_improvement_benchmark.cold_start_wall_seconds"), J(PILOT, "caching_improvement_benchmark.warm_cached_wall_seconds")
-    f["speedup"] = J(PILOT, "caching_improvement_benchmark.speedup_factor")
-    f["rss"] = J(PILOT, "caching_improvement_benchmark.cold_rss_mb")
+    # caching re-measured (F2): scripts/bench_improvement.py -> experiments/runs/<id>_improvement/metrics.json
+    om, on = "per_mode.off.job2_wall_s", "per_mode.on.job2_wall_s"
+    f["imp_off"], f["imp_off_lo"], f["imp_off_hi"] = J(IMP, om + ".median"), J(IMP, om + ".min"), J(IMP, om + ".max")
+    f["imp_on"], f["imp_on_lo"], f["imp_on_hi"] = J(IMP, on + ".median"), J(IMP, on + ".min"), J(IMP, on + ".max")
+    f["imp_red"], f["imp_tot_red"] = J(IMP, "gain.job2_wall_reduction_pct"), J(IMP, "gain.two_jobs_wall_reduction_pct")
+    f["imp_rss_off"], f["imp_rss_on"] = J(IMP, "per_mode.off.peak_rss_mb.median"), J(IMP, "per_mode.on.peak_rss_mb.median")
+    f["imp_bar"] = T("10.0", "scripts/bench_improvement.py").split(".")[0]
+    f["imp_str"] = (
+        f"ModelRegistry caching (ai/registry.py), re-measured with scripts/bench_improvement.py ({IMP}; PILOT, dev clip "
+        f"fleurs_en_val_1548.wav → hi, 3 runs per setting, fixed seeds): a process serving two jobs took a median {f['imp_off']} s "
+        f"(range {f['imp_off_lo']}–{f['imp_off_hi']}) for the second job when each job loaded its own models and {f['imp_on']} s "
+        f"(range {f['imp_on_lo']}–{f['imp_on_hi']}) with the cache, a {f['imp_red']}% reduction — below the {f['imp_bar']}% bar we set, "
+        "and the ranges overlap, so caching is not claimed as a measurable improvement. The earlier "
+        f"{J(PILOT, 'caching_improvement_benchmark.speedup_factor')}x cold-vs-warm figure ({PILOT}) "
+        "compared a single first-ever run (one-off loading costs) with a warm run and was withdrawn (ERRATA.md).")
+    f["imp_viva"] = f["imp_str"]
     f["n_clips"] = J(PILOT, "language_summaries.hi.n_clips")
     f["wer"] = J(PILOT, "language_summaries.hi.asr_wer_mean", "pct2")
     f["chrf_hi"], f["chrf_fr"] = J(PILOT, "language_summaries.hi.mt_chrf_mean"), J(PILOT, "language_summaries.fr.mt_chrf_mean")
@@ -249,8 +263,8 @@ def build_report(f: dict) -> None:
           "OMNICAST couples a local media pipeline (Module-1) with per-segment defect detection and selective repair with a "
           "verification step (Module-2) and a waveform review studio. Measured on the dev split "
           f"({f['pilot_label']}): mean MMS-CTC round-trip CER {f['cer_fr']}% (French) and {f['cer_hi']}% (Hindi) over "
-          f"{f['n_clips']} FLEURS clips; model caching cut one job from {f['cold']} s (cold start, includes model loading) to "
-          f"{f['warm']} s (warm), a {f['speedup']}x speed-up.")
+          f"{f['n_clips']} FLEURS clips; switching the default TTS from Chatterbox to MMS-TTS removed the repetition loops, and a "
+          f"whole MMS-TTS job ({f['wall_hi']} s, Hindi) took less time than Chatterbox's synthesis step alone ({f['e0_tts_hi']} s).")
 
     _para(P[5], "1.2 Literature Survey — ",
           f"We surveyed {f['lit_str']}, including the {f['lit_guide']} papers provided by our faculty guide (WhisperX, LongSpeech, "
@@ -358,11 +372,11 @@ def build_report(f: dict) -> None:
           f"(5) FastAPI review studio and CLI (app/, cli.py): HTTP {f['http202']} job queue, waveform view, text editing, "
           "single-segment regeneration, WAV/SRT export.")
     _para(P[20], "3.3 Code Quality and Performance — ",
-          "Layers are separated into pipeline/, quality/, ai/ and app/; `ruff check .` passes. Improvement 1 — ModelRegistry caching "
-          f"(ai/registry.py): the same job on fleurs_en_val_1548.wav (hi) took {f['cold']} s cold (including model loading) and "
-          f"{f['warm']} s warm, a {f['speedup']}x speed-up, at {f['rss']} MB RSS ({PILOT}). Improvement 2 — MMS-TTS as default: E0 "
-          f"Chatterbox TTS alone took {f['e0_tts_hi']} s (hi) / {f['e0_tts_fr']} s (fr) per clip ({E0}); the full MMS-TTS job took "
-          f"{f['wall_hi']} s (hi) / {f['wall_fr']} s (fr). " + f["lfl_str"])
+          "Layers are separated into pipeline/, quality/, ai/ and app/; `ruff check .` passes. Improvement — MMS-TTS as default "
+          f"(config/models.yaml): in E0 Chatterbox's TTS step alone took a mean {f['e0_tts_hi']} s (hi) / {f['e0_tts_fr']} s (fr) per clip "
+          f"and looped on French ({E0}); the whole MMS-TTS job (ASR, MT, TTS, checks, export) took {f['wall_hi']} s (hi) / {f['wall_fr']} s "
+          f"(fr) ({PILOT}). The two runs used different clip sets (E0: {f['e0_n']} sentences; dev batch: {f['n_clips']} clips), so this is "
+          "an observation, not a controlled benchmark. " + f["lfl_str"] + " Not an improvement: " + f["imp_str"])
     _para(P[21], "3.4 Deviations from the Section 2 Design — ",
           "(1) regenerate_single_segment() (app/worker.py) treats an explicit user text edit as accepted unless the audio is empty "
           "(fixing Bug 2). (2) ModelRegistry caches one MMS-TTS model per language instead of a single TTS slot. "
@@ -527,7 +541,7 @@ def build_presentation(f: dict) -> None:
                     f"loop) is stitched silently into the output. E0 pilot: Chatterbox French loops, max duration ratio {f['e0_fr_dur_max']} ({E0}).\n\n"
                     "• Users: creators localizing long-form English audio into Hindi and French who cannot listen to every second.\n\n"
                     f"• Measured ({f['pilot_label']}): MMS-CTC round-trip CER {f['cer_fr']}% (fr) / {f['cer_hi']}% (hi); caching "
-                    f"{f['cold']} s → {f['warm']} s ({f['speedup']}x).", 12)
+                    f"whole MMS-TTS job {f['wall_hi']} s vs Chatterbox TTS step alone {f['e0_tts_hi']} s (hi; {E0}).", 12)
     _set_shape_text(S[1].shapes[9], "• " + f["gap"] + "\n\n• " + f["gap_scope"], 12)
     _notes(S[1], "Phase-1 is a baseline; the detect-verify-repair loop is published prior art (Vox-Evaluator, AuDirector, LACI). A′ is Phase-2 work.")
 
@@ -591,9 +605,9 @@ def build_presentation(f: dict) -> None:
     _picture(s8, s8.shapes[7], SHOTS / "c3/05_repair_log.png")
     _picture(s8, s8.shapes[9], SHOTS / "c3/06_export.png")
     _set_shape_text(s8.shapes[12], "pipeline/ + quality/ + app/worker.py: magic-byte validation, energy Cut & Merge, D1–D4 detectors, versioned repair with a verification step.", 10.5)
-    _set_shape_text(s8.shapes[15], f"ModelRegistry caching (ai/registry.py): {f['cold']} s cold (incl. model loading) → {f['warm']} s warm "
-                    f"({f['speedup']}x) at {f['rss']} MB RSS ({PILOT}).", 10.5)
-    _notes(s8, f"Left: HTTP {f['http415']} spoofed-WAV rejection. Middle: the only automatic repair, {f['repair_fact']}. Right: reconstructed waveform and export.")
+    _set_shape_text(s8.shapes[15], f"MMS-TTS default: whole job {f['wall_hi']} s vs Chatterbox TTS step alone {f['e0_tts_hi']} s (hi; different clips), "
+                    f"no repetition loops. Caching re-measured: {f['imp_red']}% (below {f['imp_bar']}%), not claimed.", 10)
+    _notes(s8, f["imp_str"] + f" Left: HTTP {f['http415']} spoofed-WAV rejection. Middle: the only automatic repair, {f['repair_fact']}. Right: reconstructed waveform and export.")
 
     s9 = S[8]
     _set_shape_text(s9.shapes[3], foot, 10)

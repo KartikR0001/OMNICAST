@@ -1,10 +1,22 @@
 # Measurable Engineering Improvements (`review/phase1/improvement.md`)
 
+> **Re-measured 2026-11-07 (Phase-1 finish F2).** The machine line and the Improvement 1 table below are SUPERSEDED (kept for the record): the machine is an Apple M3 Pro with 18 GB (`experiments/runs/20261107T150825Z_improvement/environment.json`), and the 11.32× cold-vs-warm figure compared one first-ever run, which carried one-off loading costs, with a warm run. It was not reproducible.
+>
+> **Caching re-measured** with `scripts/bench_improvement.py` (run `experiments/runs/20261107T150825Z_improvement/`, commit `28df55c`; PILOT, dev split, not a result). Each run is a fresh process serving two jobs on `fleurs_en_val_1548.wav` → hi. 3 runs per setting, interleaved, seeds 0–2.
+>
+> | Second job, wall time | median | min–max |
+> |---|---|---|
+> | caching off (each job loads its own models) | 14.766 s | 14.359–14.844 s |
+> | caching on (one shared `ModelRegistry`) | 13.552 s | 12.794–14.748 s |
+>
+> Reduction: **8.2%** for the second job (3.9% for both jobs together). That is **below the 10% bar** and the ranges overlap, so caching is **not claimed** as a measurable improvement. Peak RSS medians: 5528.0 MB (off) and 5636.0 MB (on). The report and slides now lead with Improvement 2 (MMS-TTS default) and quote this run for caching.
+
+
 All numbers below are measured on the same machine (Apple M4 Pro, 24 GB unified memory, macOS 26.3, Python 3.12.13) on the exact same real validation clips from `FLEURS en_us validation` (`datasets/manifests/phase1_dev.csv`). Full raw JSON records are stored in [`review/phase1/pilot_metrics.json`](file:///Users/kartik0003/Desktop/OMNICAST/review/phase1/pilot_metrics.json) and [`experiments/results/metrics.json`](file:///Users/kartik0003/Desktop/OMNICAST/experiments/results/metrics.json).
 
 ---
 
-## Improvement 1 — Config-Driven `ModelRegistry` Warm Caching Across Pipeline Jobs & Repair Attempts (`R12`)
+## Improvement 1 (SUPERSEDED — see re-measurement above) — Config-Driven `ModelRegistry` Warm Caching Across Pipeline Jobs & Repair Attempts (`R12`)
 
 ### Bottleneck Before Improvement
 In a naive per-job execution model (`Cold Start`), every pipeline invocation or segment regeneration instantiates and loads model weights from disk/HuggingFace cache (`WhisperMLX` `mlx-community/whisper-large-v3-turbo`, `NLLB` `facebook/nllb-200-distilled-600M`, `MMSTTS` `facebook/mms-tts-hin` / `facebook/mms-tts-fra`, and in-loop evaluation ASR `MMSCTC` `facebook/mms-1b-all`).

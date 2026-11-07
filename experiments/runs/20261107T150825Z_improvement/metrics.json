@@ -1,0 +1,119 @@
+{
+  "run_id": "20261107T150825Z_improvement",
+  "commit": "28df55cb48cb453695f6df469bab1d7e2ec17e95",
+  "worktree_tree_hash": "6ff5848aad0e855e92c9db123187e8e8d483e25e",
+  "commands": [
+    "scripts/bench_improvement.py --worker off --seed 0",
+    "scripts/bench_improvement.py --worker on --seed 0",
+    "scripts/bench_improvement.py --worker off --seed 1",
+    "scripts/bench_improvement.py --worker on --seed 1",
+    "scripts/bench_improvement.py --worker off --seed 2",
+    "scripts/bench_improvement.py --worker on --seed 2"
+  ],
+  "label": "PILOT, dev split, not a result",
+  "per_mode": {
+    "off": {
+      "job1_wall_s": {
+        "median": 18.018,
+        "min": 17.663,
+        "max": 18.021,
+        "values": [
+          18.018,
+          17.663,
+          18.021
+        ]
+      },
+      "job2_wall_s": {
+        "median": 14.766,
+        "min": 14.359,
+        "max": 14.844,
+        "values": [
+          14.359,
+          14.766,
+          14.844
+        ]
+      },
+      "two_jobs_wall_s": {
+        "median": 32.8,
+        "min": 32.72,
+        "max": 33.234,
+        "values": [
+          32.72,
+          32.8,
+          33.234
+        ]
+      },
+      "peak_rss_mb": {
+        "median": 5528.0,
+        "min": 5513.5,
+        "max": 5802.0,
+        "values": [
+          5513.5,
+          5528.0,
+          5802.0
+        ]
+      },
+      "model_loads_after_job2": {
+        "asr": 1,
+        "mt": 1,
+        "tts": 1,
+        "eval_asr": 1
+      }
+    },
+    "on": {
+      "job1_wall_s": {
+        "median": 17.776,
+        "min": 16.552,
+        "max": 18.676,
+        "values": [
+          16.552,
+          17.776,
+          18.676
+        ]
+      },
+      "job2_wall_s": {
+        "median": 13.552,
+        "min": 12.794,
+        "max": 14.748,
+        "values": [
+          12.794,
+          13.552,
+          14.748
+        ]
+      },
+      "two_jobs_wall_s": {
+        "median": 31.516,
+        "min": 29.546,
+        "max": 33.634,
+        "values": [
+          29.546,
+          31.516,
+          33.634
+        ]
+      },
+      "peak_rss_mb": {
+        "median": 5636.0,
+        "min": 5576.5,
+        "max": 5660.4,
+        "values": [
+          5576.5,
+          5636.0,
+          5660.4
+        ]
+      },
+      "model_loads_after_job2": {
+        "asr": 1,
+        "mt": 1,
+        "tts": 1,
+        "eval_asr": 1
+      }
+    }
+  },
+  "gain": {
+    "job2_wall_reduction_pct": 8.2,
+    "two_jobs_wall_reduction_pct": 3.9,
+    "job2_speedup_x": 1.09,
+    "meets_10pct_threshold": false,
+    "definition": "median(off) vs median(on) over 3 runs; job 2 = the second job served by the same process"
+  }
+}

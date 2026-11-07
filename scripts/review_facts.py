@@ -36,6 +36,7 @@ SOURCES = (
     "experiments/results/*/metrics.json", "experiments/runs/*/metrics.json",
     "research/literature_counts.json", "research/citation_table_verified.csv", "research/PHASE0_VERDICT.md",
     "design/requirements.md", "config/*.yaml", "pipeline/*.py", "app/api/*.py",
+    "scripts/bench_improvement.py",           # the pre-set 10% gain bar
 )
 
 
