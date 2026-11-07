@@ -90,9 +90,9 @@ def main() -> int:
         return 0
 
     sys.path.insert(0, str(ROOT))
-    from experiments.runlog import PKGS, _git_tree
-
     from importlib import metadata
+
+    from experiments.runlog import PKGS, _git_tree
     rid = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "_improvement"
     d = ROOT / "experiments/runs" / rid
     d.mkdir(parents=True, exist_ok=False)
