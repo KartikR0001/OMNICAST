@@ -3,6 +3,7 @@
 Outputs:
   review/phase1/OMNICAST_Phase1_Report.docx        (from review/templates/Project Report Template.docx)
   review/phase1/OMNICAST_Phase1_Presentation.pptx  (from review/templates/Project_Presentation_Template.pptx)
+  review/phase1/viva_prep.md                       (speaking notes, scripts/build_viva_prep.py — also guard-checked)
   review/phase1/number_trace.csv                   (one row per number: value, source file, how to re-find it)
 
 Rules (see scripts/review_facts.py):
@@ -31,6 +32,7 @@ from pptx.util import Pt as PptPt
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import build_viva_prep
 import literature_counts
 import review_facts as F
 from review_facts import J, T
@@ -85,7 +87,7 @@ def facts() -> dict:
         f"ModelRegistry caching (ai/registry.py), re-measured with scripts/bench_improvement.py ({IMP}; PILOT, dev clip "
         f"fleurs_en_val_1548.wav → hi, 3 runs per setting, fixed seeds): a process serving two jobs took a median {f['imp_off']} s "
         f"(range {f['imp_off_lo']}–{f['imp_off_hi']}) for the second job when each job loaded its own models and {f['imp_on']} s "
-        f"(range {f['imp_on_lo']}–{f['imp_on_hi']}) with the cache, a {f['imp_red']}% reduction — below the {f['imp_bar']}% bar we set, "
+        f"(range {f['imp_on_lo']}–{f['imp_on_hi']}) with the cache, a reduction of {f['imp_red']}% — below the {f['imp_bar']}% bar we set, "
         "and the ranges overlap, so caching is not claimed as a measurable improvement. The earlier "
         f"{J(PILOT, 'caching_improvement_benchmark.speedup_factor')}x cold-vs-warm figure ({PILOT}) "
         "compared a single first-ever run (one-off loading costs) with a warm run and was withdrawn (ERRATA.md).")
@@ -697,7 +699,8 @@ if __name__ == "__main__":
     fx = facts()
     build_report(fx)
     build_presentation(fx)
+    viva = build_viva_prep.build(fx)
     F.write_trace()
     check_citations()
     check_template_markers()
-    F.check_documents(OUT_DOCX, OUT_PPTX)
+    F.check_documents(OUT_DOCX, OUT_PPTX, extra_md=[viva])

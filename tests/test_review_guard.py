@@ -56,3 +56,14 @@ def test_guard_accepts_traced_number_with_pointer(tmp_path: Path, observe) -> No
     v = _traced_value()
     F.check_documents(*_docs(tmp_path, f"The measured value was {v} (review/phase1/number_trace.csv)."))
     observe(accepted=v)
+
+
+def test_guard_checks_viva_markdown(tmp_path: Path, observe) -> None:
+    traced = {r["value"] for r in csv.DictReader(F.TRACE_CSV.open(encoding="utf-8"))}
+    n = next(f"{k}.{k + 3}" for k in range(707, 10_000) if f"{k}.{k + 3}" not in traced)
+    md = tmp_path / "viva_prep.md"
+    md.write_text(f"## 2. Notes\n\nThe registry made jobs {n}x faster.\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        F.check_documents(*_docs(tmp_path, "No numbers here."), extra_md=[md])
+    assert "viva_prep.md:L3" in str(exc.value) and n in str(exc.value)
+    observe(rejected="untraced number in viva markdown", line="L3")

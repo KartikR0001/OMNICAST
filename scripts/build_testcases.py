@@ -149,6 +149,8 @@ CATALOG: dict[str, tuple[str, str, str, str, str, str]] = {
             "Requirement with one failing mapped test; requirement with one missing mapped test", "Both items FAIL; completion 0.0"),
     "T47": ("tests/test_completion.py", "test_phase2_counts_zero_and_suite_needs_min_tests", "R9", "boundary",
             "Phase-2 item; suite at and below the minimum test count", "Phase-2 item FAIL; suite PASS only at the minimum; 50.0"),
+    "T48": ("tests/test_review_guard.py", "test_guard_checks_viva_markdown", "R9", "negative",
+            "Markdown viva notes containing a number with no number_trace.csv row", "Build guard exits naming the markdown line"),
 }
 
 
