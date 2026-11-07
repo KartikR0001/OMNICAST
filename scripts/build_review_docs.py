@@ -48,6 +48,7 @@ LFLP = "experiments/results/20261107T123621Z_cer_like_for_like/metrics.json"
 CENSUSP = "review/phase1/repair_census.json"
 LITP = "research/literature_counts.json"
 QCFG = "config/quality.yaml"
+COMP = "review/phase1/completion.json"
 
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
 TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
@@ -149,7 +150,19 @@ def facts() -> dict:
     f["test_split"] = ("Test audio was decoded once for integrity validation during manifest building, and test transcripts were "
                        "stored in fleurs.csv. No tuning or evaluation used test data. Since the audit, test rows live only in "
                        "datasets/manifests/locked/ (ids + checksums) and transcripts load only inside experiments/run_final.py.")
-    f["completion"] = "Completion %: not claimed — no weight table exists (audit F-16, open; review/phase1/checkpoints.md)."
+    # completion % (F1): scripts/compute_completion.py -> review/phase1/completion.json
+    for i, k in enumerate(("c1", "c2", "c3")):
+        f[f"pct_{k}"] = J(COMP, f"checkpoints.{i}.percent")
+        f[f"ntests_{k}"] = J(COMP, f"checkpoints.{i}.n_tests")
+    f["pct_head"] = J(COMP, "head.percent")
+    f["p1_pass"], f["p1_items"] = J(COMP, "head.phase1_items_passed"), J(COMP, "head.phase1_items")
+    f["completion"] = (
+        f"Completion is computed, not estimated (scripts/compute_completion.py → {COMP}): equal weights per owner decision "
+        "(design/completion_weights.md) over R1–R12, the test-suite item and the Phase-2 work packages WP0–WP4 (which count 0); an "
+        "item counts only when all its mapped tests in design/traceability.csv pass, and each checkpoint's own test suite was re-run "
+        f"from its git tag. C1 {f['pct_c1']}%, C2 {f['pct_c2']}%, C3 {f['pct_c3']}%, current branch {f['pct_head']}% "
+        f"({f['p1_pass']} of {f['p1_items']} Phase-1 items). C1 and C2 score {f['pct_c1']}% because only {f['ntests_c1']} Phase-0 "
+        "tests existed at those tags — no requirement had a test yet — not because nothing ran.")
     f["cites"] = F.citations()
     f["tc"] = F.testcases()
     f["req_rows"] = F.requirements_rows()
@@ -308,13 +321,15 @@ def build_report(f: dict) -> None:
     _populate_docx_table(doc.tables[5], [
         [f"Checkpoint C1 — Module-1 pipeline (checkpoint-c1, 5d91cc1; {f['t_c1']})", "Module-1",
          ("Media validation and read-only archival (pipeline/ingest.py), WhisperMLX ASR + energy Cut & Merge (pipeline/segmenter.py), "
-         "NLLB translation, MMS-TTS synthesis, timeline reconstruction, CLI."), "not claimed"],
+         "NLLB translation, MMS-TTS synthesis, timeline reconstruction, CLI."), f"{f['pct_c1']}% ({f['ntests_c1']} tests at tag; {COMP})"],
         [f"Checkpoint C2 — Module-2 + dev batch (checkpoint-c2, e2e3fb2; {f['t_c2']})", "Module-2",
          (f"Detectors D1–D4 (quality/detectors.py), Policy v0 (quality/policy.py), versioned repair with rollback (quality/repair.py), "
-         f".srt export; {f['fl_jobs']}-job FLEURS dev batch and a {f['lsl_src']} s LibriSpeech-Long dev-clean clip."), "not claimed"],
+         f".srt export; {f['fl_jobs']}-job FLEURS dev batch and a {f['lsl_src']} s LibriSpeech-Long dev-clean clip."), f"{f['pct_c2']}% ({f['ntests_c2']} tests at tag; {COMP})"],
         [f"Checkpoint C3 — Review studio + tests (checkpoint-c3, 71a9bdc; {f['t_c3']})", "Review UI",
-         "FastAPI + HTML5/Canvas review studio (app/), automated pytest suite, as-built diagrams, ModelRegistry caching benchmark.", "not claimed"],
+         "FastAPI + HTML5/Canvas review studio (app/), automated pytest suite, as-built diagrams.", f"{f['pct_c3']}% ({f['ntests_c3']} tests at tag; {COMP})"],
     ], font_size_pt=8.5)
+    _set_cell_text(doc.tables[5].rows[0].cells[1], "Scope", bold=True)
+    _set_cell_text(doc.tables[5].rows[0].cells[3], "Completion (%), computed", bold=True)
     P[18].text = ""
     cp = _add_image(P[18], SHOTS / "c1/c1_cli_run.png", "Figure 3.1: Checkpoint C1 — CLI end-to-end run on fleurs_en_val_1548.wav (hi & fr)")
     cp = _add_image(cp, SHOTS / "c2/c2_waveform.png",
@@ -554,13 +569,21 @@ def build_presentation(f: dict) -> None:
     _set_shape_text(s7.shapes[4], f"C1 (checkpoint-c1, 5d91cc1; actual {f['t_c1']}): Module-1 pipeline + CLI", 14, True)
     _set_shape_text(s7.shapes[8], f"C2 (checkpoint-c2, e2e3fb2; actual {f['t_c2']}): Module-2 + dev batch", 14, True)
     _set_shape_text(s7.shapes[12], f"C3 (checkpoint-c3, 71a9bdc; actual {f['t_c3']}): review studio + tests", 14, True)
-    for idx in (5, 9, 13):
-        _set_shape_text(s7.shapes[idx], "completion %: not claimed", 12, True)
-    _set_shape_text(s7.shapes[16], f["sprint"] + f" Automatic repairs: {f['fl_auto']} on the FLEURS dev batch, {f['ls_auto']} on LibriSpeech-Long ({CENSUSP}). " + f["completion"], 11)
-    for idx in (15, 14, 11, 10, 7, 6):  # progress bars encoded completion %; removed with the % claims (audit F-16)
-        el = s7.shapes[idx]._element
-        el.getparent().remove(el)
-    _notes(s7, "Dates are git commit times. The owner will brief the guide that the build was a single sprint.")
+    # bar widths come from review/phase1/completion.json (scripts/compute_completion.py), never typed
+    import json as _json
+    comp = _json.loads((ROOT / COMP).read_text(encoding="utf-8"))
+    for (lbl, track, fill), k, ck in zip(((5, 6, 7), (9, 10, 11), (13, 14, 15)), ("c1", "c2", "c3"), comp["checkpoints"]):
+        _set_shape_text(s7.shapes[lbl], f"completion {f['pct_' + k]}%  ({f['ntests_' + k]} tests at tag)", 12, True)
+        s7.shapes[fill].width = int(s7.shapes[track].width * float(ck["percent"]) / 100.0)
+    _set_shape_text(s7.shapes[16], f"Computed by scripts/compute_completion.py ({COMP}): equal weights (owner decision, design/completion_weights.md); "
+                    f"an item counts only when all its mapped tests pass; Phase-2 counts 0. Current branch: {f['pct_head']}%. "
+                    f"C1/C2 = {f['pct_c1']}%: only {f['ntests_c1']} Phase-0 tests existed at those tags. " + f["sprint"], 10.5)
+    for idx in (15, 11, 7):  # a zero-width fill is removed rather than drawn as a sliver
+        if s7.shapes[idx].width == 0:
+            el = s7.shapes[idx]._element
+            el.getparent().remove(el)
+    _notes(s7, "Bars are drawn from review/phase1/completion.json. Dates are git commit times; the build was a single sprint. "
+           "Automatic repairs: " + f["fl_auto"] + " on the FLEURS dev batch, " + f["ls_auto"] + f" on LibriSpeech-Long ({CENSUSP}).")
 
     s8 = S[7]
     _set_shape_text(s8.shapes[3], foot, 10)

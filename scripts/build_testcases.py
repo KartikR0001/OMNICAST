@@ -145,6 +145,10 @@ CATALOG: dict[str, tuple[str, str, str, str, str, str]] = {
             "Timestamp that is not a git commit time", "Build guard exits"),
     "T45": ("tests/test_review_guard.py", "test_guard_accepts_traced_number_with_pointer", "R9", "positive",
             "A value taken from number_trace.csv, with a file pointer", "Build guard passes"),
+    "T46": ("tests/test_completion.py", "test_item_needs_all_mapped_tests_passing", "R9", "negative",
+            "Requirement with one failing mapped test; requirement with one missing mapped test", "Both items FAIL; completion 0.0"),
+    "T47": ("tests/test_completion.py", "test_phase2_counts_zero_and_suite_needs_min_tests", "R9", "boundary",
+            "Phase-2 item; suite at and below the minimum test count", "Phase-2 item FAIL; suite PASS only at the minimum; 50.0"),
 }
 
 

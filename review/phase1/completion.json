@@ -1,0 +1,1832 @@
+{
+  "generated_utc": "2026-11-07T15:06:56+00:00",
+  "generator": "scripts/compute_completion.py",
+  "weights": {
+    "file": "design/completion_weights.csv",
+    "decision": "design/completion_weights.md (owner decision D4: equal weights)"
+  },
+  "rules": {
+    "requirement": "PASS iff >= 1 mapped test and all mapped tests PASS",
+    "min_tests": 25,
+    "phase2": "counts as 0"
+  },
+  "head": {
+    "commit": "1109f030478182ee339c8ba9fae5c8a72b30123b",
+    "junit": "review/phase1/junit.xml",
+    "junit_timestamp": "2026-11-07T20:35:59.894642+05:30",
+    "n_tests": 47,
+    "percent": 72.2,
+    "weight_earned": 13.0,
+    "weight_total": 18.0,
+    "phase1_items_passed": 13,
+    "phase1_items": 13,
+    "items": [
+      {
+        "item_id": "R1",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T01",
+            "test": "tests/unit/test_ingest_validation.py::test_T01_valid_wav_mp3_flac_m4a",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T02",
+            "test": "tests/unit/test_ingest_validation.py::test_T02_stereo_8khz_and_48khz_decoded_to_16k_mono",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T03",
+            "test": "tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T04",
+            "test": "tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T05",
+            "test": "tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T06",
+            "test": "tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T07",
+            "test": "tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T08",
+            "test": "tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T20",
+            "test": "tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R2",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T10",
+            "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T10_segment_boundary_normalization_monotonic_and_clamped",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T11",
+            "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T11_cut_and_merge_windows_splits_long_audio_at_min_energy",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T22",
+            "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R3",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T22",
+            "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R4",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T12",
+            "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T22",
+            "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R5",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T13",
+            "test": "tests/unit/test_detectors_policy_repair.py::test_T13_detector_clipping_silence_and_empty_audio",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T14",
+            "test": "tests/unit/test_detectors_policy_repair.py::test_T14_evaluate_segment_flags_content_timing_acoustic_translation",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T22",
+            "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T28",
+            "test": "tests/test_text_metrics.py::test_normalize_keeps_indic_vowel_signs",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T29",
+            "test": "tests/test_text_metrics.py::test_normalize_strips_punctuation_and_case",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T30",
+            "test": "tests/test_text_metrics.py::test_wer_undefined_without_reference",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T31",
+            "test": "tests/test_text_metrics.py::test_empty_hypothesis_is_full_error",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T32",
+            "test": "tests/test_text_metrics.py::test_wer_basic",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R6",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T15",
+            "test": "tests/unit/test_detectors_policy_repair.py::test_T15_policy_decision_table_and_attempt_cap",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T16",
+            "test": "tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T17",
+            "test": "tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T21",
+            "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T22",
+            "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R7",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T19",
+            "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T21",
+            "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R8",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T12",
+            "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T21",
+            "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T22",
+            "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R9",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T03",
+            "test": "tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T04",
+            "test": "tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T05",
+            "test": "tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T06",
+            "test": "tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T07",
+            "test": "tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T08",
+            "test": "tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T19",
+            "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T20",
+            "test": "tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T21",
+            "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T30",
+            "test": "tests/test_text_metrics.py::test_wer_undefined_without_reference",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R10",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T19",
+            "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R11",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T09",
+            "test": "tests/unit/test_ingest_validation.py::test_T09_ingest_file_preserves_readonly_original",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T16",
+            "test": "tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T17",
+            "test": "tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T23",
+            "test": "tests/test_acquisition_common.py::test_file_hashes",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T24",
+            "test": "tests/test_acquisition_common.py::test_gcs_md5_header_parsing",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T25",
+            "test": "tests/test_acquisition_common.py::test_manifest_fixture_path_guard",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T26",
+            "test": "tests/test_runlog.py::test_git_tree_does_not_modify_staging_area",
+            "result": "PASS"
+          },
+          {
+            "test_id": "T27",
+            "test": "tests/test_runlog.py::test_git_tree_hash_includes_uncommitted_changes",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "R12",
+        "phase": 1,
+        "kind": "requirement",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [
+          {
+            "test_id": "T18",
+            "test": "tests/unit/test_detectors_policy_repair.py::test_T18_config_driven_model_registry_reads_yaml",
+            "result": "PASS"
+          }
+        ],
+        "reason": "all mapped tests passed"
+      },
+      {
+        "item_id": "TESTSUITE",
+        "phase": 1,
+        "kind": "test_suite",
+        "weight": 1.0,
+        "status": "PASS",
+        "evidence_tests": [],
+        "reason": "47 tests, 0 not passed (needs >= 25, all passing)"
+      },
+      {
+        "item_id": "WP0",
+        "phase": 2,
+        "kind": "phase2",
+        "weight": 1.0,
+        "status": "FAIL",
+        "reason": "Phase-2 item: counts as 0 in Phase-1",
+        "evidence_tests": []
+      },
+      {
+        "item_id": "WP1",
+        "phase": 2,
+        "kind": "phase2",
+        "weight": 1.0,
+        "status": "FAIL",
+        "reason": "Phase-2 item: counts as 0 in Phase-1",
+        "evidence_tests": []
+      },
+      {
+        "item_id": "WP2",
+        "phase": 2,
+        "kind": "phase2",
+        "weight": 1.0,
+        "status": "FAIL",
+        "reason": "Phase-2 item: counts as 0 in Phase-1",
+        "evidence_tests": []
+      },
+      {
+        "item_id": "WP3",
+        "phase": 2,
+        "kind": "phase2",
+        "weight": 1.0,
+        "status": "FAIL",
+        "reason": "Phase-2 item: counts as 0 in Phase-1",
+        "evidence_tests": []
+      },
+      {
+        "item_id": "WP4",
+        "phase": 2,
+        "kind": "phase2",
+        "weight": 1.0,
+        "status": "FAIL",
+        "reason": "Phase-2 item: counts as 0 in Phase-1",
+        "evidence_tests": []
+      }
+    ]
+  },
+  "checkpoints": [
+    {
+      "tag": "checkpoint-c1",
+      "status": "computed",
+      "commit": "5d91cc19131093c9c8e4f9a5babda1f11db6f278",
+      "run": "review/phase1/checkpoint_runs/checkpoint-c1.run.json",
+      "junit_path": "review/phase1/checkpoint_runs/checkpoint-c1.junit.xml",
+      "n_tests": 10,
+      "not_passed": 0,
+      "percent": 0.0,
+      "weight_earned": 0.0,
+      "weight_total": 18.0,
+      "phase1_items_passed": 0,
+      "phase1_items": 13,
+      "items": [
+        {
+          "item_id": "R1",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T01",
+              "test": "tests/unit/test_ingest_validation.py::test_T01_valid_wav_mp3_flac_m4a",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T02",
+              "test": "tests/unit/test_ingest_validation.py::test_T02_stereo_8khz_and_48khz_decoded_to_16k_mono",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T03",
+              "test": "tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T04",
+              "test": "tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T05",
+              "test": "tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T06",
+              "test": "tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T07",
+              "test": "tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T08",
+              "test": "tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T20",
+              "test": "tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T01=MISSING, T02=MISSING, T03=MISSING, T04=MISSING, T05=MISSING, T06=MISSING, T07=MISSING, T08=MISSING, T20=MISSING"
+        },
+        {
+          "item_id": "R2",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T10",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T10_segment_boundary_normalization_monotonic_and_clamped",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T11",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T11_cut_and_merge_windows_splits_long_audio_at_min_energy",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T10=MISSING, T11=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R3",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T22=MISSING"
+        },
+        {
+          "item_id": "R4",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T12",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T12=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R5",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T13",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T13_detector_clipping_silence_and_empty_audio",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T14",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T14_evaluate_segment_flags_content_timing_acoustic_translation",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T28",
+              "test": "tests/test_text_metrics.py::test_normalize_keeps_indic_vowel_signs",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T29",
+              "test": "tests/test_text_metrics.py::test_normalize_strips_punctuation_and_case",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T30",
+              "test": "tests/test_text_metrics.py::test_wer_undefined_without_reference",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T31",
+              "test": "tests/test_text_metrics.py::test_empty_hypothesis_is_full_error",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T32",
+              "test": "tests/test_text_metrics.py::test_wer_basic",
+              "result": "PASS"
+            }
+          ],
+          "reason": "mapped tests not all passed: T13=MISSING, T14=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R6",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T15",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T15_policy_decision_table_and_attempt_cap",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T16",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T17",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T15=MISSING, T16=MISSING, T17=MISSING, T21=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R7",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T19=MISSING, T21=MISSING"
+        },
+        {
+          "item_id": "R8",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T12",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T12=MISSING, T21=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R9",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T03",
+              "test": "tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T04",
+              "test": "tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T05",
+              "test": "tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T06",
+              "test": "tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T07",
+              "test": "tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T08",
+              "test": "tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T20",
+              "test": "tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T30",
+              "test": "tests/test_text_metrics.py::test_wer_undefined_without_reference",
+              "result": "PASS"
+            }
+          ],
+          "reason": "mapped tests not all passed: T03=MISSING, T04=MISSING, T05=MISSING, T06=MISSING, T07=MISSING, T08=MISSING, T19=MISSING, T20=MISSING, T21=MISSING"
+        },
+        {
+          "item_id": "R10",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T19=MISSING"
+        },
+        {
+          "item_id": "R11",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T09",
+              "test": "tests/unit/test_ingest_validation.py::test_T09_ingest_file_preserves_readonly_original",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T16",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T17",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T23",
+              "test": "tests/test_acquisition_common.py::test_file_hashes",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T24",
+              "test": "tests/test_acquisition_common.py::test_gcs_md5_header_parsing",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T25",
+              "test": "tests/test_acquisition_common.py::test_manifest_fixture_path_guard",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T26",
+              "test": "tests/test_runlog.py::test_git_tree_does_not_modify_staging_area",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T27",
+              "test": "tests/test_runlog.py::test_git_tree_hash_includes_uncommitted_changes",
+              "result": "PASS"
+            }
+          ],
+          "reason": "mapped tests not all passed: T09=MISSING, T16=MISSING, T17=MISSING"
+        },
+        {
+          "item_id": "R12",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T18",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T18_config_driven_model_registry_reads_yaml",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T18=MISSING"
+        },
+        {
+          "item_id": "TESTSUITE",
+          "phase": 1,
+          "kind": "test_suite",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [],
+          "reason": "10 tests, 0 not passed (needs >= 25, all passing)"
+        },
+        {
+          "item_id": "WP0",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP1",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP2",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP3",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP4",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        }
+      ]
+    },
+    {
+      "tag": "checkpoint-c2",
+      "status": "computed",
+      "commit": "e2e3fb25be08dfc4a30d7131bae8bed6cdea5c22",
+      "run": "review/phase1/checkpoint_runs/checkpoint-c2.run.json",
+      "junit_path": "review/phase1/checkpoint_runs/checkpoint-c2.junit.xml",
+      "n_tests": 10,
+      "not_passed": 0,
+      "percent": 0.0,
+      "weight_earned": 0.0,
+      "weight_total": 18.0,
+      "phase1_items_passed": 0,
+      "phase1_items": 13,
+      "items": [
+        {
+          "item_id": "R1",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T01",
+              "test": "tests/unit/test_ingest_validation.py::test_T01_valid_wav_mp3_flac_m4a",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T02",
+              "test": "tests/unit/test_ingest_validation.py::test_T02_stereo_8khz_and_48khz_decoded_to_16k_mono",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T03",
+              "test": "tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T04",
+              "test": "tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T05",
+              "test": "tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T06",
+              "test": "tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T07",
+              "test": "tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T08",
+              "test": "tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T20",
+              "test": "tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T01=MISSING, T02=MISSING, T03=MISSING, T04=MISSING, T05=MISSING, T06=MISSING, T07=MISSING, T08=MISSING, T20=MISSING"
+        },
+        {
+          "item_id": "R2",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T10",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T10_segment_boundary_normalization_monotonic_and_clamped",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T11",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T11_cut_and_merge_windows_splits_long_audio_at_min_energy",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T10=MISSING, T11=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R3",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T22=MISSING"
+        },
+        {
+          "item_id": "R4",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T12",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T12=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R5",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T13",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T13_detector_clipping_silence_and_empty_audio",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T14",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T14_evaluate_segment_flags_content_timing_acoustic_translation",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T28",
+              "test": "tests/test_text_metrics.py::test_normalize_keeps_indic_vowel_signs",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T29",
+              "test": "tests/test_text_metrics.py::test_normalize_strips_punctuation_and_case",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T30",
+              "test": "tests/test_text_metrics.py::test_wer_undefined_without_reference",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T31",
+              "test": "tests/test_text_metrics.py::test_empty_hypothesis_is_full_error",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T32",
+              "test": "tests/test_text_metrics.py::test_wer_basic",
+              "result": "PASS"
+            }
+          ],
+          "reason": "mapped tests not all passed: T13=MISSING, T14=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R6",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T15",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T15_policy_decision_table_and_attempt_cap",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T16",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T17",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T15=MISSING, T16=MISSING, T17=MISSING, T21=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R7",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T19=MISSING, T21=MISSING"
+        },
+        {
+          "item_id": "R8",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T12",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T12=MISSING, T21=MISSING, T22=MISSING"
+        },
+        {
+          "item_id": "R9",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T03",
+              "test": "tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T04",
+              "test": "tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T05",
+              "test": "tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T06",
+              "test": "tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T07",
+              "test": "tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T08",
+              "test": "tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T20",
+              "test": "tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T30",
+              "test": "tests/test_text_metrics.py::test_wer_undefined_without_reference",
+              "result": "PASS"
+            }
+          ],
+          "reason": "mapped tests not all passed: T03=MISSING, T04=MISSING, T05=MISSING, T06=MISSING, T07=MISSING, T08=MISSING, T19=MISSING, T20=MISSING, T21=MISSING"
+        },
+        {
+          "item_id": "R10",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T19=MISSING"
+        },
+        {
+          "item_id": "R11",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T09",
+              "test": "tests/unit/test_ingest_validation.py::test_T09_ingest_file_preserves_readonly_original",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T16",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T17",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve",
+              "result": "MISSING"
+            },
+            {
+              "test_id": "T23",
+              "test": "tests/test_acquisition_common.py::test_file_hashes",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T24",
+              "test": "tests/test_acquisition_common.py::test_gcs_md5_header_parsing",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T25",
+              "test": "tests/test_acquisition_common.py::test_manifest_fixture_path_guard",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T26",
+              "test": "tests/test_runlog.py::test_git_tree_does_not_modify_staging_area",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T27",
+              "test": "tests/test_runlog.py::test_git_tree_hash_includes_uncommitted_changes",
+              "result": "PASS"
+            }
+          ],
+          "reason": "mapped tests not all passed: T09=MISSING, T16=MISSING, T17=MISSING"
+        },
+        {
+          "item_id": "R12",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [
+            {
+              "test_id": "T18",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T18_config_driven_model_registry_reads_yaml",
+              "result": "MISSING"
+            }
+          ],
+          "reason": "mapped tests not all passed: T18=MISSING"
+        },
+        {
+          "item_id": "TESTSUITE",
+          "phase": 1,
+          "kind": "test_suite",
+          "weight": 1.0,
+          "status": "FAIL",
+          "evidence_tests": [],
+          "reason": "10 tests, 0 not passed (needs >= 25, all passing)"
+        },
+        {
+          "item_id": "WP0",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP1",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP2",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP3",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP4",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        }
+      ]
+    },
+    {
+      "tag": "checkpoint-c3",
+      "status": "computed",
+      "commit": "71a9bdc51ad45b7ecb944a36b4c7d23ffffef44a",
+      "run": "review/phase1/checkpoint_runs/checkpoint-c3.run.json",
+      "junit_path": "review/phase1/checkpoint_runs/checkpoint-c3.junit.xml",
+      "n_tests": 32,
+      "not_passed": 0,
+      "percent": 72.2,
+      "weight_earned": 13.0,
+      "weight_total": 18.0,
+      "phase1_items_passed": 13,
+      "phase1_items": 13,
+      "items": [
+        {
+          "item_id": "R1",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T01",
+              "test": "tests/unit/test_ingest_validation.py::test_T01_valid_wav_mp3_flac_m4a",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T02",
+              "test": "tests/unit/test_ingest_validation.py::test_T02_stereo_8khz_and_48khz_decoded_to_16k_mono",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T03",
+              "test": "tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T04",
+              "test": "tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T05",
+              "test": "tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T06",
+              "test": "tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T07",
+              "test": "tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T08",
+              "test": "tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T20",
+              "test": "tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R2",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T10",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T10_segment_boundary_normalization_monotonic_and_clamped",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T11",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T11_cut_and_merge_windows_splits_long_audio_at_min_energy",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R3",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R4",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T12",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R5",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T13",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T13_detector_clipping_silence_and_empty_audio",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T14",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T14_evaluate_segment_flags_content_timing_acoustic_translation",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T28",
+              "test": "tests/test_text_metrics.py::test_normalize_keeps_indic_vowel_signs",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T29",
+              "test": "tests/test_text_metrics.py::test_normalize_strips_punctuation_and_case",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T30",
+              "test": "tests/test_text_metrics.py::test_wer_undefined_without_reference",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T31",
+              "test": "tests/test_text_metrics.py::test_empty_hypothesis_is_full_error",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T32",
+              "test": "tests/test_text_metrics.py::test_wer_basic",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R6",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T15",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T15_policy_decision_table_and_attempt_cap",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T16",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T17",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R7",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R8",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T12",
+              "test": "tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T22",
+              "test": "tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R9",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T03",
+              "test": "tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T04",
+              "test": "tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T05",
+              "test": "tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T06",
+              "test": "tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T07",
+              "test": "tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T08",
+              "test": "tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T20",
+              "test": "tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T21",
+              "test": "tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T30",
+              "test": "tests/test_text_metrics.py::test_wer_undefined_without_reference",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R10",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T19",
+              "test": "tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R11",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T09",
+              "test": "tests/unit/test_ingest_validation.py::test_T09_ingest_file_preserves_readonly_original",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T16",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T17",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T23",
+              "test": "tests/test_acquisition_common.py::test_file_hashes",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T24",
+              "test": "tests/test_acquisition_common.py::test_gcs_md5_header_parsing",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T25",
+              "test": "tests/test_acquisition_common.py::test_manifest_fixture_path_guard",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T26",
+              "test": "tests/test_runlog.py::test_git_tree_does_not_modify_staging_area",
+              "result": "PASS"
+            },
+            {
+              "test_id": "T27",
+              "test": "tests/test_runlog.py::test_git_tree_hash_includes_uncommitted_changes",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "R12",
+          "phase": 1,
+          "kind": "requirement",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [
+            {
+              "test_id": "T18",
+              "test": "tests/unit/test_detectors_policy_repair.py::test_T18_config_driven_model_registry_reads_yaml",
+              "result": "PASS"
+            }
+          ],
+          "reason": "all mapped tests passed"
+        },
+        {
+          "item_id": "TESTSUITE",
+          "phase": 1,
+          "kind": "test_suite",
+          "weight": 1.0,
+          "status": "PASS",
+          "evidence_tests": [],
+          "reason": "32 tests, 0 not passed (needs >= 25, all passing)"
+        },
+        {
+          "item_id": "WP0",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP1",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP2",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP3",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "WP4",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 1.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        }
+      ]
+    }
+  ]
+}

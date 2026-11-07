@@ -1,0 +1,19 @@
+item_id,phase,kind,weight,description
+R1,1,requirement,1,"Upload WAV/MP3/FLAC/M4A. Validate format (ffprobe + file signature), size <= 200 MB and duration <= 60 min. Reject bad files with a reason"
+R2,1,requirement,1,Transcribe English speech into timestamped segments
+R3,1,requirement,1,"Translate each segment into the target language (hi, fr)"
+R4,1,requirement,1,Synthesize each segment and reconstruct the full-length audio
+R5,1,requirement,1,"Per-segment checks (round-trip CER, duration ratio, clipping/silence) that set defect flags"
+R6,1,requirement,1,"Selective repair (REGENERATE_TTS / RETRANSLATE / HUMAN_REVIEW): verify each fix, roll back if worse, log every decision"
+R7,1,requirement,1,"Web review page: play source and generated segments, see flags, edit text, trigger regenerate"
+R8,1,requirement,1,Export WAV + SRT
+R9,1,requirement,1,Status reflects the real backend state; failures show a reason; no mock outputs
+R10,1,requirement,1,Long jobs run in the background; upload returns 202; the API stays responsive during a job
+R11,1,requirement,1,Local processing only; originals never overwritten; no external API calls at inference
+R12,1,requirement,1,Each model sits behind an interface and is selected in config/models.yaml
+TESTSUITE,1,test_suite,1,"Automated test suite: at least 25 tests in junit.xml, all passing"
+WP0,2,phase2,1,Adversarial novelty re-check of A′ (gate G-3)
+WP1,2,phase2,1,Oracle stage-substitution dataset
+WP2,2,phase2,1,Learned stage-attribution classifier
+WP3,2,phase2,1,Budgeted selective-repair policy
+WP4,2,phase2,1,Single-shot held-out evaluation (experiments/run_final.py)

@@ -1,0 +1,17 @@
+{
+  "tag": "checkpoint-c1",
+  "commit": "5d91cc19131093c9c8e4f9a5babda1f11db6f278",
+  "worktree": "/tmp/omnicast_checkpoint-c1_5d91cc1",
+  "command": "/Users/kartik0003/Desktop/OMNICAST/.venv/bin/python -m pytest -v -p no:cacheprovider --junitxml=/Users/kartik0003/Desktop/OMNICAST/review/phase1/checkpoint_runs/checkpoint-c1.junit.xml tests",
+  "cwd": "/tmp/omnicast_checkpoint-c1_5d91cc1",
+  "symlinked_untracked_inputs": [
+    "datasets/derived",
+    "data",
+    ".tools"
+  ],
+  "pytest_exit_code": 0,
+  "started_utc": "2026-11-07T15:03:02+00:00",
+  "wall_seconds": 0.5,
+  "junit": "review/phase1/checkpoint_runs/checkpoint-c1.junit.xml",
+  "log": "review/phase1/checkpoint_runs/checkpoint-c1.pytest.log"
+}

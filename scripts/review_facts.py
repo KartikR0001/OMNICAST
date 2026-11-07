@@ -10,6 +10,9 @@ review/phase1/number_trace.csv. After the documents are built, `check_documents(
   4. fails on deny-listed phrases (verified, resolved, closes the gap, peer-reviewed, 0 reads, weeks) unless the
      sentence carries an evidence pointer (a repository file path or a commit hash).
 
+Sources: a trace row may only point at a file matching SOURCES below (script-produced evidence, specs, config, code);
+anything else fails at registration and again at check time.
+
 Exempt by rule: R-IDs, T-IDs, page numbers, years inside verified citation strings, template week labels, and
 identifier digits (D1, C3, WP2, G-1, v2, E0, Phase-2, file names, hashes, section/table/figure numbers).
 """
@@ -26,6 +29,19 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 TRACE_CSV = ROOT / "review/phase1/number_trace.csv"
 TRACE: list[dict[str, str]] = []
+SOURCES = (
+    "review/phase1/completion.json",          # scripts/compute_completion.py
+    "review/phase1/pilot_metrics.json", "review/phase1/repair_census.json", "review/phase1/junit.xml",
+    "review/phase1/test_report.txt", "review/phase1/testcases.csv", "review/phase1/bugs.md",
+    "experiments/results/*/metrics.json", "experiments/runs/*/metrics.json",
+    "research/literature_counts.json", "research/citation_table_verified.csv", "research/PHASE0_VERDICT.md",
+    "design/requirements.md", "config/*.yaml", "pipeline/*.py", "app/api/*.py",
+)
+
+
+def _allowed(source: str) -> bool:
+    from fnmatch import fnmatch
+    return any(fnmatch(source, pat) for pat in SOURCES)
 
 # ----------------------------------------------------------------------------------------------- registry
 
@@ -34,6 +50,8 @@ def _norm(s: str) -> str:
 
 
 def _register(value: str, source: str, kind: str, locator: str) -> None:
+    if not _allowed(source):
+        raise SystemExit(f"[TRACE FAIL] {source} is not an allowed evidence source (review_facts.SOURCES)")
     TRACE.append({"value": _norm(value), "source_file": source, "kind": kind, "locator": locator})
 
 
@@ -197,6 +215,8 @@ def doc_texts(docx_path: Path, pptx_path: Path) -> list[tuple[str, str]]:
 
 
 def _verify_row(row: dict[str, str]) -> bool:
+    if not _allowed(row["source_file"]):
+        return False
     path = ROOT / row["source_file"]
     if row["kind"] == "json":
         keypath, fmt = row["locator"].rsplit("|", 1)

@@ -1,5 +1,5 @@
 # Extracted from review/phase1/test_report.txt (same run)
-tests coverage ================================
+================================ tests coverage ================================
 ______________ coverage: platform darwin, python 3.12.16-final-0 _______________
 
 Name                      Stmts   Miss  Cover
@@ -23,3 +23,4 @@ quality/policy.py            31      3    90%
 quality/repair.py            76      4    95%
 ---------------------------------------------
 TOTAL                      1051    142    86%
+======================== 47 passed, 1 warning in 55.51s ========================
