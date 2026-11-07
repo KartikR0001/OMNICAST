@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 import docx
@@ -141,67 +142,13 @@ def build_report_docx() -> None:
         "synthesis, and automatic dubbing quality control."
     )
 
+    # Table 1 is generated ONLY from research/citation_table_verified.csv (audit F-03).
+    cites = _load_citations()
     lit_rows = [
-        [
-            "Bain et al. (2023), INTERSPEECH — WhisperX [Guide Paper 1]",
-            "Forced phoneme alignment + VAD Cut & Merge into <=30s segments for Whisper ASR.",
-            "Eliminates long-form timestamp drift and sliding-window hallucinations.",
-            "Addresses ASR ingestion only; does not handle downstream MT/TTS timing or content repair.",
-        ],
-        [
-            "Lv et al. (2026), arXiv:2601.13539 — LongSpeech [Guide Paper 2]",
-            "506-hour long-form speech benchmark evaluating 16 LALM architectures up to 65 min.",
-            "Proves needle-in-a-haystack localization and temporal order degrade severely over long audio.",
-            "Diagnostic benchmark only; offers no closed-loop dubbing repair architecture.",
-        ],
-        [
-            "Yasuda et al. (2025), IEEE — MultiAct [Guide Paper 3]",
-            "Hierarchical activity recognition & captioning on 585.9-hour long-form recordings.",
-            "Demonstrates multi-resolution temporal grounding reduces boundary fragmentation.",
-            "Targets environmental activity captioning rather than isometric speech dubbing.",
-        ],
-        [
-            "Elizalde et al. (2025), IEEE — ZeST [Guide Paper 4]",
-            "Zero-resource speech-to-speech translation using self-supervised acoustic units.",
-            "Enables S2ST without source/target transcriptions using SSL discrete units.",
-            "Black-box unit-to-speech cannot expose editable text transcripts or stage-specific repair.",
-        ],
-        [
-            "Seamless Communication / Barrault et al. (2023), Meta AI / Nature — SeamlessM4T",
-            "Unified multimodal speech-to-speech & speech-to-text foundation model (100 languages).",
-            "Strong end-to-end multilingual baseline across speech and text modalities.",
-            "Monolithic generation lacks per-segment rollback verification or human-in-the-loop audit logs.",
-        ],
-        [
-            "Costa-jussà et al. (2022), Meta AI — NLLB-200",
-            "Mixture-of-Experts and distilled 600M/1.3B sequence-to-sequence MT across 200 languages.",
-            "High translation adequacy (chrF 56.29–72.96 on FLEURS hi/fr in our benchmarks).",
-            "Unconstrained target text length often expands syllable counts by 25–45%, straining dubbing slots.",
-        ],
-        [
-            "Pratap et al. (2024), JMLR — Massively Multilingual Speech (MMS)",
-            "Wav2vec 2.0 CTC ASR adapters (MMS-1B-all) and non-autoregressive VITS TTS for 1,100+ languages.",
-            "Fast local VITS synthesis (RTF ~0.09) and independent CTC ASR for circularity-free evaluation.",
-            "Fixed single-speaker VITS voice per language without zero-shot speaker cloning.",
-        ],
-        [
-            "Conneau et al. (2023), IEEE SLT — FLEURS Benchmark",
-            "N-way parallel speech dataset across 102 languages (~12h per language, derived from FLORES-101).",
-            "Enables n-way parallel ASR, MT, and S2ST evaluation across English, Hindi, and French.",
-            "Utterance-level clips (4–15s); must be paired with LibriSpeech-Long for multi-minute tests.",
-        ],
-        [
-            "Lakew et al. (2021), EACL — Isometric Machine Translation for Dubbing",
-            "Length-constrained neural MT controlling target character/syllable ratio relative to source.",
-            "Improves lip/timeline synchronicity in automatic video dubbing.",
-            "Operates open-loop at text translation time without verifying actual synthesized TTS duration.",
-        ],
-        [
-            "lim et al. / EMNLP (2024) — What Is Lost in Normalization?",
-            "Analyzes script-destructive bugs in standard ASR/TTS text normalizers on Indic scripts.",
-            "Shows stripping Unicode category M* (Mc/Mn) destroys Devanagari vowel signs (matras).",
-            "Provides normalization specification; integrated directly into OMNICAST text_metrics.py.",
-        ],
+        [f"{c['citation_string']} — {c['short_name']}, {c['venue']}" + (" [Guide Paper]" if c["key"] in GUIDE_KEYS else ""),
+         c["approach"] + (f' ("{c["quoted_figure"]}", {c["figure_location"]})' if c["quoted_figure"] else ""),
+         c["strength"], c["limitation"]]
+        for c in cites.values() if c["key"] in TABLE1_KEYS
     ]
     _populate_docx_table(doc.tables[1], lit_rows, font_size_pt=8.5)
 
@@ -767,6 +714,36 @@ def _load_testcases() -> dict[str, dict[str, str]]:
         return {r["test_id"]: r for r in csv.DictReader(f)}
 
 
+CITATIONS_CSV = ROOT / "research" / "citation_table_verified.csv"
+GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
+TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
+# Author-year citation pattern used in the docs: "Bain et al. (2023)", "Nguyen & Sakti (2025)", "NLLB Team (2024)"
+CITATION_RE = re.compile(r"[A-Z][\w\-]+(?: [A-Z][\w\-]+)*(?: et al\.| & [A-Z][\w\-]+| Team) \(\d{4}[a-z]?\)")
+# Misattributions found by audit 20261107-1544 (F-03); must never reappear.
+BANNED_CITATIONS = ("Elizalde", "Yasuda", "Lv et al", "lim et al", "Lakew 2021", "Lakew et al. (2021)", "EACL", "585.9", "506-hour", "506h")
+
+
+def _load_citations() -> dict[str, dict[str, str]]:
+    with CITATIONS_CSV.open("r", encoding="utf-8") as f:
+        return {r["key"]: r for r in csv.DictReader(f)}
+
+
+def check_citations(texts: list[str]) -> None:
+    """Every author-year citation string in the docx/pptx must equal a citation_string in the verified CSV."""
+    allowed = {c["citation_string"] for c in _load_citations().values()}
+    errors = []
+    for t in texts:
+        for m in CITATION_RE.findall(t):
+            if m not in allowed:
+                errors.append(f"unverified citation string {m!r} in: {t[:120]!r}")
+        for bad in BANNED_CITATIONS:
+            if bad in t:
+                errors.append(f"banned misattribution {bad!r} in: {t[:120]!r}")
+    if errors:
+        raise SystemExit("[CITATION CHECK FAIL]\n" + "\n".join(errors))
+    print(f"[CITATION CHECK PASS] all author-year citations match {CITATIONS_CSV.relative_to(ROOT)}")
+
+
 def _set_speaker_notes(slide, notes_text: str) -> None:
     notes_slide = slide.notes_slide
     tf = notes_slide.notes_text_frame
@@ -815,9 +792,9 @@ def build_presentation_pptx() -> None:
     )
     _set_shape_text(
         s2.shapes[9],
-        "• Gap 1 (Open-Loop Cascade Fragility): WhisperX (Bain 2023), NLLB-200 (2022), and SeamlessM4T (2023) execute "
+        "• Gap 1 (Open-Loop Cascade Fragility): WhisperX (Bain et al. (2023)), NLLB-200 (NLLB Team (2024)), and SeamlessM4T (SEAMLESS Communication Team (2025)) execute "
         "single-pass generation without per-segment acoustic/timing/CER verification.\n\n"
-        "• Gap 2 (Unverified Retry Without Rollback): Isometric MT works (Lakew 2021) constrain text length heuristically "
+        "• Gap 2 (Unverified Retry Without Rollback): Isometric MT (Lakew et al. (2022)) constrains text length heuristically "
         "but never verify synthesized audio via an independent CTC ASR evaluator with versioned rollback.\n\n"
         "• Addressed by OMNICAST: Phase-1 closes Gaps 1 & 2 via Module-1 + Module-2 (D1–D4 detectors + Rule-Based Policy v0 + "
         "verified v1→v2 rollback). Phase-2 (Direction A') addresses learned stage attribution via oracle substitution.",
@@ -832,31 +809,11 @@ def build_presentation_pptx() -> None:
     # Slide 3: Literature Survey (123 papers surveyed; 4 key rows in 5x4 table)
     s3 = prs.slides[2]
     _set_shape_text(s3.shapes[3], footer_str, font_size_pt=10)
+    cites = _load_citations()
     s3_rows = [
-        [
-            "WhisperX (Bain et al., INTERSPEECH 2023) [Guide Paper]",
-            "Forced alignment + VAD Cut & Merge into <=30s ASR windows",
-            "Eliminates long-form timestamp drift & hallucinations",
-            "ASR-only; no downstream MT/TTS timing or content repair",
-        ],
-        [
-            "LongSpeech (Lv et al., arXiv 2026) & MultiAct (Yasuda et al., IEEE 2025) [Guide Papers]",
-            "506h–586h long-form audio benchmarks & multi-resolution grounding",
-            "Quantifies severe temporal degradation in long-form audio models",
-            "Diagnostic/captioning only; no generative dubbing repair loop",
-        ],
-        [
-            "ZeST (Elizalde et al., IEEE 2025) [Guide Paper] & SeamlessM4T (Meta 2023)",
-            "SSL unit-based & unified multimodal S2ST architectures",
-            "End-to-end multilingual speech translation capability",
-            "Black-box output; cannot edit intermediate text or repair single stage",
-        ],
-        [
-            "Meta MMS (Pratap et al., JMLR 2024) & NLLB-200 (2022)",
-            "MMS-1B-all CTC ASR + VITS TTS (1,100+ langs) + NLLB-200 MT",
-            "Fast VITS synthesis (RTF ~0.09) + disjoint CTC evaluator",
-            "Open-loop without duration-ratio gating or selective retry policy",
-        ],
+        [f"{cites[k]['short_name']} — {cites[k]['citation_string']} [Guide Paper]", cites[k]["approach"],
+         cites[k]["strength"], cites[k]["limitation"]]
+        for k in GUIDE_KEYS
     ]
     _fill_pptx_table(s3.shapes[4].table, s3_rows, font_size_pt=10.0)
     _set_speaker_notes(
@@ -1159,6 +1116,9 @@ def verify_consistency() -> None:
         for r in sh.table.rows
         for c in r.cells
     ]
+
+    notes_texts = [s.notes_slide.notes_text_frame.text for s in prs.slides if s.has_notes_slide]
+    check_citations(docx_texts + pptx_texts + notes_texts)
 
     for marker in forbidden_template_markers:
         for t in docx_texts:

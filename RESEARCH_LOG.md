@@ -84,3 +84,8 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 ## 2026-11-07 — F-01 fixed (bug "before" screenshot was not a capture)
 - Owner decision D1(a). Defects re-introduced after the fix on throwaway branches repro/bug-1 (eb59ad9: live-index `git add -A`) and repro/bug-2 (793825f: pre-fix `text_edited` check). Real failures captured: test_git_tree_does_not_modify_staging_area FAILED ('?? unstaged.txt' became 'A  unstaged.txt'); T21 FAILED (`assert 1 >= 2`). After-logs captured on the fixed branch (all PASSED).
 - scripts/render_bug_screenshots.py rewritten: input must be an existing log Path; figure footer carries the log SHA-256 and commit. Old typed-text figures bug_before.png/bug_after.png removed. bugs.md regenerated from the logs. Guard tests added (T33–T36).
+
+## 2026-11-07 — F-03 fixed (guide papers misattributed)
+- Every paper named in the report/slides re-verified on its primary source this session (doi.org CSL-JSON; arXiv abs/HTML; JMLR page): research/citation_table_verified.csv (13 rows, with verified_via and access_date). guide_papers_analysis.md was used only as a lead; it was right on LongSpeech (Yang et al.), MultiAct (Zhang et al., 8.97 h) and ZeST (Nguyen & Sakti); the report table was wrong.
+- Also found: literature_review.csv listed 3 authors for "What is lost in Normalization?"; doi metadata lists 2 (Manohar, Pillai). Corrected with the 4 guide rows.
+- Venue confirmations: LongSpeech and MultiAct are in ICASSP 2026 proceedings (DOIs 10.1109/icassp55912.2026.11461821 / .11461538); LACI remains an arXiv preprint.
