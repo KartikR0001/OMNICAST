@@ -55,6 +55,19 @@ COMP = "review/phase1/completion.json"
 IMP = "experiments/runs/20261107T150825Z_improvement/metrics.json"
 PERT = "experiments/runs/20261107T151742Z_perturbation/metrics.json"
 
+# "Ran at this tag (run evidence, no tests yet)": only features with a log / screenshot / metrics file committed in that
+# tag's commit (`git show <tag> --stat`); each entry cites its files. Separate from the strict test-based completion %.
+RAN_AT_TAG = {
+    "c1": ("CLI end-to-end run on dev clip fleurs_en_val_1548 for hi and fr: ingest, ASR, MT, MMS-TTS, reconstruction; both "
+           "projects COMPLETED with WAV + SRT (screenshots/c1/c1_hi.log, c1_fr.log, c1_cli_run.png @ checkpoint-c1)."),
+    "c2": ("Module-2 detectors and repair on the FLEURS dev batch and a LibriSpeech-Long dev-clean clip (pilot_metrics.json); "
+           "repair log (screenshots/c2/c2_repair_log.png), SRT export (c2_export.srt), reconstructed waveform (c2_waveform.png) "
+           "@ checkpoint-c2."),
+    "c3": ("FastAPI review studio: upload gate, spoofed-WAV rejection, job progress, flags, repair trail, export "
+           "(screenshots/c3/01_projects.png … 06_export.png @ checkpoint-c3); suite tests also exist here."),
+}
+RAN_HDR = "Ran at this tag (run evidence, no tests yet)"
+
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
 TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
 CITATION_RE = re.compile(r"[A-Z][\w\-]+(?: [A-Z][\w\-]+)*(?: et al\.| & [A-Z][\w\-]+| Team) \(\d{4}[a-z]?\)")
@@ -633,14 +646,26 @@ def build_presentation(f: dict) -> None:
 
     s7 = S[6]
     _set_shape_text(s7.shapes[3], foot, 10)
-    _set_shape_text(s7.shapes[4], f"C1 (checkpoint-c1, 5d91cc1; actual {f['t_c1']}): Module-1 pipeline + CLI", 14, True)
-    _set_shape_text(s7.shapes[8], f"C2 (checkpoint-c2, e2e3fb2; actual {f['t_c2']}): Module-2 + dev batch", 14, True)
-    _set_shape_text(s7.shapes[12], f"C3 (checkpoint-c3, 71a9bdc; actual {f['t_c3']}): review studio + tests", 14, True)
+    _set_shape_text(s7.shapes[4], f"C1 (checkpoint-c1, 5d91cc1; {f['t_c1']}): Module-1 pipeline + CLI", 12, True)
+    _set_shape_text(s7.shapes[8], f"C2 (checkpoint-c2, e2e3fb2; {f['t_c2']}): Module-2 + dev batch", 12, True)
+    _set_shape_text(s7.shapes[12], f"C3 (checkpoint-c3, 71a9bdc; {f['t_c3']}): review studio + tests", 12, True)
+    # two columns: strict test-based % (left, unchanged rule) | run evidence committed at the tag (right) — B2
+    for row, (ttl, lbl, track, fill) in enumerate(((4, 5, 6, 7), (8, 9, 10, 11), (12, 13, 14, 15))):
+        y = 1.55 + 1.5 * row
+        for i, (l, t, w, h) in {ttl: (0.7, y, 4.4, 0.6), lbl: (5.1, y, 1.9, 0.6), track: (0.7, y + 0.65, 6.3, 0.35),
+                                fill: (0.7, y + 0.65, 6.3, 0.35)}.items():
+            s7.shapes[i].left, s7.shapes[i].top, s7.shapes[i].width, s7.shapes[i].height = (
+                PptInches(l), PptInches(t), PptInches(w), PptInches(h))
+    hdr = s7.shapes.add_textbox(PptInches(7.4), PptInches(1.4), PptInches(5.5), PptInches(0.4))
+    _set_shape_text(hdr, RAN_HDR, 12, True)
+    for row, k in enumerate(("c1", "c2", "c3")):
+        box = s7.shapes.add_textbox(PptInches(7.4), PptInches(1.8 + 1.5 * row), PptInches(5.5), PptInches(1.3))
+        _set_shape_text(box, RAN_AT_TAG[k], 9.5)
     # bar widths come from review/phase1/completion.json (scripts/compute_completion.py), never typed
     import json as _json
     comp = _json.loads((ROOT / COMP).read_text(encoding="utf-8"))
     for (lbl, track, fill), k, ck in zip(((5, 6, 7), (9, 10, 11), (13, 14, 15)), ("c1", "c2", "c3"), comp["checkpoints"]):
-        _set_shape_text(s7.shapes[lbl], f"completion {f['pct_' + k]}%  ({f['ntests_' + k]} tests at tag)", 12, True)
+        _set_shape_text(s7.shapes[lbl], f"tests: {f['pct_' + k]}%  ({f['ntests_' + k]} at tag)", 11, True)
         s7.shapes[fill].width = int(s7.shapes[track].width * float(ck["percent"]) / 100.0)
     _set_shape_text(s7.shapes[16], f"Computed by scripts/compute_completion.py ({COMP}) with the pre-declared weights (review/phase1/completion_weights.md: "
                     f"Phase-1 {f['w_p1']}, Phase-2 {f['w_p2']}); "

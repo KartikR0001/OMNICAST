@@ -174,3 +174,6 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 ## 2026-11-07 — Phase-1 finish B1: pre-declared completion weights replace the improvised ones
 - The owner supplied the weight table pre-declared in the Phase-1 build prompt (Phase-1 70: R1 7, R2 9, R3 7, R4 9, R5 9, R6 9, R7 7, R8 4, R9–R12 1 each, test suite 5; Phase-2 30). It is committed as `review/phase1/completion_weights.md`, which `scripts/compute_completion.py` now parses. The build prompt itself is not in the repo; provenance is the owner's statement.
 - HEAD and every checkpoint tag were re-run (`--rerun-checkpoints`). Per-item PASS/FAIL is unchanged; only the weights differ. The equal-weights 72.2% is withdrawn (ERRATA), and `design/completion_weights.md` is marked SUPERSEDED.
+
+## 2026-11-07 — Phase-1 finish B2: "ran at this tag" column (run evidence, no tests yet)
+- checkpoints.md and slide 7 have a separate column listing only features with run evidence committed in that tag's commit (`git show <tag> --stat`). C1: c1_hi.log, c1_fr.log and c1_cli_run.png (both CLI projects COMPLETED with WAV + SRT). C2: pilot_metrics.json (validation/dev-clean only), c2_repair_log.png, c2_export.srt and c2_waveform.png. C3: the studio screenshots. The strict test-based % is unchanged (left column, bars from completion.json).
