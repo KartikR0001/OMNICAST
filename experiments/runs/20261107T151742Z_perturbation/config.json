@@ -1,0 +1,52 @@
+{
+  "script": "experiments/pilot/perturbation_demo.py",
+  "label": "controlled perturbation, not natural defects",
+  "seed": 20261107,
+  "clips": [
+    "1639",
+    "1594",
+    "1601",
+    "1519",
+    "1536"
+  ],
+  "langs": [
+    "hi",
+    "fr"
+  ],
+  "fraction": 0.3,
+  "types": [
+    "truncate_50",
+    "clip_plus12db",
+    "silence"
+  ],
+  "expected": {
+    "truncate_50": {
+      "detectors": [
+        "content"
+      ],
+      "may_also": [
+        "timing"
+      ],
+      "action": "REGENERATE_TTS"
+    },
+    "clip_plus12db": {
+      "detectors": [
+        "acoustic"
+      ],
+      "may_also": [
+        "content"
+      ],
+      "action": "REGENERATE_TTS"
+    },
+    "silence": {
+      "detectors": [
+        "acoustic",
+        "content"
+      ],
+      "may_also": [],
+      "action": "REGENERATE_TTS"
+    }
+  },
+  "storage": "storage/perturbation_demo/20261107T151742Z_perturbation",
+  "split": "FLEURS validation (dev)"
+}

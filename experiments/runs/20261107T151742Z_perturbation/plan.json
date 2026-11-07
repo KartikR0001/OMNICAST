@@ -1,0 +1,41 @@
+{
+  "pool_size": 12,
+  "k": 4,
+  "segments_per_clip": {
+    "1639": 1,
+    "1594": 1,
+    "1601": 1,
+    "1519": 2,
+    "1536": 1
+  },
+  "perturbed": [
+    {
+      "project_id": "pert_1536_fr",
+      "flores_id": "1536",
+      "lang": "fr",
+      "segment_idx": 0,
+      "perturbation": "truncate_50"
+    },
+    {
+      "project_id": "pert_1594_fr",
+      "flores_id": "1594",
+      "lang": "fr",
+      "segment_idx": 0,
+      "perturbation": "clip_plus12db"
+    },
+    {
+      "project_id": "pert_1519_fr",
+      "flores_id": "1519",
+      "lang": "fr",
+      "segment_idx": 0,
+      "perturbation": "silence"
+    },
+    {
+      "project_id": "pert_1594_hi",
+      "flores_id": "1594",
+      "lang": "hi",
+      "segment_idx": 0,
+      "perturbation": "truncate_50"
+    }
+  ]
+}

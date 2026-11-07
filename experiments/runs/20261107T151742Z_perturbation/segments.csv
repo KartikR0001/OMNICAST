@@ -1,0 +1,13 @@
+project_id,segment_idx,data_class,perturbation,v1_flags,v1_cer,v1_duration_ratio,v1_clipping_fraction,v1_silence_ratio,repair_attempts,repairs_accepted,repairs_rolled_back,escalated_human_review,actions,final_status,active_version
+pert_1519_fr,0,PERTURBED,silence,acoustic;content,1.0,0.7195,0.0,1.0,1,1,0,0,"REGENERATE_TTS:accepted:accepted:flags(2->0),cer(1.0->0.0111)",REPAIRED,2
+pert_1519_fr,1,REAL,,,0.0,0.9053,0.0,0.0909,0,0,0,0,,ACCEPTED,1
+pert_1519_hi,0,REAL,,,0.1161,1.1678,0.0,0.1305,0,0,0,0,,ACCEPTED,1
+pert_1519_hi,1,REAL,,,0.1136,0.6815,0.0,0.1697,0,0,0,0,,ACCEPTED,1
+pert_1536_fr,0,PERTURBED,truncate_50,content,0.566,0.6514,0.0,0.0833,1,1,0,0,"REGENERATE_TTS:accepted:accepted:flags(1->0),cer(0.566->0.0377)",REPAIRED,2
+pert_1536_hi,0,REAL,,,0.0448,1.5543,0.0,0.1452,0,0,0,0,,ACCEPTED,1
+pert_1594_fr,0,PERTURBED,clip_plus12db,acoustic,0.0205,0.7461,0.0225,0.0073,1,1,0,0,"REGENERATE_TTS:accepted:accepted:flags(1->0),cer(0.0205->0.0)",REPAIRED,2
+pert_1594_hi,0,PERTURBED,truncate_50,timing;content,0.5196,0.3745,0.0,0.0488,1,1,0,0,"REGENERATE_TTS:accepted:accepted:flags(2->0),cer(0.5196->0.049)",REPAIRED,2
+pert_1601_fr,0,REAL,,,0.0426,0.7476,0.0,0.1338,0,0,0,0,,ACCEPTED,1
+pert_1601_hi,0,REAL,,,0.0625,0.96,0.0,0.1723,0,0,0,0,,ACCEPTED,1
+pert_1639_fr,0,REAL,,,0.0124,0.9344,0.0,0.0236,0,0,0,0,,ACCEPTED,1
+pert_1639_hi,0,REAL,,,0.0687,1.1216,0.0,0.1696,0,0,0,0,,ACCEPTED,1

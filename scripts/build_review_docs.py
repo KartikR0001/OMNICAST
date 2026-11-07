@@ -52,6 +52,7 @@ LITP = "research/literature_counts.json"
 QCFG = "config/quality.yaml"
 COMP = "review/phase1/completion.json"
 IMP = "experiments/runs/20261107T150825Z_improvement/metrics.json"
+PERT = "experiments/runs/20261107T151742Z_perturbation/metrics.json"
 
 GUIDE_KEYS = ("whisperx", "longspeech", "multiact", "zest")
 TABLE1_KEYS = ("whisperx", "longspeech", "multiact", "zest", "seamlessm4t", "nllb", "mms", "fleurs", "isometric", "normalization")
@@ -125,6 +126,19 @@ def facts() -> dict:
         "a manual regeneration, not from the automatic loop (review/phase1/repair_census.json). The low natural defect rate is "
         "itself a finding: it limits the headroom for selective repair (Phase-2 gate G-2)."
     )
+    # controlled-perturbation demo (F5) — always shown next to the natural result, never instead of it
+    pt, tp = "per_type", "totals_perturbed"
+    f["pert_short"] = (
+        f"Controlled perturbation, not natural defects (pre-declared in RESEARCH_LOG.md; {PERT}): {J(PERT, 'perturbed_segments')} of "
+        f"{J(PERT, 'segments')} segments in {J(PERT, 'jobs')} dev jobs were perturbed; detection recall truncate-50% "
+        f"{J(PERT, pt + '.truncate_50.recall_any_detector')} (n={J(PERT, pt + '.truncate_50.n')}), +12 dB clipping "
+        f"{J(PERT, pt + '.clip_plus12db.recall_any_detector')} (n={J(PERT, pt + '.clip_plus12db.n')}), silence "
+        f"{J(PERT, pt + '.silence.recall_any_detector')} (n={J(PERT, pt + '.silence.n')}); repairs attempted {J(PERT, tp + '.repairs_attempted')}, "
+        f"accepted {J(PERT, tp + '.repairs_accepted')}, rolled back {J(PERT, tp + '.repairs_rolled_back')}, escalated to HUMAN_REVIEW "
+        f"{J(PERT, tp + '.escalated_human_review')}; false flags on the {J(PERT, 'unperturbed.n')} unperturbed segments: {J(PERT, 'unperturbed.false_flags')}.")
+    f["pert_str"] = (f["pert_short"] + " With so few segments this shows the loop working end to end, not a recall estimate; the clipped "
+                     f"segment only just crossed the D3 threshold (clipping fraction {T('0.0225', PERT.replace('metrics.json', 'segments.csv'))} "
+                     f"vs {T('0.01', QCFG)}), and the rollback and escalation paths were not exercised here (they are covered by T15 and T17).")
     f["fl_jobs"], f["fl_auto"], f["ls_auto"] = J(CENSUSP, fl + ".jobs"), J(CENSUSP, fl + ".automatic_repairs"), J(CENSUSP, ls + ".automatic_repairs")
     f["fl_manual"], f["fl_manual_acc"], f["fl_manual_rb"] = (J(CENSUSP, fl + ".manual_actions"), J(CENSUSP, fl + ".manual_actions_accepted"),
                                                           J(CENSUSP, fl + ".manual_rollbacks"))
@@ -420,7 +434,8 @@ def build_report(f: dict) -> None:
           "MMSTTS.synthesize() write segments and seg_NNN_v1.wav; evaluate_segment() writes quality_reports; "
           "RepairEngine.run_segment_repair() writes new versions, calls verify_candidate(), updates segments.active_version and logs "
           "repair_actions; reconstruct_timeline() and write_srt() assemble the active versions. Dev batch quality "
-          f"({f['pilot_label']}): ASR WER {f['wer']}%, chrF {f['chrf_hi']} (hi) / {f['chrf_fr']} (fr). " + f["census_str"])
+          f"({f['pilot_label']}): ASR WER {f['wer']}%, chrF {f['chrf_hi']} (hi) / {f['chrf_fr']} (fr). " + f["census_str"]
+          + " Next to that natural result: " + f["pert_str"])
     P[29].text = (f"Evidence: review/phase1/junit.xml, review/phase1/test_report.txt, review/phase1/testcases.csv, review/phase1/bugs.md, "
                   f"review/phase1/bug_evidence/, review/phase1/integration.md (template: Weeks 10, 12 and 14; actual: test suite at "
                   f"C3 {f['t_c3']}; bug reproductions re-captured after the audit).")
@@ -632,9 +647,11 @@ def build_presentation(f: dict) -> None:
                     "Both reproduced after the fix by re-introducing the defect (review/phase1/bug_evidence/).", 10.5)
     _set_shape_text(s10.shapes[13],
                     f"• Dev batch ({f['pilot_label']}): WER {f['wer']}%, chrF {f['chrf_hi']} hi / {f['chrf_fr']} fr, CER {f['cer_hi']}% hi / {f['cer_fr']}% fr.\n"
-                    f"• Repairs: {f['fl_auto']} automatic on {f['fl_jobs']} FLEURS jobs; the one automatic repair is {f['repair_fact']} ({CENSUSP}).\n"
+                    f"• Natural defects: {f['fl_auto']} automatic repairs on {f['fl_jobs']} FLEURS jobs; one on LibriSpeech-Long ({CENSUSP}).\n"
+                    f"• Controlled perturbation, not natural defects: {J(PERT, 'totals_perturbed.flagged_any')}/{J(PERT, 'perturbed_segments')} perturbed "
+                    f"segments detected and repaired; {J(PERT, 'unperturbed.false_flags')} false flags on {J(PERT, 'unperturbed.n')} unperturbed ({PERT}).\n"
                     "• Test splits: " + f["test_split"], 10)
-    _notes(s10, "Left: Bug 2 reproduced on branch repro/bug-2 (real pytest log). Right: the same test on the fixed code. Figures are rendered from log files whose SHA-256 and commit are in the footer.")
+    _notes(s10, f["pert_str"] + " Left: Bug 2 reproduced on branch repro/bug-2 (real pytest log). Right: the same test on the fixed code. Figures are rendered from log files whose SHA-256 and commit are in the footer.")
 
     s11 = S[10]
     _set_shape_text(s11.shapes[3], foot, 10)

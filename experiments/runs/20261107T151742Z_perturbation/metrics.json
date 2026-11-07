@@ -1,0 +1,138 @@
+{
+  "run_id": "20261107T151742Z_perturbation",
+  "label": "controlled perturbation, not natural defects",
+  "commit": "d8669def9d0d31dd7835cdb2c3e86e53fc88a02e",
+  "worktree_tree_hash": "e8f0ef0f2e7462c50f499de0f9e3c8bb08f9d9d1",
+  "seed": 20261107,
+  "clips": [
+    "1639",
+    "1594",
+    "1601",
+    "1519",
+    "1536"
+  ],
+  "langs": [
+    "hi",
+    "fr"
+  ],
+  "jobs": 10,
+  "segments": 12,
+  "perturbed_segments": 4,
+  "real_segments": 8,
+  "perturbations_applied_by_wrapper": 4,
+  "applied": [
+    {
+      "project_id": "pert_1594_hi",
+      "segment_idx": 0,
+      "perturbation": "truncate_50",
+      "samples_before": 131584,
+      "samples_after": 65792,
+      "sr": 16000,
+      "peak_before": 0.9291
+    },
+    {
+      "project_id": "pert_1594_fr",
+      "segment_idx": 0,
+      "perturbation": "clip_plus12db",
+      "samples_before": 131072,
+      "samples_after": 131072,
+      "sr": 16000,
+      "peak_before": 0.8004
+    },
+    {
+      "project_id": "pert_1519_fr",
+      "segment_idx": 0,
+      "perturbation": "silence",
+      "samples_before": 80128,
+      "samples_after": 80128,
+      "sr": 16000,
+      "peak_before": 0.5679
+    },
+    {
+      "project_id": "pert_1536_fr",
+      "segment_idx": 0,
+      "perturbation": "truncate_50",
+      "samples_before": 145920,
+      "samples_after": 72960,
+      "sr": 16000,
+      "peak_before": 0.6075
+    }
+  ],
+  "per_type": {
+    "truncate_50": {
+      "n": 2,
+      "flagged_any": 2,
+      "recall_any_detector": 1.0,
+      "expected_detectors": [
+        "content"
+      ],
+      "flagged_by_all_expected": 2,
+      "flags_seen": [
+        "content",
+        "timing;content"
+      ],
+      "repairs_attempted": 2,
+      "repairs_accepted": 2,
+      "repairs_rolled_back": 0,
+      "escalated_human_review": 0,
+      "final_status": {
+        "REPAIRED": 2
+      }
+    },
+    "clip_plus12db": {
+      "n": 1,
+      "flagged_any": 1,
+      "recall_any_detector": 1.0,
+      "expected_detectors": [
+        "acoustic"
+      ],
+      "flagged_by_all_expected": 1,
+      "flags_seen": [
+        "acoustic"
+      ],
+      "repairs_attempted": 1,
+      "repairs_accepted": 1,
+      "repairs_rolled_back": 0,
+      "escalated_human_review": 0,
+      "final_status": {
+        "REPAIRED": 1
+      }
+    },
+    "silence": {
+      "n": 1,
+      "flagged_any": 1,
+      "recall_any_detector": 1.0,
+      "expected_detectors": [
+        "acoustic",
+        "content"
+      ],
+      "flagged_by_all_expected": 1,
+      "flags_seen": [
+        "acoustic;content"
+      ],
+      "repairs_attempted": 1,
+      "repairs_accepted": 1,
+      "repairs_rolled_back": 0,
+      "escalated_human_review": 0,
+      "final_status": {
+        "REPAIRED": 1
+      }
+    }
+  },
+  "totals_perturbed": {
+    "n": 4,
+    "flagged_any": 4,
+    "repairs_attempted": 4,
+    "repairs_accepted": 4,
+    "repairs_rolled_back": 0,
+    "escalated_human_review": 0
+  },
+  "unperturbed": {
+    "n": 8,
+    "false_flags": 0,
+    "repairs_attempted": 0
+  },
+  "db": "storage/perturbation_demo/20261107T151742Z_perturbation/omnicast.db",
+  "db_sha256": "5418d5a7126e17a90ee2373d0594fbd0b17874c7315852f0d3a957915dffdab5",
+  "source_of_counts": "SQLite tables segment_labels, quality_reports, repair_actions, segments in the demo DB; per-segment rows in segments.csv"
+}

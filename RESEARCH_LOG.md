@@ -161,3 +161,9 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
   - S4 specificity: 0 flags and 0 repair attempts on unperturbed (REAL) segments.
   - S5 provenance: perturbations applied = planned k, and no versioned file is overwritten.
 - **Reported from the DB:** detection recall per type, repairs attempted/accepted/rolled back, HUMAN_REVIEW escalations, false flags on unperturbed segments → `experiments/runs/<id>_perturbation/{plan.json, segments.csv, metrics.json}`.
+
+## 2026-11-07 — Phase-1 finish F5 RESULT: controlled-perturbation repair demo (controlled perturbation, not natural defects)
+- Run `experiments/runs/20261107T151742Z_perturbation/` at commit d8669de (the pre-declaration commit; script unchanged). The demo DB is `storage/perturbation_demo/20261107T151742Z_perturbation/omnicast.db` (gitignored; its sha256 is in metrics.json, and per-segment rows are exported to segments.csv).
+- The plan followed the pre-declaration: pool 12 segments (clip 1519 has 2 segments, the others 1, × hi/fr), k = 4 perturbed: truncate_50 ×2, clip_plus12db ×1, silence ×1. The wrapper applied exactly 4 perturbations.
+- S1 PASS: recall 1.0 for every type. S2 PASS: truncate → content (one also timing), clip → acoustic, silence → acoustic + content. S3 PASS: 4 repair attempts, 4 accepted, 0 rolled back, 0 HUMAN_REVIEW, all 4 REPAIRED. S4 PASS: 0 flags and 0 repairs on the 8 unperturbed segments. S5 PASS.
+- Limits, stated wherever the demo is shown: n = 4 shows the loop working end to end and is not a recall estimate. The clipped segment barely crossed D3 (clipping fraction 0.0225 vs threshold 0.01). The declared rollback/escalation risk did not occur, so those paths were not exercised here (they are covered by unit tests T15/T17). Report §4.4, slide 10 and viva_prep.md show the demo next to the natural result (0 automatic repairs on 40 FLEURS jobs), never instead of it.

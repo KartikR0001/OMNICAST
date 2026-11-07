@@ -34,7 +34,7 @@ SOURCES = (
     "review/phase1/completion.json",          # scripts/compute_completion.py
     "review/phase1/pilot_metrics.json", "review/phase1/repair_census.json", "review/phase1/junit.xml",
     "review/phase1/test_report.txt", "review/phase1/testcases.csv", "review/phase1/bugs.md",
-    "experiments/results/*/metrics.json", "experiments/runs/*/metrics.json",
+    "experiments/results/*/metrics.json", "experiments/runs/*/metrics.json", "experiments/runs/*_perturbation/segments.csv",
     "research/literature_counts.json", "research/citation_table_verified.csv", "research/PHASE0_VERDICT.md",
     "design/requirements.md", "config/*.yaml", "pipeline/*.py", "app/api/*.py",
     "scripts/bench_improvement.py",           # the pre-set 10% gain bar
