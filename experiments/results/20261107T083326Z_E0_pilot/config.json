@@ -1,0 +1,29 @@
+{
+  "experiment": "E0_model_pilot",
+  "label": "PILOT — dev split, not a result",
+  "split": "FLEURS validation (dev)",
+  "fleurs_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "n_sentences": 8,
+  "eligible_sentences": 118,
+  "sample_seed": 20261107,
+  "flores_ids": [
+    1514,
+    1531,
+    1568,
+    1577,
+    1595,
+    1609,
+    1629,
+    1642
+  ],
+  "langs": [
+    "hi",
+    "fr"
+  ],
+  "asr_inloop": "mlx-community/whisper-large-v3-turbo",
+  "asr_heldout": "facebook/mms-1b-all",
+  "mt": "facebook/nllb-200-distilled-600M (beam 4)",
+  "tts": "chatterbox multilingual, prompt=source clip, seed=0",
+  "tts_device": "mps",
+  "text_normalisation": "orchestration/quality/text_metrics.py"
+}

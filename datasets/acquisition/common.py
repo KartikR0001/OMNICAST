@@ -11,7 +11,7 @@ import hashlib
 import json
 import os
 import platform
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
@@ -52,7 +52,7 @@ def http_download(url: str, dest: Path) -> dict:
                 f.write(b)
                 bar.update(len(b))
     if total and part.stat().st_size != total:
-        raise IOError(f"size mismatch for {url}: {part.stat().st_size} != {total}")
+        raise OSError(f"size mismatch for {url}: {part.stat().st_size} != {total}")
     part.rename(dest)
     return dict(head.headers)
 
@@ -68,7 +68,7 @@ def gcs_md5(headers: dict) -> str | None:
 
 def log_acquisition(record: dict) -> None:
     record = {
-        "acquired_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "acquired_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "host": platform.node(),
         **record,
     }

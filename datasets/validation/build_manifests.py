@@ -60,7 +60,7 @@ def decode_check(data: bytes | Path, expected_samples: int | None = None):
     try:
         src = io.BytesIO(data) if isinstance(data, (bytes, bytearray)) else data
         x, sr = sf.read(src, dtype="float32", always_2d=True)
-    except Exception as e:  # noqa: BLE001 - any decode failure is a data issue
+    except Exception as e:
         return None, None, None, [f"decode_error:{type(e).__name__}"]
     n, ch = x.shape
     if n == 0:
@@ -94,7 +94,7 @@ def build_fleurs(report: dict) -> None:
                 for r in pf.read_row_group(rg).to_pylist():
                     audio = r["audio"]["bytes"]
                     sha = hashlib.sha256(audio).hexdigest()
-                    dur, sr, ch, issues = decode_check(audio, r["num_samples"])
+                    dur, sr, _ch, issues = decode_check(audio, r["num_samples"])
                     if sha in sha_seen:
                         issues.append(f"duplicate_audio_of:{sha_seen[sha]}")
                     sid = f"fleurs/{code}/{split}/{idx:05d}"
@@ -175,7 +175,7 @@ def build_librispeech_long(report: dict) -> None:
             spk, chap, _ = key.split("/")
             raw = fp.read_bytes()
             sha = hashlib.sha256(raw).hexdigest()
-            dur, sr, ch, issues = decode_check(fp)
+            dur, sr, _ch, issues = decode_check(fp)
             txt_path = fp.with_suffix(".txt")
             text = txt_path.read_text().strip() if txt_path.exists() else ""
             if not text:

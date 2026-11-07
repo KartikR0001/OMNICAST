@@ -10,7 +10,11 @@ from pathlib import Path
 from ai.registry import ModelRegistry
 from app.db import init_db
 from app.models import get_project_detail
-from app.worker import create_project_from_file, regenerate_single_segment, run_pipeline_job
+from app.worker import (
+    create_project_from_file,
+    regenerate_single_segment,
+    run_pipeline_job,
+)
 from pipeline.ingest import MediaValidationError
 
 

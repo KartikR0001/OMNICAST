@@ -17,8 +17,8 @@ import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from experiments.runlog import new_run, peak_rss_bytes  # noqa: E402
-from orchestration.quality.text_metrics import cer, wer  # noqa: E402
+from experiments.runlog import new_run, peak_rss_bytes
+from orchestration.quality.text_metrics import cer, wer
 
 
 class ProcPeak:

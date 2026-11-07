@@ -36,8 +36,8 @@ def find_min_energy_cut(
     frame_ms: int = 20,
 ) -> float:
     """Find the time (in seconds) of minimum RMS energy within [search_start_s, search_end_s]."""
-    i0 = max(0, int(round(search_start_s * sr)))
-    i1 = min(len(audio_16k), int(round(search_end_s * sr)))
+    i0 = max(0, round(search_start_s * sr))
+    i1 = min(len(audio_16k), round(search_end_s * sr))
     if i1 <= i0:
         return search_start_s
     frame_len = max(1, (sr * frame_ms) // 1000)
@@ -162,8 +162,8 @@ def segment_and_transcribe(
     raw_segs: list[dict] = []
 
     for w_start, w_end in windows:
-        i0 = int(round(w_start * sr))
-        i1 = int(round(w_end * sr))
+        i0 = round(w_start * sr)
+        i1 = round(w_end * sr)
         chunk = audio_16k[i0:i1]
         if len(chunk) == 0:
             continue
@@ -212,8 +212,8 @@ def segment_and_transcribe(
     seg_dir = Path(segments_dir)
     seg_dir.mkdir(parents=True, exist_ok=True)
     for seg in segs:
-        i0 = max(0, int(round(seg.start_s * sr)))
-        i1 = min(len(audio_16k), int(round(seg.end_s * sr)))
+        i0 = max(0, round(seg.start_s * sr))
+        i1 = min(len(audio_16k), round(seg.end_s * sr))
         clip = audio_16k[i0:i1]
         if len(clip) == 0:
             clip = np.zeros(int(0.25 * sr), dtype=np.float32)
@@ -222,3 +222,4 @@ def segment_and_transcribe(
         seg.src_wav_path = str(src_wav)
 
     return segs
+

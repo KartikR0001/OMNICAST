@@ -97,3 +97,4 @@ class MMSTTS:
 
     def close(self) -> None:
         self._models.clear()
+

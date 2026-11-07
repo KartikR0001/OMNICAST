@@ -1,0 +1,64 @@
+classDiagram
+    class Project {
+        +str id
+        +str status
+        +str stage
+        +str target_lang
+        +str tts_provider
+        +float duration_s
+        +float out_duration_s
+        +str error_reason
+    }
+    class Segment {
+        +int id
+        +int idx
+        +float start_s
+        +float end_s
+        +float out_start_s
+        +float out_end_s
+        +str src_text
+        +str tgt_text
+        +int active_version
+        +str status
+    }
+    class QualityReport {
+        +float cer
+        +float duration_ratio
+        +float clipping_fraction
+        +float silence_ratio
+        +bool empty_audio
+        +float bt_chrf
+        +str flags_json
+    }
+    class RepairAction {
+        +int attempt
+        +str action
+        +str reason
+        +bool accepted
+        +str verification_note
+        +int candidate_version
+        +int active_version_after
+        +str before_json
+        +str after_json
+    }
+    class ModelRegistry {
+        +dict _mms_tts_by_lang
+        +get_asr() WhisperMLX
+        +get_mt() NLLB
+        +get_tts(provider, lang) TTSModel
+        +get_inloop_asr() MMSCTC
+        +unload_asr() void
+    }
+    class RepairPolicy {
+        +decide_repair_action(report, attempt, max_attempts) PolicyDecision
+    }
+    class RepairEngine {
+        +evaluate_segment_quality(audio_path, src_dur, tgt_text, lang) QualityReport
+        +execute_verified_repair(before_report, cand_report, ...) RepairOutcome
+        +regenerate_single_segment(project_id, idx, new_tgt_text, seed) dict
+    }
+    Project "1" --> "*" Segment
+    Segment "1" --> "*" QualityReport
+    Segment "1" --> "*" RepairAction
+    RepairEngine --> RepairPolicy
+    RepairEngine --> ModelRegistry

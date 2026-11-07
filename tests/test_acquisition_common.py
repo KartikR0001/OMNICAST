@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "datasets/acquisition"))
-from common import file_hashes, gcs_md5  # noqa: E402
+from common import file_hashes, gcs_md5
 
 
 def test_file_hashes(tmp_path):

@@ -1,0 +1,73 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/kartik0003/Desktop/OMNICAST/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/kartik0003/Desktop/OMNICAST
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, cov-7.1.0, anyio-4.16.0
+collecting ... collected 32 items
+
+tests/api/test_api_endpoints.py::test_T19_api_upload_valid_returns_202_and_completes PASSED [  3%]
+tests/api/test_api_endpoints.py::test_T20_api_upload_bad_files_return_400_and_415_with_reason PASSED [  6%]
+tests/api/test_api_endpoints.py::test_T21_api_segment_edit_regenerate_and_exports PASSED [  9%]
+tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr PASSED [ 12%]
+tests/test_acquisition_common.py::test_file_hashes PASSED                [ 15%]
+tests/test_acquisition_common.py::test_gcs_md5_header_parsing PASSED     [ 18%]
+tests/test_acquisition_common.py::test_manifest_fixture_path_guard PASSED [ 21%]
+tests/test_runlog.py::test_git_tree_does_not_modify_staging_area PASSED  [ 25%]
+tests/test_runlog.py::test_git_tree_hash_includes_uncommitted_changes PASSED [ 28%]
+tests/test_text_metrics.py::test_normalize_keeps_indic_vowel_signs PASSED [ 31%]
+tests/test_text_metrics.py::test_normalize_strips_punctuation_and_case PASSED [ 34%]
+tests/test_text_metrics.py::test_wer_undefined_without_reference PASSED  [ 37%]
+tests/test_text_metrics.py::test_empty_hypothesis_is_full_error PASSED   [ 40%]
+tests/test_text_metrics.py::test_wer_basic PASSED                        [ 43%]
+tests/unit/test_detectors_policy_repair.py::test_T13_detector_clipping_silence_and_empty_audio PASSED [ 46%]
+tests/unit/test_detectors_policy_repair.py::test_T14_evaluate_segment_flags_content_timing_acoustic_translation PASSED [ 50%]
+tests/unit/test_detectors_policy_repair.py::test_T15_policy_decision_table_and_attempt_cap PASSED [ 53%]
+tests/unit/test_detectors_policy_repair.py::test_T16_repair_engine_commits_improvement_and_versions_audio PASSED [ 56%]
+tests/unit/test_detectors_policy_repair.py::test_T17_repair_engine_rolls_back_when_candidate_fails_to_improve PASSED [ 59%]
+tests/unit/test_detectors_policy_repair.py::test_T18_config_driven_model_registry_reads_yaml PASSED [ 62%]
+tests/unit/test_ingest_validation.py::test_T01_valid_wav_mp3_flac_m4a PASSED [ 65%]
+tests/unit/test_ingest_validation.py::test_T02_stereo_8khz_and_48khz_decoded_to_16k_mono PASSED [ 68%]
+tests/unit/test_ingest_validation.py::test_T03_negative_zero_byte_file_rejected PASSED [ 71%]
+tests/unit/test_ingest_validation.py::test_T04_negative_txt_renamed_to_wav_rejected PASSED [ 75%]
+tests/unit/test_ingest_validation.py::test_T05_negative_truncated_corrupt_mp3_rejected PASSED [ 78%]
+tests/unit/test_ingest_validation.py::test_T06_negative_unsupported_extension_rejected PASSED [ 81%]
+tests/unit/test_ingest_validation.py::test_T07_boundary_201mb_file_rejected PASSED [ 84%]
+tests/unit/test_ingest_validation.py::test_T08_boundary_61_minute_silent_file_rejected PASSED [ 87%]
+tests/unit/test_ingest_validation.py::test_T09_ingest_file_preserves_readonly_original PASSED [ 90%]
+tests/unit/test_segmenter_and_reconstruct.py::test_T10_segment_boundary_normalization_monotonic_and_clamped PASSED [ 93%]
+tests/unit/test_segmenter_and_reconstruct.py::test_T11_cut_and_merge_windows_splits_long_audio_at_min_energy PASSED [ 96%]
+tests/unit/test_segmenter_and_reconstruct.py::test_T12_reconstruct_timeline_monotonic_srt_and_valid_wav PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_validation_clip_hi_and_fr
+  /Users/kartik0003/Desktop/OMNICAST/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /Users/kartik0003/Desktop/OMNICAST/review/phase1/junit.xml -
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                      Stmts   Miss  Cover
+---------------------------------------------
+app/__init__.py               0      0   100%
+app/api/__init__.py           0      0   100%
+app/api/export.py            29      4    86%
+app/api/projects.py          63      8    87%
+app/api/segments.py          46      8    83%
+app/db.py                    51      6    88%
+app/main.py                  59      8    86%
+app/models.py                45      1    98%
+app/worker.py               210     42    80%
+pipeline/__init__.py          0      0   100%
+pipeline/ingest.py          143     23    84%
+pipeline/reconstruct.py      78      5    94%
+pipeline/segmenter.py       121     19    84%
+quality/__init__.py           0      0   100%
+quality/detectors.py         98     11    89%
+quality/policy.py            31      3    90%
+quality/repair.py            75      4    95%
+---------------------------------------------
+TOTAL                      1049    142    86%
+======================== 32 passed, 1 warning in 45.41s ========================

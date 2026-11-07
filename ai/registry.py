@@ -94,3 +94,4 @@ class ModelRegistry:
             self._mt = None
             self._eval_asr = None
             gc.collect()
+

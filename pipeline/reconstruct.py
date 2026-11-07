@@ -56,7 +56,7 @@ def reconstruct_timeline(
         out_start = max(cursor_s, desired_start)
         gap_s = out_start - cursor_s
         if gap_s > 0.0:
-            chunks.append(np.zeros(int(round(gap_s * target_sr)), dtype=np.float32))
+            chunks.append(np.zeros(round(gap_s * target_sr), dtype=np.float32))
             cursor_s += gap_s
 
         chunks.append(y)
@@ -85,7 +85,7 @@ def reconstruct_timeline(
 
 def format_srt_timestamp(seconds: float) -> str:
     """Format non-negative seconds as SubRip timestamp HH:MM:SS,mmm."""
-    ms_total = max(0, int(round(seconds * 1000)))
+    ms_total = max(0, round(seconds * 1000))
     hrs, rem = divmod(ms_total, 3600 * 1000)
     mins, rem = divmod(rem, 60 * 1000)
     secs, ms = divmod(rem, 1000)
@@ -115,3 +115,4 @@ def write_srt(segments: list[ReconstructedSegment | dict], out_srt: Path | str) 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(lines), encoding="utf-8")
     return out_path
+

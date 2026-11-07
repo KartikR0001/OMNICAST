@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor User as Creator
+    participant API as FastAPI
+    participant W as JobWorker
+    participant M1 as Module1_Pipeline
+    participant M2 as Module2_Quality
+    participant DB as SQLite_WAL_FS
+
+    User->>API: POST /api/projects (audio, tgt_lang)
+    API->>M1: validate_media(file) + ingest_file(0444)
+    API->>DB: INSERT Project(status=QUEUED, stage=INGESTED)
+    API->>W: submit_job(project_id)
+    API-->>User: 202 Accepted (project_id)
+    W->>M1: segment_and_transcribe() + NLLB + TTS(v1)
+    M1->>DB: Save Segments & seg_NNNN_v1.wav
+    W->>M2: evaluate_segment_quality(v1) + decide_repair_action()
+    M2->>M1: Re-run NLLB/TTS(v2) if flagged (attempt <= 2)
+    M2->>DB: Save QualityReport & RepairAction(accepted/rollback)
+    W->>M1: reconstruct_timeline() & write_srt()
+    W->>DB: UPDATE Project(status=COMPLETED, stage=EXPORTED)
+    User->>API: PATCH /segments/{idx} + POST /regenerate
+    API->>W: regenerate_single_segment(text_edited=True)
+    W->>DB: Save seg_NNNN_v2.wav + rebuild WAV/SRT
+    User->>API: GET /api/projects/{id} & /export?format=wav|srt
+    API-->>User: Project JSON + WAV/SRT files

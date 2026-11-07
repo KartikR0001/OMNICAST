@@ -1,0 +1,13 @@
+flowchart LR
+    UI["Browser UI\n(WaveSurfer.js)"] <-->|"REST / HTTP 202"| API["FastAPI\n(app/main.py)"]
+    CLI["CLI Entry\n(cli.py: main)"] --> WORKER["JobWorker\n(app/worker.py)"]
+    API -->|"enqueue"| WORKER
+    WORKER --> M1["Module-1 Pipeline\n(ingest -> segmenter -> reconstruct)"]
+    WORKER --> M2["Module-2 Quality\n(detectors -> policy -> repair)"]
+    M2 -->|"re-run stage"| M1
+    M1 --> REG["ModelRegistry\n(ai/registry.py)"]
+    M2 --> REG
+    REG --> MODELS["Local Wrappers\n(WhisperMLX, NLLB, TTS, MMSCTC)"]
+    M1 <--> DB[("SQLite DB\n(app/db.py)")]
+    M2 <--> DB
+    M1 <--> FS[("File Store\nD1 Originals (RO) | D3 Seg v1..vN")]

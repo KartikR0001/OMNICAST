@@ -11,7 +11,6 @@ import tarfile
 from pathlib import Path
 
 import requests
-
 from common import DATA_ROOT, file_hashes, gcs_md5, http_download, log_acquisition
 
 URL = "https://storage.googleapis.com/librispeech_long/v0_1.tar.gz"
@@ -34,7 +33,7 @@ def safe_extract(tar: tarfile.TarFile, dest: Path) -> int:
 def main() -> int:
     out = DATA_ROOT / "raw/librispeech_long"
     archive = out / "v0_1.tar.gz"
-    headers = http_download(URL, archive)
+    http_download(URL, archive)
     head = requests.head(URL, timeout=60).headers
     publisher_md5 = gcs_md5(dict(head))
     h = file_hashes(archive, ("sha256", "md5"))

@@ -8,7 +8,7 @@ import platform
 import resource
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
 
@@ -42,7 +42,7 @@ def _git_tree(root: Path = ROOT) -> dict:
             tree = subprocess.run(["git", "write-tree"], cwd=root, env=env, capture_output=True,
                                   text=True, check=True).stdout.strip()
         return {"commit": head, "worktree_tree_hash": tree}
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return {"error": str(e)}
 
 
@@ -51,7 +51,7 @@ def _sha(path: Path) -> str | None:
 
 
 def new_run(name: str, config: dict) -> Path:
-    rid = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + name
+    rid = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "_" + name
     d = RESULTS / rid
     d.mkdir(parents=True, exist_ok=False)
     pk = {}
@@ -61,7 +61,7 @@ def new_run(name: str, config: dict) -> Path:
         except metadata.PackageNotFoundError:
             pk[p] = None
     env = {
-        "run_id": rid, "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "run_id": rid, "started_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "python": sys.version, "platform": platform.platform(), "machine": platform.machine(),
         "cpu": subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip(),
         "mem_bytes": int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True).stdout.strip() or 0),

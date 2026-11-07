@@ -11,9 +11,8 @@ import argparse
 import shutil
 import sys
 
-from huggingface_hub import HfApi, hf_hub_download
-
 from common import DATA_ROOT, file_hashes, log_acquisition
+from huggingface_hub import HfApi, hf_hub_download
 
 REPO = "google/fleurs"
 REVISION = "70bb2e84b976b7e960aa89f1c648e09c59f894dd"  # pinned 2026-11-07 (lastModified 2026-05-15)

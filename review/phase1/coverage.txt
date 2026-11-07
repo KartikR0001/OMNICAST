@@ -1,0 +1,21 @@
+Name                      Stmts   Miss  Cover
+---------------------------------------------
+app/__init__.py               0      0   100%
+app/api/__init__.py           0      0   100%
+app/api/export.py            29      4    86%
+app/api/projects.py          63      8    87%
+app/api/segments.py          46      8    83%
+app/db.py                    51      6    88%
+app/main.py                  59      8    86%
+app/models.py                45      1    98%
+app/worker.py               210     42    80%
+pipeline/__init__.py          0      0   100%
+pipeline/ingest.py          143     23    84%
+pipeline/reconstruct.py      78      5    94%
+pipeline/segmenter.py       121     19    84%
+quality/__init__.py           0      0   100%
+quality/detectors.py         98     11    89%
+quality/policy.py            31      3    90%
+quality/repair.py            75      4    95%
+---------------------------------------------
+TOTAL                      1049    142    86%

@@ -20,15 +20,14 @@ import threading
 import time
 from pathlib import Path
 
-import numpy as np
 import psutil
 import pyarrow.parquet as pq
 import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from experiments.runlog import new_run, peak_rss_bytes  # noqa: E402
-from orchestration.quality.text_metrics import cer, wer  # noqa: E402
+from experiments.runlog import new_run, peak_rss_bytes
+from orchestration.quality.text_metrics import cer, wer
 
 REV = "70bb2e84b976b7e960aa89f1c648e09c59f894dd"
 BASE = ROOT / "data/raw/fleurs" / REV / "parquet-data"
@@ -83,12 +82,13 @@ def main() -> int:
     audio_dir = run / "audio"; audio_dir.mkdir()
     print("run", run, flush=True)
 
+    import librosa
+    import sacrebleu
+
     from ai.asr.mms_ctc import MMSCTC
     from ai.asr.whisper_mlx import WhisperMLX
     from ai.translation.nllb import NLLB
     from ai.tts.chatterbox_client import ChatterboxTTS
-    import librosa
-    import sacrebleu
 
     asr, mt, mms = WhisperMLX(), NLLB(), MMSCTC()
     tts = ChatterboxTTS(a.tts_device)
@@ -122,7 +122,7 @@ def main() -> int:
                            tts_rtf=g.seconds / g.extra["audio_seconds"], dur_ratio=g.extra["audio_seconds"] / src_dur,
                            heldout_asr_on_tts=h.output, tts_cer_heldout=cer(t.output, h.output),
                            inloop_asr_on_tts=w.output, tts_cer_inloop=cer(t.output, w.output))
-            except Exception as e:  # noqa: BLE001 — failures are data, recorded as such
+            except Exception as e:
                 row.update(tts_ok=False, tts_error=f"{type(e).__name__}: {e}")
             rows.append(row)
             out.write(json.dumps(row, ensure_ascii=False) + "\n"); out.flush()

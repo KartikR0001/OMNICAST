@@ -41,3 +41,7 @@ ml = [
 
 [tool.uv]
 package = false
+
+[tool.ruff.lint]
+ignore = ["B008", "BLE001", "PLW1510", "S110", "SIM115"]
+
