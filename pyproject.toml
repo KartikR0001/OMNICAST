@@ -1,0 +1,32 @@
+[project]
+name = "omnicast"
+version = "0.0.1"
+description = "OMNICAST: long-form multilingual audio production studio + research on attribution-driven correction"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy",
+  "pandas",
+  "pyarrow",
+  "soundfile",
+  "huggingface_hub",
+  "requests",
+  "tqdm",
+  "pyyaml",
+  "jiwer",
+  "sacrebleu>=2.6.0",
+  "psutil>=7.2.2",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+ml = [
+    "librosa>=1.0.0",
+    "mlx-whisper>=0.4.3",
+    "sentencepiece>=0.2.3",
+    "torch>=2.15.0",
+    "torchaudio>=2.11.1",
+    "transformers>=5.22.2",
+]
+
+[tool.uv]
+package = false

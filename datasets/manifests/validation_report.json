@@ -1,0 +1,185 @@
+{
+  "librispeech_long": {
+    "per_split": {
+      "dev-clean": {
+        "files": 295,
+        "listed_in_durations_tsv": 295,
+        "listed_but_missing": 0,
+        "hours": 15.965,
+        "sample_rates": {
+          "16000": 295
+        },
+        "issues": {
+          "possible_clipping": 10
+        },
+        "speakers": 40,
+        "chapters": 97
+      },
+      "dev-other": {
+        "files": 188,
+        "listed_in_durations_tsv": 188,
+        "listed_but_missing": 0,
+        "hours": 9.527,
+        "sample_rates": {
+          "16000": 188
+        },
+        "issues": {
+          "possible_clipping": 7
+        },
+        "speakers": 33,
+        "chapters": 91
+      },
+      "test-clean": {
+        "files": 270,
+        "listed_in_durations_tsv": 270,
+        "listed_but_missing": 0,
+        "hours": 14.822,
+        "sample_rates": {
+          "16000": 270
+        },
+        "issues": {
+          "possible_clipping": 12
+        },
+        "speakers": 40,
+        "chapters": 87
+      },
+      "test-other": {
+        "files": 207,
+        "listed_in_durations_tsv": 207,
+        "listed_but_missing": 0,
+        "hours": 10.687,
+        "sample_rates": {
+          "16000": 207
+        },
+        "issues": {
+          "possible_clipping": 4
+        },
+        "speakers": 33,
+        "chapters": 90
+      }
+    },
+    "speaker_overlap_dev_clean_vs_test_clean": 0,
+    "speaker_overlap_dev_other_vs_test_other": 0
+  },
+  "fleurs": {
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "per_lang_split": {
+      "de/test": {
+        "samples": 862,
+        "unique_sentences": 347,
+        "hours": 3.153,
+        "sample_rates": {
+          "16000": 862
+        },
+        "issues": {}
+      },
+      "de/validation": {
+        "samples": 363,
+        "unique_sentences": 147,
+        "hours": 1.263,
+        "sample_rates": {
+          "16000": 363
+        },
+        "issues": {}
+      },
+      "en/test": {
+        "samples": 647,
+        "unique_sentences": 350,
+        "hours": 1.774,
+        "sample_rates": {
+          "16000": 647
+        },
+        "issues": {}
+      },
+      "en/validation": {
+        "samples": 394,
+        "unique_sentences": 150,
+        "hours": 1.046,
+        "sample_rates": {
+          "16000": 394
+        },
+        "issues": {}
+      },
+      "es/test": {
+        "samples": 908,
+        "unique_sentences": 348,
+        "hours": 3.091,
+        "sample_rates": {
+          "16000": 908
+        },
+        "issues": {
+          "possible_clipping": 91
+        }
+      },
+      "es/validation": {
+        "samples": 408,
+        "unique_sentences": 150,
+        "hours": 1.353,
+        "sample_rates": {
+          "16000": 408
+        },
+        "issues": {
+          "possible_clipping": 40
+        }
+      },
+      "fr/test": {
+        "samples": 676,
+        "unique_sentences": 332,
+        "hours": 1.951,
+        "sample_rates": {
+          "16000": 676
+        },
+        "issues": {}
+      },
+      "fr/validation": {
+        "samples": 289,
+        "unique_sentences": 137,
+        "hours": 0.795,
+        "sample_rates": {
+          "16000": 289
+        },
+        "issues": {}
+      },
+      "hi/test": {
+        "samples": 418,
+        "unique_sentences": 265,
+        "hours": 1.342,
+        "sample_rates": {
+          "16000": 418
+        },
+        "issues": {
+          "possible_clipping": 6
+        }
+      },
+      "hi/validation": {
+        "samples": 239,
+        "unique_sentences": 126,
+        "hours": 0.713,
+        "sample_rates": {
+          "16000": 239
+        },
+        "issues": {
+          "possible_clipping": 3
+        }
+      }
+    },
+    "val_test_id_overlap_per_lang": {
+      "en": 0,
+      "hi": 0,
+      "fr": 0,
+      "de": 0,
+      "es": 0
+    },
+    "en_reference_coverage_same_split": {
+      "hi/validation": "126/126",
+      "hi/test": "265/265",
+      "fr/validation": "137/137",
+      "fr/test": "332/332",
+      "de/validation": "147/147",
+      "de/test": "347/347",
+      "es/validation": "150/150",
+      "es/test": "348/348"
+    },
+    "speaker_id": "NOT RELEASED in this distribution (column left NULL)"
+  }
+}
