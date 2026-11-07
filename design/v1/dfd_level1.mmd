@@ -1,0 +1,16 @@
+flowchart TD
+    User["Creator / Reviewer"] -->|"Audio Upload"| P1("1.0 Ingest &\nValidate")
+    P1 -->|"Read-Only Copy"| D1[("D1: Originals Store")]
+    P1 --> P2("2.0 ASR &\nSegmentation")
+    P2 --> P3("3.0 NLLB\nTranslation")
+    P3 --> P4("4.0 TTS\nSynthesis")
+    P2 --> D2[("D2: Segments DB")]
+    P3 --> D2
+    P4 -->|"seg_NNN_vK.wav"| D3[("D3: Segment Audio")]
+    P4 --> P5("5.0 Quality\nDetectors D1-D3")
+    P5 --> P6("6.0 Policy &\nVerified Repair")
+    P6 -->|"Retry TTS/MT"| P3
+    P6 -->|"Audit Row"| D4[("D4: Repair Log")]
+    P6 --> P7("7.0 Reconstruct\n& Export WAV/SRT")
+    D3 --> P7
+    P7 -->|"WAV + SRT"| User

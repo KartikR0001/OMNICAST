@@ -73,7 +73,8 @@ def main() -> int:
     eligible = sorted(i for i in first if all(i in tgt_text[l] for l in a.langs))
     ids = sorted(random.Random(a.seed).sample(eligible, min(a.n, len(eligible))))
 
-    cfg = {"experiment": "E0_model_pilot", "split": "FLEURS validation (dev)", "fleurs_revision": REV,
+    cfg = {"experiment": "E0_model_pilot", "label": "PILOT — dev split, not a result",
+           "split": "FLEURS validation (dev)", "fleurs_revision": REV,
            "n_sentences": len(ids), "eligible_sentences": len(eligible), "sample_seed": a.seed, "flores_ids": ids,
            "langs": a.langs, "asr_inloop": "mlx-community/whisper-large-v3-turbo", "asr_heldout": "facebook/mms-1b-all",
            "mt": "facebook/nllb-200-distilled-600M (beam 4)", "tts": "chatterbox multilingual, prompt=source clip, seed=0",
@@ -117,6 +118,7 @@ def main() -> int:
                 h = mms.transcribe(y, l)
                 w = asr.transcribe(y, language=l)
                 row.update(tts_ok=True, tts_s=g.seconds, tts_audio_s=g.extra["audio_seconds"],
+                           tts_steps=g.extra.get("tts_steps"),
                            tts_rtf=g.seconds / g.extra["audio_seconds"], dur_ratio=g.extra["audio_seconds"] / src_dur,
                            heldout_asr_on_tts=h.output, tts_cer_heldout=cer(t.output, h.output),
                            inloop_asr_on_tts=w.output, tts_cer_inloop=cer(t.output, w.output))
@@ -135,7 +137,9 @@ def main() -> int:
         return {"n": len(v), "mean": st.mean(v) if v else None, "median": st.median(v) if v else None,
                 "max": max(v) if v else None}
 
-    summary = {"run_id": run.name, "n_rows": len(rows), "main_peak_rss_gb": peak_rss_bytes() / 1e9,
+    summary = {"run_id": run.name, "label": "PILOT — dev split, not a result",
+               "n_rows": len(rows), "n_sentences": len(ids), "langs": a.langs,
+               "main_peak_rss_gb": peak_rss_bytes() / 1e9,
                "tts_worker_peak_rss_gb": worker_peak / 1e9, "tts_load_seconds": tts.load_seconds,
                "asr_wer_whisper": agg([r["asr_wer"] for r in rows if r["lang"] == a.langs[0]]),
                "asr_wer_mms": agg([r["mms_en_wer"] for r in rows if r["lang"] == a.langs[0]]),
@@ -147,12 +151,16 @@ def main() -> int:
             "tts_failures": len(R) - len(ok),
             "mt_corpus_chrf": sacrebleu.corpus_chrf([r["mt"] for r in R], [[r["gold_tgt"] for r in R]]).score,
             "tts_rtf": agg([r["tts_rtf"] for r in ok]), "tts_seconds": agg([r["tts_s"] for r in ok]),
+            "tts_steps": agg([r.get("tts_steps") for r in ok]),
             "dur_ratio": agg([r["dur_ratio"] for r in ok]),
             "tts_cer_heldout": agg([r["tts_cer_heldout"] for r in ok]),
             "tts_cer_inloop": agg([r["tts_cer_inloop"] for r in ok]),
             "mt_seconds": agg([r["mt_s"] for r in R]),
         }
-    (run / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
+    summary_json = json.dumps(summary, indent=2, ensure_ascii=False)
+    (run / "summary.json").write_text(summary_json)
+    (run / "metrics.json").write_text(summary_json)
+    (ROOT / "experiments/results/metrics.json").write_text(summary_json)
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     return 0
 

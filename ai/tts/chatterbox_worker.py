@@ -19,10 +19,23 @@ def main():
     t0 = time.perf_counter()
     # Pass a *string*: chatterbox only maps CUDA-saved checkpoints to CPU when device in ["cpu", "mps"].
     model = ChatterboxMultilingualTTS.from_pretrained(device=device)
+    orig_t3_inf = model.t3.inference
+    last_steps = [None]
+
+    def _tracked_t3_inf(*a, **kw):
+        toks = orig_t3_inf(*a, **kw)
+        try:
+            last_steps[0] = int(toks.shape[-1])
+        except Exception:
+            last_steps[0] = None
+        return toks
+
+    model.t3.inference = _tracked_t3_inf
     print(json.dumps({"ready": True, "device": device, "load_seconds": time.perf_counter() - t0}), flush=True)
     for line in sys.stdin:
         req = json.loads(line)
         try:
+            last_steps[0] = None
             torch.manual_seed(int(req.get("seed", 0)))
             t1 = time.perf_counter()
             wav = model.generate(req["text"], language_id=req["language"], audio_prompt_path=req.get("prompt_wav"),
@@ -33,7 +46,8 @@ def main():
             x = wav.squeeze(0).detach().cpu().numpy()
             sf.write(req["out_wav"], x, model.sr)
             print(json.dumps({"ok": True, "out_wav": req["out_wav"], "seconds": dt,
-                              "audio_seconds": len(x) / model.sr, "sample_rate": model.sr}), flush=True)
+                              "audio_seconds": len(x) / model.sr, "sample_rate": model.sr,
+                              "tts_steps": last_steps[0]}), flush=True)
         except Exception as e:  # report, never fabricate output
             print(json.dumps({"ok": False, "error": f"{type(e).__name__}: {e}"}), flush=True)
 

@@ -1,0 +1,51 @@
+classDiagram
+    class Project {
+        +str id
+        +str status
+        +str target_lang
+        +float duration_s
+        +str error_reason
+    }
+    class Segment {
+        +int id
+        +int idx
+        +float start_s
+        +float end_s
+        +str src_text
+        +str tgt_text
+        +int active_version
+        +str status
+    }
+    class QualityReport {
+        +float cer
+        +float duration_ratio
+        +float clipping_ratio
+        +float silence_ratio
+        +str flags_json
+    }
+    class RepairAction {
+        +int attempt
+        +str action
+        +str reason
+        +bool accepted
+        +str before_json
+        +str after_json
+    }
+    class ModelRegistry {
+        +get_asr() WhisperMLX
+        +get_mt() NLLB
+        +get_tts() TTSModel
+        +get_eval_asr() MMSCTC
+    }
+    class RepairPolicy {
+        +decide(report, attempt) str
+    }
+    class RepairEngine {
+        +evaluate_segment(seg) QualityReport
+        +run_segment_repair(seg) list~RepairAction~
+    }
+    Project "1" --> "*" Segment
+    Segment "1" --> "*" QualityReport
+    Segment "1" --> "*" RepairAction
+    RepairEngine --> RepairPolicy
+    RepairEngine --> ModelRegistry

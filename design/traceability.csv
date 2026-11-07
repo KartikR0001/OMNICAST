@@ -1,0 +1,13 @@
+req_id,requirement,design_element,diagram,code_file:function,test_ids
+R1,"Upload WAV/MP3/FLAC/M4A. Validate format (ffprobe + file signature), size <= 200 MB and duration <= 60 min. Reject bad files with a reason",Module-1 Ingest & Media Validator,dfd_level1,pipeline/ingest.py:validate_media,T01;T02;T03;T04;T05;T06;T07;T08;T09;T10;T11;T12
+R2,Transcribe English speech into timestamped segments,Module-1 Segmenter & In-Loop ASR,architecture,pipeline/segmenter.py:segment_and_transcribe,T13;T26
+R3,"Translate each segment into the target language (hi, fr)",Module-1 NLLB Translator,dfd_level1,ai/translation/nllb.py:NLLB.translate,T14;T26
+R4,Synthesize each segment and reconstruct the full-length audio,Module-1 TTS & Timeline Reconstructor,dfd_level1,pipeline/reconstruct.py:reconstruct_timeline,T15;T26
+R5,"Per-segment checks (round-trip CER, duration ratio, clipping/silence) that set defect flags",Module-2 Quality Detectors (D1-D3),flowchart,quality/detectors.py:evaluate_segment,T16;T17;T18;T19;T20
+R6,"Selective repair (REGENERATE_TTS / RETRANSLATE / HUMAN_REVIEW): verify each fix, roll back if worse, log every decision",Module-2 RepairPolicy & RepairEngine,flowchart,quality/repair.py:RepairEngine.run_segment_repair,T21;T22;T23;T24;T26
+R7,"Web review page: play source and generated segments, see flags, edit text, trigger regenerate",FastAPI Review UI & Segment Endpoints,uml_usecase,app/api/segments.py:regenerate_segment,T27;T30;T31
+R8,Export WAV + SRT,Module-1 Exporter & SRT Generator,dfd_level1,pipeline/reconstruct.py:write_srt,T25;T29
+R9,"Status reflects the real backend state; failures show a reason; no mock outputs",Project & Segment State Machine,uml_sequence,app/worker.py:JobWorker.run_job,T28;T32
+R10,"Long jobs run in the background; upload returns 202; the API stays responsive during a job",Asynchronous JobWorker Queue,uml_sequence,app/api/projects.py:create_project,T27;T28
+R11,"Local processing only; originals never overwritten; no external API calls at inference",Read-Only D1 Store & Versioned D3 Audio,dfd_level0,pipeline/ingest.py:ingest_file,T11;T23;T33
+R12,Each model sits behind an interface and is selected in config/models.yaml,ModelRegistry & ComponentResult Interface,uml_class,ai/registry.py:ModelRegistry,T34;T35

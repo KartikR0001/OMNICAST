@@ -1,0 +1,8 @@
+flowchart LR
+    User["External Entity:\nCreator / Reviewer"]
+    System(("0.0\nOMNICAST Local Studio\n(Module-1 + Module-2)"))
+    Weights[("Read-Only Local\nModel Weights Store\n(HF / MLX Cache)")]
+
+    User -->|"Source Audio + Target Lang +\nText Edits / Regen Requests"| System
+    System -->|"Job Status, Quality Flags,\nRepair Log, WAV + SRT"| User
+    Weights -->|"WhisperMLX, NLLB,\nTTS, MMSCTC Weights"| System

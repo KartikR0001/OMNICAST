@@ -1,0 +1,16 @@
+flowchart TD
+    A["validate_media() & ingest_file()"] --> B["segment_and_transcribe()\nWhisperMLX -> NLLB -> TTS v1"]
+    B --> C["evaluate_segment()\nD1 CER | D2 Ratio | D3 Acoustic"]
+    C --> D{"Defect flags\npresent?"}
+    D -->|"No"| E["Mark Segment ACCEPTED"]
+    D -->|"Yes"| F{"attempt < 2?"}
+    F -->|"No"| G["Mark HUMAN_REVIEW\nLog RepairAction"]
+    F -->|"Yes"| H["RepairPolicy.decide()\nREGENERATE_TTS or RETRANSLATE"]
+    H --> I["Synthesize Candidate\nseg_NNN_v{k+1}.wav & Re-evaluate"]
+    I --> J{"flags_after < flags_before\nAND cer_after <= cer_before?"}
+    J -->|"Yes (Accept)"| K["Set active_version = v{k+1}\nLog RepairAction(accepted=True)"]
+    J -->|"No (Rollback)"| L["Keep prior active_version\nLog RepairAction(accepted=False)"]
+    K --> D
+    L --> F
+    E --> M["reconstruct_timeline() & write_srt()"]
+    G --> M

@@ -1,0 +1,16 @@
+flowchart LR
+    Actor(["Creator / Reviewer"])
+    subgraph OMNICAST["OMNICAST Studio"]
+        UC1(["UC1: Upload & Validate Audio (R1, R10)"])
+        UC2(["UC2: Monitor Job Progress & Errors (R9)"])
+        UC3(["UC3: Play Source vs Target & Inspect Flags (R5, R7)"])
+        UC4(["UC4: Edit Segment Translation Text (R7)"])
+        UC5(["UC5: Trigger Selective Segment Repair (R6, R7)"])
+        UC6(["UC6: Export Reconstructed WAV & SRT (R4, R8)"])
+    end
+    Actor --> UC1
+    Actor --> UC2
+    Actor --> UC3
+    Actor --> UC4
+    Actor --> UC5
+    Actor --> UC6

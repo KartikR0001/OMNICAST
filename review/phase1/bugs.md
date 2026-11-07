@@ -9,7 +9,7 @@
 | How the root cause was found | Read `experiments/runlog.py:_git_tree`; reproduced in a scratch repo (output below). |
 | Root cause (one line) | `_git_tree` ran `git add -A` on the **live** index to compute a working-tree hash. |
 | Fix | Stage into a throw-away index (`GIT_INDEX_FILE` in a temp dir, seeded from the real index), then `git write-tree`. The real index is never written. Also uses `rev-parse --verify -q HEAD` so a repo with no commits returns `commit: null` cleanly. |
-| Commit | `[TO FILL: hash after first commit — git identity not yet configured]` |
+| Commit | `f3ea168` |
 | Regression tests | `tests/test_runlog.py::test_git_tree_does_not_modify_staging_area`, `::test_git_tree_hash_includes_uncommitted_changes` |
 
 **Before (old logic, scratch repo, real output 2026-11-07):**
