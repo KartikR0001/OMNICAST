@@ -137,6 +137,14 @@ CATALOG: dict[str, tuple[str, str, str, str, str, str]] = {
             "build_manifests.write_csv() given a test-split row", "ValueError; no file written"),
     "T41": ("tests/test_split_lock.py", "test_run_final_refuses_without_committed_plan", "R9", "negative",
             "run_final.py with a missing and an uncommitted analysis plan", "Refuses with exit code 2 in both cases"),
+    "T42": ("tests/test_review_guard.py", "test_guard_rejects_untraceable_number", "R9", "negative",
+            "Document containing a number with no number_trace.csv row", "Build guard exits with the number named"),
+    "T43": ("tests/test_review_guard.py", "test_guard_rejects_deny_phrase_without_pointer", "R9", "negative",
+            "Sentence with a deny-listed phrase and no evidence pointer", "Build guard exits"),
+    "T44": ("tests/test_review_guard.py", "test_guard_rejects_timestamp_not_in_git", "R9", "negative",
+            "Timestamp that is not a git commit time", "Build guard exits"),
+    "T45": ("tests/test_review_guard.py", "test_guard_accepts_traced_number_with_pointer", "R9", "positive",
+            "A value taken from number_trace.csv, with a file pointer", "Build guard passes"),
 }
 
 

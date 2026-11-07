@@ -1,3 +1,5 @@
+> **Audit note (2026-11-07, audit 20261107-1544):** these are speaking notes, not evidence. Unlike the report and slides, their numbers are not trace-checked by scripts/review_facts.py. Claims found to contradict the code were removed below ("-18 dBFS" loudness normalisation, peak limiting and boundary crossfades do not exist in pipeline/reconstruct.py; "<150 ms" was never measured; "RTF ≈ 0.09" has no source). Quote numbers only from the report/slides.
+
 # Phase-1 Viva Preparation & Defense Guide (`review/phase1/viva_prep.md`)
 
 ---
@@ -22,7 +24,7 @@
 |---|---|
 | [`pipeline/ingest.py`](file:///Users/kartik0003/Desktop/OMNICAST/pipeline/ingest.py) | Defense-in-depth media validation (`validate_media`: size $\le 200\text{ MB}$, magic bytes, `ffprobe` duration $\le 60\text{ min}$, `ffmpeg -xerror` decode) and read-only `0o444` archival (`ingest_file`, `R1`, `R9`, `R11`). |
 | [`pipeline/segmenter.py`](file:///Users/kartik0003/Desktop/OMNICAST/pipeline/segmenter.py) | WhisperX-style minimum-RMS energy `cut_and_merge_windows()` ($\le 28\text{ s}$), `segment_and_transcribe()`, and `normalize_segment_boundaries()` (`R2`). |
-| [`pipeline/reconstruct.py`](file:///Users/kartik0003/Desktop/OMNICAST/pipeline/reconstruct.py) | `-18 dBFS` RMS normalization, `10 ms` cosine fade-in/out, timeline placement (`reconstruct_timeline()`), and monotonic SubRip generator (`write_srt()`, `R4`, `R8`). |
+| [`pipeline/reconstruct.py`](file:///Users/kartik0003/Desktop/OMNICAST/pipeline/reconstruct.py) | `10 ms` cosine fade-in/out, timeline placement (`reconstruct_timeline()`), and monotonic SubRip generator (`write_srt()`, `R4`, `R8`). |
 | [`quality/detectors.py`](file:///Users/kartik0003/Desktop/OMNICAST/quality/detectors.py) | Per-segment quality evaluation (`evaluate_segment()`, `compute_acoustic_metrics()`) emitting `QualityReportData` with `D1` (`content` CER), `D2` (`timing` duration ratio), `D3` (`acoustic` clipping/silence/empty), and `D4` (`translation` = empty-translation check), preserving `None` (`NULL`) when uncomputable (`R5`). |
 | [`quality/policy.py`](file:///Users/kartik0003/Desktop/OMNICAST/quality/policy.py) | Deterministic Rule-Based Policy v0 (`RepairPolicy.decide()`, `decide_repair_action()`) and strict verification gate (`verify_candidate()`, `R6`). |
 | [`quality/repair.py`](file:///Users/kartik0003/Desktop/OMNICAST/quality/repair.py) | Selective repair executor (`RepairEngine.run_segment_repair()`) managing versioned candidate files (`seg_NNN_vK.wav`), commit-or-rollback semantics, and `RepairActionRecord` audit logging (`R6`, `R11`). |
@@ -30,7 +32,7 @@
 | [`ai/asr/whisper_mlx.py`](file:///Users/kartik0003/Desktop/OMNICAST/ai/asr/whisper_mlx.py) | Apple Silicon MLX wrapper for `mlx-community/whisper-large-v3-turbo` (`eb8326ca...`). |
 | [`ai/asr/mms_ctc.py`](file:///Users/kartik0003/Desktop/OMNICAST/ai/asr/mms_ctc.py) | Held-out/in-loop multilingual CTC ASR wrapper for `facebook/mms-1b-all` (`f603fec8...`) with adapter switching (`eng`, `hin`, `fra`, `deu`, `spa`). |
 | [`ai/translation/nllb.py`](file:///Users/kartik0003/Desktop/OMNICAST/ai/translation/nllb.py) | Seq2Seq translation wrapper for `facebook/nllb-200-distilled-600M` (`f8d333a0...`). |
-| [`ai/tts/mms_tts.py`](file:///Users/kartik0003/Desktop/OMNICAST/ai/tts/mms_tts.py) | Fast local VITS synthesis wrapper for `facebook/mms-tts-{hin,fra,deu,spa}` (`RTF ≈ 0.09`). |
+| [`ai/tts/mms_tts.py`](file:///Users/kartik0003/Desktop/OMNICAST/ai/tts/mms_tts.py) | Fast local VITS synthesis wrapper for `facebook/mms-tts-{hin,fra,deu,spa}`. |
 | [`ai/tts/chatterbox_client.py`](file:///Users/kartik0003/Desktop/OMNICAST/ai/tts/chatterbox_client.py) | Subprocess JSON-RPC client isolating `ResembleAI/chatterbox` in `.venv-tts` (`Python 3.11`). |
 | [`app/db.py`](file:///Users/kartik0003/Desktop/OMNICAST/app/db.py) | SQLite WAL schema and connection manager (`projects`, `segments`, `quality_reports`, `repair_actions`). |
 | [`app/worker.py`](file:///Users/kartik0003/Desktop/OMNICAST/app/worker.py) | Unified pipeline execution (`create_project_from_file`, `run_pipeline_job`, `regenerate_single_segment`) and non-blocking background `JobWorker` thread (`R9`, `R10`). |
@@ -54,7 +56,7 @@
    - `evaluate_segment()` computes clipping fraction, silence ratio, duration ratio and the MMS-CTC round-trip CER (values for a given clip: `quality_reports` table in `storage/omnicast.db`; walkthrough numbers removed per audit F-02).
    - When a segment is flagged (e.g., `lsl_dev_128104_0001_fr` Segment `#4` where `v1` had `cer = 0.5714`, `flags = ["content"]`), `RepairPolicy.decide()` selects `REGENERATE_TTS`, synthesizes `seg_004_v2.wav` with perturbed seed and length scale, verifies `cer = 0.0000` (`flags = []`), commits `active_version = 2`, and logs the `RepairAction` row in SQLite.
 6. **Timeline Reconstruction & Export (`pipeline/reconstruct.py`):**
-   - `reconstruct_timeline()` concatenates the active segment WAVs (`v1` or `v2`) with `-18 dBFS` RMS normalization and `10 ms` cosine fades into `storage/exports/{id}/{id}_hi.wav`, and `write_srt()` writes `storage/exports/{id}/{id}_hi.srt`. Project transitions to `COMPLETED`.
+   - `reconstruct_timeline()` concatenates the active segment WAVs (`v1` or `v2`) with `10 ms` cosine fades into `storage/exports/{id}/{id}_hi.wav`, and `write_srt()` writes `storage/exports/{id}/{id}_hi.srt`. Project transitions to `COMPLETED`.
 
 ---
 
@@ -70,7 +72,7 @@
    **A:** As shown in [`orchestration/quality/text_metrics.py`](file:///Users/kartik0003/Desktop/OMNICAST/orchestration/quality/text_metrics.py) and tested in `test_normalize_keeps_indic_vowel_signs` (`T28`), we apply Unicode `NFKC` normalization and casefolding while stripping punctuation (`P*`) and symbols (`S*`), but **explicitly preserve Unicode combining marks (`M*`: `Mc`, `Mn`)** so Devanagari dependent vowel signs (*matras* like `ि`, `ी`, `ु`) are never stripped.
 
 4. **Q: What did you discover during the Phase-0b E0 pilot with `ChatterboxTTS` on French?**
-   **A:** On French sentences `1514` and `1531`, `ChatterboxTTS` suffered autoregressive alignment token-`6486` repetition loops (`904` and `534` decoding steps), inflating `duration_ratio` to `3.52` and `4.80` and causing severe hallucinated audio tails (`CER = 86.5%` and `134.3%`). By contrast, non-autoregressive VITS (`MMSTTS`, `facebook/mms-tts-fra`) uses monotonic duration prediction, synthesizing in `0.48s` (`RTF ≈ 0.09`) with zero runaway tails (`mean duration_ratio = 1.0633`, `mean CER = 5.92%`).
+   **A:** On French sentences `1514` and `1531`, `ChatterboxTTS` suffered autoregressive alignment token-`6486` repetition loops (`904` and `534` decoding steps), inflating `duration_ratio` to `3.52` and `4.80` and causing severe hallucinated audio tails (`CER = 86.5%` and `134.3%`). By contrast, non-autoregressive VITS (`MMSTTS`, `facebook/mms-tts-fra`) uses monotonic duration prediction, synthesizing in `0.48s` with zero runaway tails (`mean duration_ratio = 1.0633`, `mean CER = 5.92%`).
 
 5. **Q: Why does OMNICAST use two virtual environments (`.venv` and `.venv-tts`)?**
    **A:** Main pipeline dependencies run on `Python 3.12.16` (`.venv`), whereas `resemble-perth` (required by `ChatterboxTTS`) pins `numba==0.61.2`, which requires `Python <3.12`. Isolating `ChatterboxTTS` inside `.venv-tts` (`Python 3.11`) over a persistent JSON-RPC stdio worker (`ai/tts/chatterbox_client.py`) resolves the ABI conflict cleanly without downgrading the main application.
@@ -97,10 +99,10 @@
     **A:** `_git_tree()` ran `git add -A` on the live `.git/index` to hash the working tree, silently staging every untracked file in the repo. We fixed it in commit `f3ea168` to copy `.git/index` into a `tempfile.TemporaryDirectory()` via `GIT_INDEX_FILE` (`test_T26`, `test_T27`).
 
 13. **Q: How does the FastAPI server remain responsive while a multi-minute dubbing job is running (`R10`)?**
-    **A:** `POST /api/projects` performs only fast header/decode validation (`<150 ms`), inserts a `QUEUED` row into SQLite (configured with `PRAGMA journal_mode=WAL`), enqueues the `project_id` into `JobWorker`'s background daemon thread (`app/worker.py`), and immediately returns `HTTP 202 Accepted` (`test_T19`).
+    **A:** `POST /api/projects` performs header/decode validation (latency not measured), inserts a `QUEUED` row into SQLite (configured with `PRAGMA journal_mode=WAL`), enqueues the `project_id` into `JobWorker`'s background daemon thread (`app/worker.py`), and immediately returns `HTTP 202 Accepted` (`test_T19`).
 
 14. **Q: How do you prevent gaps, clicks, or overlaps when reconstructing the full timeline (`pipeline/reconstruct.py`)?**
-    **A:** Each segment is RMS-normalized to `-18 dBFS` (with peak limiting at `0.98`), shaped with a `10 ms` raised-cosine fade-in and fade-out (`_apply_fade()`), and placed at `out_start_s = max(seg.start_s, cursor_s)`. If a segment's previous end touches the next start, a `10 ms` crossfade blends the boundary smoothly.
+    **A:** Each segment is shaped with a `10 ms` raised-cosine fade-in and fade-out (`_apply_fade()`), and placed at `out_start_s = max(seg.start_s, cursor_s)`.
 
 15. **Q: How do you guarantee that exported `.srt` subtitles are valid (`R8`)?**
     **A:** `pipeline/reconstruct.py:write_srt()` iterates over the placed segments in strictly ascending order, formats timestamps as `HH:MM:SS,mmm` where `out_start_s < out_end_s` and `seg[i].out_start_s >= seg[i-1].out_end_s`, and writes 1-indexed SubRip blocks (`test_T12`).
@@ -130,7 +132,7 @@
 1. **Single-Speaker Monophonic Assumption:** Phase-1 normalizes input audio to `16 kHz` mono and does not perform multi-speaker diarization or background music/vocal stem separation (e.g., `Demucs`). Overlapping speakers or loud background music can degrade ASR WER and duration ratios.
 2. **Heuristic Stage Attribution in Policy v0:** When `D1` (`CER > 0.35`) fires in Phase-1, Policy v0 defaults to `REGENERATE_TTS` first even if the underlying cause was an NLLB translation awkwardness or an ASR homophone error. Learned causal stage attribution (`Direction A′`) is deferred to Phase-2.
 3. **Isometric Pacing Adjustment:** While `MMSTTS` exposes `length_scale` to adjust speaking rate during repair, extreme cross-lingual syllable expansion (e.g., short English idioms translated into longer Hindi clauses) can still exceed `[0.45, 2.20]` duration ratio without WSOLA time-stretching.
-4. **Autoregressive `ChatterboxTTS` Tail Instability on MPS:** As documented in our E0 pilot (`experiments/results/metrics.json`), `ChatterboxTTS` exhibits alignment token-`6486` repetition loops on certain French sentences (`1514`, `1531`) on Apple Silicon MPS and runs at `RTF ≈ 3.1–3.8`, which is why non-autoregressive VITS (`MMSTTS`, `RTF ≈ 0.09`) is set as the default batch engine in `config/models.yaml`.
+4. **Autoregressive `ChatterboxTTS` Tail Instability on MPS:** As documented in our E0 pilot (`experiments/results/metrics.json`), `ChatterboxTTS` exhibits alignment token-`6486` repetition loops on certain French sentences (`1514`, `1531`) on Apple Silicon MPS and runs at `RTF ≈ 3.1–3.8`, which is why non-autoregressive VITS (`MMSTTS`, (RTF not measured)) is set as the default batch engine in `config/models.yaml`.
 
 ---
 

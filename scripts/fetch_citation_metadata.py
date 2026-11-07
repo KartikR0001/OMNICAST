@@ -57,7 +57,7 @@ PAPERS = [
     ("isometric", "Lakew et al. (2022)", "Isometric MT", "10.1109/icassp43922.2022.9747023",
      "https://doi.org/10.1109/icassp43922.2022.9747023", "",
      "", "", "Length-controlled neural MT for automatic dubbing",
-     "Controls output length relative to the source", "Text-level control; synthesized audio is not verified"),
+     "Controls output length relative to the source", "Text-level length control; synthesized audio is not re-checked"),
     ("normalization", "Manohar & Pillai (2024)", "What is lost in Normalization?", "10.18653/v1/2024.emnlp-main.607",
      "https://aclanthology.org/2024.emnlp-main.607/", "",
      "", "", "Analysis of text normalisation pitfalls in multilingual ASR evaluation",

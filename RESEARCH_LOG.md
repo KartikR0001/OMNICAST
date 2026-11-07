@@ -120,3 +120,10 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 
 ## 2026-11-07 — F-11 fixed (D4 "translation adequacy")
 - D4 renamed to "empty-translation check" in the report, slides, UI text, viva notes and detector docstring; the word "adequacy" is dropped. A real back-translation chrF proxy (dev-only threshold, documented derivation) is deferred to Phase-2. No behaviour change.
+
+## 2026-11-07 — Structural guard: no untraceable numbers (audit remediation §3)
+- scripts/build_review_docs.py rewritten: every number comes from a script-produced file via scripts/review_facts.py (JSON metrics, junit.xml, coverage, generated CSVs, config/code constants, design/requirements.md, git commit times) and is logged to review/phase1/number_trace.csv (value, source, kind, locator).
+- After the build, the guard extracts every number from the docx/pptx (incl. speaker notes), re-reads each source to find it, checks every timestamp against `git log`, and fails on deny-listed phrases (verified, resolved, closes the gap, peer-reviewed, 0 reads, weeks) without an evidence pointer. Guard tests T42–T45 prove it rejects planted violations.
+- Claims deleted because no script-produced source exists: completion % (32/54/70, "remaining 30%", WP "~10%"), "-91.2% latency", "RTF ~0.09", "1.4s checkpoint reloads", "<150 ms", "-18 dBFS loudness normalisation" (not implemented in pipeline/reconstruct.py), "10–60 minutes", "100% human review", "6 live UI screenshots", "token-6486". Report Table 2 is now copied from design/requirements.md.
+- viva_prep.md: false "-18 dBFS"/peak-limit/crossfade, "<150 ms" and "RTF ≈ 0.09" claims removed; banner added that speaking notes are not trace-checked.
+- Rendering to PDF for a visual page check could not be completed: Microsoft Word and Keynote AppleScript exports timed out (likely waiting on macOS permission dialogs).
