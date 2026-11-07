@@ -177,3 +177,8 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 
 ## 2026-11-07 — Phase-1 finish B2: "ran at this tag" column (run evidence, no tests yet)
 - checkpoints.md and slide 7 have a separate column listing only features with run evidence committed in that tag's commit (`git show <tag> --stat`). C1: c1_hi.log, c1_fr.log and c1_cli_run.png (both CLI projects COMPLETED with WAV + SRT). C2: pilot_metrics.json (validation/dev-clean only), c2_repair_log.png, c2_export.srt and c2_waveform.png. C3: the studio screenshots. The strict test-based % is unchanged (left column, bars from completion.json).
+
+## 2026-11-07 — Phase-1 finish B3: the improvement is the traceability guard
+- The "Improvement I made" (slide 8, report §3.3, viva Q19, improvement.md) is now the guard. Before: the three S0 findings (F-01, F-02, F-03) came from hand-typed content. After: the build fails on any untraceable number. N comes from the guard's own output (`check_documents(..., result_path=)` writes `review/phase1/guard_result.json`; only the build passes result_path, so test runs never overwrite it). The build was run until N was stable.
+- Proof: `scripts/prove_guard.py` → `review/phase1/guard_proof.log`. On temp copies the clean pack passes and an injected untraceable number fails; the real files are unchanged.
+- Caching (F2, 8.2%) stays in improvement.md and the report as "measured, not claimed".

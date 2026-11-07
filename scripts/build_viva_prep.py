@@ -90,7 +90,7 @@ Values for any clip are in `storage/omnicast.db` — read them live with `cli.py
 16. **Why is `bt_chrf` NULL?** No production caller computes a back-translation, so D4 is only an empty-translation check; undefined metrics are stored as NULL, never imputed (T14, T30).
 17. **Thresholds?** D1 CER ≤ {f['cer_max']}, D2 duration ratio in [{f['r_lo']}, {f['r_hi']}] (`config/quality.yaml`).
 18. **Policy v0 vs A′?** v0 is a fixed rule table; A′ (Phase-2) attributes the faulty stage, validated by oracle stage substitution, and picks repairs under a compute budget.
-19. **How much did caching help?** {f.get('imp_viva', 'See report §3.3.')}
+19. **What improvement did you make?** {f['guard_str']} **And caching?** {f['imp_viva']}
 20. **Reproduce now?** `scripts/run_evidence.sh` (suite → testcases → completion → report/slides + guard); CLI `PYTHONPATH=. .venv/bin/python cli.py run datasets/derived/phase1_dev_wavs/fleurs_en_val_1548.wav --tgt hi`; web app `.venv/bin/uvicorn app.main:app`.
 
 ## 5. Things an examiner may ask about the audit

@@ -1,6 +1,14 @@
 # Measurable Engineering Improvements (`review/phase1/improvement.md`)
 
-> **Re-measured 2026-11-07 (Phase-1 finish F2).** The machine line and the Improvement 1 table below are SUPERSEDED (kept for the record): the machine is an Apple M3 Pro with 18 GB (`experiments/runs/20261107T150825Z_improvement/environment.json`), and the 11.32× cold-vs-warm figure compared one first-ever run, which carried one-off loading costs, with a warm run. It was not reproducible.
+## Improvement (Phase-1 finish B3): the traceability guard — `scripts/review_facts.py`
+
+- **Before:** every S0 finding of the independent audit (`audit/20261107-1544/findings.csv`: F-01, F-02, F-03) came from hand-typed content. F-01 was a bug figure rendered from typed log text. F-02 was test "actual" values that no run produced. F-03 was typed bibliographic figures and misattributed citations.
+- **After:** the build reads every number in the report, slides and viva notes from an allow-listed evidence file and re-finds it there at build time. It checks every timestamp against git and fails otherwise. The count of numbers checked is written by the guard itself to `review/phase1/guard_result.json` and quoted in the report from there.
+- **Proof:** `scripts/prove_guard.py` runs the guard on temporary copies of the pack. The unmodified copies pass; the same copies with one injected untraceable number fail and name it. The real files' SHA-256 is unchanged (`review/phase1/guard_proof.log`).
+
+## Measured, not claimed: ModelRegistry caching
+
+> **Re-measured 2026-11-07 (Phase-1 finish F2) — measured, not claimed.** The machine line and the Improvement 1 table below are SUPERSEDED (kept for the record): the machine is an Apple M3 Pro with 18 GB (`experiments/runs/20261107T150825Z_improvement/environment.json`), and the 11.32× cold-vs-warm figure compared one first-ever run, which carried one-off loading costs, with a warm run. It was not reproducible.
 >
 > **Caching re-measured** with `scripts/bench_improvement.py` (run `experiments/runs/20261107T150825Z_improvement/`, commit `28df55c`; PILOT, dev split, not a result). Each run is a fresh process serving two jobs on `fleurs_en_val_1548.wav` → hi. 3 runs per setting, interleaved, seeds 0–2.
 >

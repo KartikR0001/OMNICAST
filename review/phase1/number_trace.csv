@@ -23,6 +23,9 @@ value,source_file,kind,locator
 5636.0,experiments/runs/20261107T150825Z_improvement/metrics.json,json,per_mode.on.peak_rss_mb.median|raw
 10.0,scripts/bench_improvement.py,text,10.0
 11.32,review/phase1/pilot_metrics.json,json,caching_improvement_benchmark.speedup_factor|raw
+3,audit/20261107-1544/findings.csv,csv_count,severity=S0
+426,review/phase1/guard_result.json,json,numbers_checked|raw
+191,review/phase1/guard_result.json,json,trace_rows|raw
 20,review/phase1/pilot_metrics.json,json,language_summaries.hi.n_clips|raw
 4.45,review/phase1/pilot_metrics.json,json,language_summaries.hi.asr_wer_mean|pct2
 56.29,review/phase1/pilot_metrics.json,json,language_summaries.hi.mt_chrf_mean|raw
@@ -177,7 +180,6 @@ max_attempts: 2,config/quality.yaml,text,max_attempts: 2
 2,design/requirements.md,text,2
 202,design/requirements.md,text,202
 4,experiments/runs/20261107T151742Z_perturbation/metrics.json,json,totals_perturbed.flagged_any|raw
-3,audit/20261107-1544/findings.csv,csv_count,severity=S0
 8,audit/20261107-1544/findings.csv,csv_count,severity=S1
 5.08,experiments/results/20261107T083326Z_E0_pilot/metrics.json,json,asr_wer_whisper.mean|pct2
 59.59,experiments/results/20261107T083326Z_E0_pilot/metrics.json,json,per_lang.hi.mt_corpus_chrf|r2

@@ -54,6 +54,8 @@ QCFG = "config/quality.yaml"
 COMP = "review/phase1/completion.json"
 IMP = "experiments/runs/20261107T150825Z_improvement/metrics.json"
 PERT = "experiments/runs/20261107T151742Z_perturbation/metrics.json"
+GUARD = "review/phase1/guard_result.json"
+GUARD_PROOF = "review/phase1/guard_proof.log"
 
 # "Ran at this tag (run evidence, no tests yet)": only features with a log / screenshot / metrics file committed in that
 # tag's commit (`git show <tag> --stat`); each entry cites its files. Separate from the strict test-based completion %.
@@ -106,7 +108,19 @@ def facts() -> dict:
         "and the ranges overlap, so caching is not claimed as a measurable improvement. The earlier "
         f"{J(PILOT, 'caching_improvement_benchmark.speedup_factor')}x cold-vs-warm figure ({PILOT}) "
         "compared a single first-ever run (one-off loading costs) with a warm run and was withdrawn (ERRATA.md).")
-    f["imp_viva"] = f["imp_str"]
+    f["imp_viva"] = "Measured, not claimed: " + f["imp_str"]
+    # improvement (B3): the traceability guard — before = audit S0 findings from hand-typed content; after = build fails
+    fnd = "audit/20261107-1544/findings.csv"
+    f["s0"] = F.count_rows(fnd, "severity", "S0")
+    f["guard_n"], f["guard_rows"] = J(GUARD, "numbers_checked"), J(GUARD, "trace_rows")
+    f["guard_str"] = (
+        f"Improvement — the traceability guard (scripts/review_facts.py). Before: all {f['s0']} S0 findings of the independent audit "
+        f"({fnd}) came from hand-typed content — F-01 a bug figure rendered from typed log text, F-02 test 'actual' values that no run "
+        "produced, F-03 typed bibliographic figures and misattributed citations. After: every number in the report, slides and viva "
+        "notes is read from an allow-listed evidence file and re-found there at build time, every timestamp is checked against git, "
+        f"and the build fails otherwise; the last build checked {f['guard_n']} numbers against {f['guard_rows']} trace rows "
+        f"({GUARD}, written by the guard itself). Proof: on temporary copies, the unmodified pack passes and the same pack with one "
+        f"injected untraceable number fails ({GUARD_PROOF}).")
     f["n_clips"] = J(PILOT, "language_summaries.hi.n_clips")
     f["wer"] = J(PILOT, "language_summaries.hi.asr_wer_mean", "pct2")
     f["chrf_hi"], f["chrf_fr"] = J(PILOT, "language_summaries.hi.mt_chrf_mean"), J(PILOT, "language_summaries.fr.mt_chrf_mean")
@@ -417,11 +431,8 @@ def build_report(f: dict) -> None:
           f"(5) FastAPI review studio and CLI (app/, cli.py): HTTP {f['http202']} job queue, waveform view, text editing, "
           "single-segment regeneration, WAV/SRT export.")
     _para(P[20], "3.3 Code Quality and Performance — ",
-          "Layers are separated into pipeline/, quality/, ai/ and app/; `ruff check .` passes. Improvement — MMS-TTS as default "
-          f"(config/models.yaml): in E0 Chatterbox's TTS step alone took a mean {f['e0_tts_hi']} s (hi) / {f['e0_tts_fr']} s (fr) per clip "
-          f"and looped on French ({E0}); the whole MMS-TTS job (ASR, MT, TTS, checks, export) took {f['wall_hi']} s (hi) / {f['wall_fr']} s "
-          f"(fr) ({PILOT}). The two runs used different clip sets (E0: {f['e0_n']} sentences; dev batch: {f['n_clips']} clips), so this is "
-          "an observation, not a controlled benchmark. " + f["lfl_str"] + " Not an improvement: " + f["imp_str"])
+          "Layers are separated into pipeline/, quality/, ai/ and app/; `ruff check .` passes. " + f["guard_str"]
+          + " Measured, not claimed: " + f["imp_str"])
     _para(P[21], "3.4 Deviations from the Section 2 Design — ",
           "(1) regenerate_single_segment() (app/worker.py) treats an explicit user text edit as accepted unless the audio is empty "
           "(fixing Bug 2). (2) ModelRegistry caches one MMS-TTS model per language instead of a single TTS slot. "
@@ -684,9 +695,9 @@ def build_presentation(f: dict) -> None:
     _picture(s8, s8.shapes[7], SHOTS / "c3/05_repair_log.png")
     _picture(s8, s8.shapes[9], SHOTS / "c3/06_export.png")
     _set_shape_text(s8.shapes[12], "pipeline/ + quality/ + app/worker.py: magic-byte validation, energy Cut & Merge, D1–D4 detectors, versioned repair with a verification step.", 10.5)
-    _set_shape_text(s8.shapes[15], f"MMS-TTS default: whole job {f['wall_hi']} s vs Chatterbox TTS step alone {f['e0_tts_hi']} s (hi; different clips), "
-                    f"no repetition loops. Caching re-measured: {f['imp_red']}% (below {f['imp_bar']}%), not claimed.", 10)
-    _notes(s8, f["imp_str"] + f" Left: HTTP {f['http415']} spoofed-WAV rejection. Middle: the only automatic repair, {f['repair_fact']}. Right: reconstructed waveform and export.")
+    _set_shape_text(s8.shapes[15], f"Traceability guard. Before: audit S0 F-01/F-02/F-03 came from hand-typed content. After: the build "
+                    f"fails on any untraceable number ({f['guard_n']} checked last build; injected fake number rejected, guard_proof.log).", 10)
+    _notes(s8, f["guard_str"] + " Measured, not claimed: " + f["imp_str"] + f" Left: HTTP {f['http415']} spoofed-WAV rejection. Middle: the only automatic repair, {f['repair_fact']}. Right: reconstructed waveform and export.")
 
     s9 = S[8]
     _set_shape_text(s9.shapes[3], foot, 10)
@@ -789,4 +800,4 @@ if __name__ == "__main__":
     F.write_trace()
     check_citations()
     check_template_markers()
-    F.check_documents(OUT_DOCX, OUT_PPTX, extra_md=[viva])
+    F.check_documents(OUT_DOCX, OUT_PPTX, extra_md=[viva], result_path=ROOT / GUARD)

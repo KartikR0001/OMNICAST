@@ -32,6 +32,7 @@ TRACE_CSV = ROOT / "review/phase1/number_trace.csv"
 TRACE: list[dict[str, str]] = []
 SOURCES = (
     "review/phase1/completion.json",          # scripts/compute_completion.py
+    "review/phase1/guard_result.json",        # this guard's own result from the previous build
     "review/phase1/pilot_metrics.json", "review/phase1/repair_census.json", "review/phase1/junit.xml",
     "review/phase1/test_report.txt", "review/phase1/testcases.csv", "review/phase1/bugs.md",
     "experiments/results/*/metrics.json", "experiments/runs/*/metrics.json", "experiments/runs/*_perturbation/segments.csv",
@@ -262,7 +263,8 @@ def md_texts(md_path: Path) -> list[tuple[str, str]]:
     return [(f"{rel}:L{i}", ln) for i, ln in enumerate(md_path.read_text(encoding="utf-8").splitlines(), 1) if ln.strip()]
 
 
-def check_documents(docx_path: Path, pptx_path: Path, extra_md: tuple[Path, ...] | list[Path] = ()) -> None:
+def check_documents(docx_path: Path, pptx_path: Path, extra_md: tuple[Path, ...] | list[Path] = (),
+                    result_path: Path | None = None) -> int:
     trace = list(csv.DictReader(TRACE_CSV.open(encoding="utf-8")))
     by_value: dict[str, list[dict[str, str]]] = {}
     for r in trace:
@@ -290,5 +292,11 @@ def check_documents(docx_path: Path, pptx_path: Path, extra_md: tuple[Path, ...]
     if errors:
         raise SystemExit("[TRACE/DENY CHECK FAIL]\n" + "\n".join(errors))
     md_note = (" + " + ", ".join(Path(m).name for m in extra_md)) if extra_md else ""
+    if result_path is not None:  # only the real build records its result (tests never pass result_path)
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        files = [str(Path(x).resolve().relative_to(ROOT)) for x in (docx_path, pptx_path, *extra_md)]
+        result_path.write_text(json.dumps({"status": "PASS", "numbers_checked": checked, "trace_rows": len(trace),
+                                           "files": files, "head_commit": commit}, indent=2) + "\n", encoding="utf-8")
     print(f"[TRACE CHECK PASS] {checked} numbers in docx/pptx{md_note} re-found in their sources ({len(trace)} trace rows); "
           "timestamps match git; deny-list clean")
+    return checked
