@@ -102,11 +102,13 @@ max_attempts: 2,config/quality.yaml,text,max_attempts: 2
 10,review/phase1/completion.json,json,checkpoints.0.n_tests|raw
 0.0,review/phase1/completion.json,json,checkpoints.1.percent|raw
 10,review/phase1/completion.json,json,checkpoints.1.n_tests|raw
-72.2,review/phase1/completion.json,json,checkpoints.2.percent|raw
+70.0,review/phase1/completion.json,json,checkpoints.2.percent|raw
 32,review/phase1/completion.json,json,checkpoints.2.n_tests|raw
-72.2,review/phase1/completion.json,json,head.percent|raw
+70.0,review/phase1/completion.json,json,head.percent|raw
 13,review/phase1/completion.json,json,head.phase1_items_passed|raw
 13,review/phase1/completion.json,json,head.phase1_items|raw
+70,review/phase1/completion.json,json,weights.phase1_total|int
+30,review/phase1/completion.json,json,weights.phase2_total|int
 2023,research/citation_table_verified.csv,text,2023
 4489,research/citation_table_verified.csv,text,4489
 2026,research/citation_table_verified.csv,text,2026

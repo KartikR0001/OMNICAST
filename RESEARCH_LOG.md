@@ -170,3 +170,7 @@ Chronological, append-only. Each entry: date, phase, action, evidence/output loc
 
 ## 2026-11-07 — Phase-1 finish F4: PDFs rendered without Word/Keynote
 - LibreOffice 26.8.2.2 (MPL-2.0) installed through Homebrew; the default mirror stalled, so the identical DMG (299,236,406 bytes) was fetched from another TDF mirror into Homebrew's cache, and `brew install` verified its SHA-256. Headless export of the docx and pptx; every page rendered to PNG (scripts/render_pdf_pages.swift) and inspected; layout fixes in scripts/build_review_docs.py (see review/phase1/deviations.md); rebuilt and re-checked until clean. No Word lock file was present.
+
+## 2026-11-07 — Phase-1 finish B1: pre-declared completion weights replace the improvised ones
+- The owner supplied the weight table pre-declared in the Phase-1 build prompt (Phase-1 70: R1 7, R2 9, R3 7, R4 9, R5 9, R6 9, R7 7, R8 4, R9–R12 1 each, test suite 5; Phase-2 30). It is committed as `review/phase1/completion_weights.md`, which `scripts/compute_completion.py` now parses. The build prompt itself is not in the repo; provenance is the owner's statement.
+- HEAD and every checkpoint tag were re-run (`--rerun-checkpoints`). Per-item PASS/FAIL is unchanged; only the weights differ. The equal-weights 72.2% is withdrawn (ERRATA), and `design/completion_weights.md` is marked SUPERSEDED.

@@ -45,4 +45,4 @@ tests/integration/test_e2e_fleurs_dev.py::test_T22_integration_real_fleurs_valid
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: /Users/kartik0003/Desktop/OMNICAST/review/phase1/checkpoint_runs/checkpoint-c3.junit.xml -
-======================== 32 passed, 1 warning in 46.06s ========================
+======================== 32 passed, 1 warning in 51.84s ========================

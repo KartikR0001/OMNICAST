@@ -187,9 +187,11 @@ def facts() -> dict:
         f[f"ntests_{k}"] = J(COMP, f"checkpoints.{i}.n_tests")
     f["pct_head"] = J(COMP, "head.percent")
     f["p1_pass"], f["p1_items"] = J(COMP, "head.phase1_items_passed"), J(COMP, "head.phase1_items")
+    f["w_p1"], f["w_p2"] = J(COMP, "weights.phase1_total", "int"), J(COMP, "weights.phase2_total", "int")
     f["completion"] = (
-        f"Completion is computed, not estimated (scripts/compute_completion.py → {COMP}): equal weights per owner decision "
-        "(design/completion_weights.md) over R1–R12, the test-suite item and the Phase-2 work packages WP0–WP4 (which count 0); an "
+        f"Completion is computed, not estimated (scripts/compute_completion.py → {COMP}), using the weight table pre-declared in "
+        f"the Phase-1 build prompt (review/phase1/completion_weights.md: Phase-1 items weigh {f['w_p1']}, Phase-2 items {f['w_p2']} and "
+        "count 0 now); an "
         "item counts only when all its mapped tests in design/traceability.csv pass, and each checkpoint's own test suite was re-run "
         f"from its git tag. C1 {f['pct_c1']}%, C2 {f['pct_c2']}%, C3 {f['pct_c3']}%, current branch {f['pct_head']}% "
         f"({f['p1_pass']} of {f['p1_items']} Phase-1 items). C1 and C2 score {f['pct_c1']}% because only {f['ntests_c1']} Phase-0 "
@@ -640,7 +642,8 @@ def build_presentation(f: dict) -> None:
     for (lbl, track, fill), k, ck in zip(((5, 6, 7), (9, 10, 11), (13, 14, 15)), ("c1", "c2", "c3"), comp["checkpoints"]):
         _set_shape_text(s7.shapes[lbl], f"completion {f['pct_' + k]}%  ({f['ntests_' + k]} tests at tag)", 12, True)
         s7.shapes[fill].width = int(s7.shapes[track].width * float(ck["percent"]) / 100.0)
-    _set_shape_text(s7.shapes[16], f"Computed by scripts/compute_completion.py ({COMP}): equal weights (owner decision, design/completion_weights.md); "
+    _set_shape_text(s7.shapes[16], f"Computed by scripts/compute_completion.py ({COMP}) with the pre-declared weights (review/phase1/completion_weights.md: "
+                    f"Phase-1 {f['w_p1']}, Phase-2 {f['w_p2']}); "
                     f"an item counts only when all its mapped tests pass; Phase-2 counts 0. Current branch: {f['pct_head']}%. "
                     f"C1/C2 = {f['pct_c1']}%: only {f['ntests_c1']} Phase-0 tests existed at those tags. " + f["sprint"], 10.5)
     for idx in (15, 11, 7):  # a zero-width fill is removed rather than drawn as a sliver

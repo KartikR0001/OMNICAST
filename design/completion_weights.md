@@ -1,3 +1,5 @@
+> **SUPERSEDED 2026-11-07 (Phase-1 finish B1).** Replaced by `review/phase1/completion_weights.md`, the table pre-declared in the Phase-1 build prompt. The equal-weights result (72.2%) is withdrawn in `ERRATA.md`. Kept for the record.
+
 # Completion weight table (`design/completion_weights.csv`)
 
 **Owner decision D4 (2026-11-07): equal weights.** The weight table referenced by the Phase-1 build prompt is

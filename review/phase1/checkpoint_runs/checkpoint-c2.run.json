@@ -10,8 +10,8 @@
     ".tools"
   ],
   "pytest_exit_code": 0,
-  "started_utc": "2026-11-07T15:03:03+00:00",
-  "wall_seconds": 0.4,
+  "started_utc": "2026-11-07T16:13:53+00:00",
+  "wall_seconds": 0.5,
   "junit": "review/phase1/checkpoint_runs/checkpoint-c2.junit.xml",
   "log": "review/phase1/checkpoint_runs/checkpoint-c2.pytest.log"
 }

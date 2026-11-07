@@ -17,4 +17,4 @@ tests/test_text_metrics.py::test_empty_hypothesis_is_full_error PASSED   [ 90%]
 tests/test_text_metrics.py::test_wer_basic PASSED                        [100%]
 
 - generated xml file: /Users/kartik0003/Desktop/OMNICAST/review/phase1/checkpoint_runs/checkpoint-c2.junit.xml -
-============================== 10 passed in 0.31s ==============================
+============================== 10 passed in 0.32s ==============================

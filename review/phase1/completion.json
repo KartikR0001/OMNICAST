@@ -1,9 +1,11 @@
 {
-  "generated_utc": "2026-11-07T15:39:49+00:00",
+  "generated_utc": "2026-11-07T16:14:47+00:00",
   "generator": "scripts/compute_completion.py",
   "weights": {
-    "file": "design/completion_weights.csv",
-    "decision": "design/completion_weights.md (owner decision D4: equal weights)"
+    "file": "review/phase1/completion_weights.md",
+    "source": "pre-declared in the Phase-1 build prompt (owner)",
+    "phase1_total": 70.0,
+    "phase2_total": 30.0
   },
   "rules": {
     "requirement": "PASS iff >= 1 mapped test and all mapped tests PASS",
@@ -11,13 +13,13 @@
     "phase2": "counts as 0"
   },
   "head": {
-    "commit": "b5ba22f46646fca2cedadd855589bd0c657ac811",
+    "commit": "2d671a1d78c24ae49b1d5a7166736d3b87180769",
     "junit": "review/phase1/junit.xml",
     "junit_timestamp": "2026-11-07T21:08:53.444834+05:30",
     "n_tests": 48,
-    "percent": 72.2,
-    "weight_earned": 13.0,
-    "weight_total": 18.0,
+    "percent": 70.0,
+    "weight_earned": 70.0,
+    "weight_total": 100.0,
     "phase1_items_passed": 13,
     "phase1_items": 13,
     "items": [
@@ -25,7 +27,7 @@
         "item_id": "R1",
         "phase": 1,
         "kind": "requirement",
-        "weight": 1.0,
+        "weight": 7.0,
         "status": "PASS",
         "evidence_tests": [
           {
@@ -80,7 +82,7 @@
         "item_id": "R2",
         "phase": 1,
         "kind": "requirement",
-        "weight": 1.0,
+        "weight": 9.0,
         "status": "PASS",
         "evidence_tests": [
           {
@@ -105,7 +107,7 @@
         "item_id": "R3",
         "phase": 1,
         "kind": "requirement",
-        "weight": 1.0,
+        "weight": 7.0,
         "status": "PASS",
         "evidence_tests": [
           {
@@ -120,7 +122,7 @@
         "item_id": "R4",
         "phase": 1,
         "kind": "requirement",
-        "weight": 1.0,
+        "weight": 9.0,
         "status": "PASS",
         "evidence_tests": [
           {
@@ -140,7 +142,7 @@
         "item_id": "R5",
         "phase": 1,
         "kind": "requirement",
-        "weight": 1.0,
+        "weight": 9.0,
         "status": "PASS",
         "evidence_tests": [
           {
@@ -190,7 +192,7 @@
         "item_id": "R6",
         "phase": 1,
         "kind": "requirement",
-        "weight": 1.0,
+        "weight": 9.0,
         "status": "PASS",
         "evidence_tests": [
           {
@@ -225,7 +227,7 @@
         "item_id": "R7",
         "phase": 1,
         "kind": "requirement",
-        "weight": 1.0,
+        "weight": 7.0,
         "status": "PASS",
         "evidence_tests": [
           {
@@ -245,7 +247,7 @@
         "item_id": "R8",
         "phase": 1,
         "kind": "requirement",
-        "weight": 1.0,
+        "weight": 4.0,
         "status": "PASS",
         "evidence_tests": [
           {
@@ -410,52 +412,61 @@
         "item_id": "TESTSUITE",
         "phase": 1,
         "kind": "test_suite",
-        "weight": 1.0,
+        "weight": 5.0,
         "status": "PASS",
         "evidence_tests": [],
         "reason": "48 tests, 0 not passed (needs >= 25, all passing)"
       },
       {
-        "item_id": "WP0",
+        "item_id": "P2-ATTR",
         "phase": 2,
         "kind": "phase2",
-        "weight": 1.0,
+        "weight": 7.0,
         "status": "FAIL",
         "reason": "Phase-2 item: counts as 0 in Phase-1",
         "evidence_tests": []
       },
       {
-        "item_id": "WP1",
+        "item_id": "P2-POLICY",
         "phase": 2,
         "kind": "phase2",
-        "weight": 1.0,
+        "weight": 5.0,
         "status": "FAIL",
         "reason": "Phase-2 item: counts as 0 in Phase-1",
         "evidence_tests": []
       },
       {
-        "item_id": "WP2",
+        "item_id": "P2-EXP",
         "phase": 2,
         "kind": "phase2",
-        "weight": 1.0,
+        "weight": 6.0,
         "status": "FAIL",
         "reason": "Phase-2 item: counts as 0 in Phase-1",
         "evidence_tests": []
       },
       {
-        "item_id": "WP3",
+        "item_id": "P2-CLONE",
         "phase": 2,
         "kind": "phase2",
-        "weight": 1.0,
+        "weight": 5.0,
         "status": "FAIL",
         "reason": "Phase-2 item: counts as 0 in Phase-1",
         "evidence_tests": []
       },
       {
-        "item_id": "WP4",
+        "item_id": "P2-EDIT",
         "phase": 2,
         "kind": "phase2",
-        "weight": 1.0,
+        "weight": 3.0,
+        "status": "FAIL",
+        "reason": "Phase-2 item: counts as 0 in Phase-1",
+        "evidence_tests": []
+      },
+      {
+        "item_id": "P2-SEC",
+        "phase": 2,
+        "kind": "phase2",
+        "weight": 4.0,
         "status": "FAIL",
         "reason": "Phase-2 item: counts as 0 in Phase-1",
         "evidence_tests": []
@@ -473,7 +484,7 @@
       "not_passed": 0,
       "percent": 0.0,
       "weight_earned": 0.0,
-      "weight_total": 18.0,
+      "weight_total": 100.0,
       "phase1_items_passed": 0,
       "phase1_items": 13,
       "items": [
@@ -481,7 +492,7 @@
           "item_id": "R1",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -536,7 +547,7 @@
           "item_id": "R2",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -561,7 +572,7 @@
           "item_id": "R3",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -576,7 +587,7 @@
           "item_id": "R4",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -596,7 +607,7 @@
           "item_id": "R5",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -646,7 +657,7 @@
           "item_id": "R6",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -681,7 +692,7 @@
           "item_id": "R7",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -701,7 +712,7 @@
           "item_id": "R8",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 4.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -866,52 +877,61 @@
           "item_id": "TESTSUITE",
           "phase": 1,
           "kind": "test_suite",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "FAIL",
           "evidence_tests": [],
           "reason": "10 tests, 0 not passed (needs >= 25, all passing)"
         },
         {
-          "item_id": "WP0",
+          "item_id": "P2-ATTR",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP1",
+          "item_id": "P2-POLICY",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP2",
+          "item_id": "P2-EXP",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 6.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP3",
+          "item_id": "P2-CLONE",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP4",
+          "item_id": "P2-EDIT",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 3.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "P2-SEC",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 4.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
@@ -928,7 +948,7 @@
       "not_passed": 0,
       "percent": 0.0,
       "weight_earned": 0.0,
-      "weight_total": 18.0,
+      "weight_total": 100.0,
       "phase1_items_passed": 0,
       "phase1_items": 13,
       "items": [
@@ -936,7 +956,7 @@
           "item_id": "R1",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -991,7 +1011,7 @@
           "item_id": "R2",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -1016,7 +1036,7 @@
           "item_id": "R3",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -1031,7 +1051,7 @@
           "item_id": "R4",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -1051,7 +1071,7 @@
           "item_id": "R5",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -1101,7 +1121,7 @@
           "item_id": "R6",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -1136,7 +1156,7 @@
           "item_id": "R7",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -1156,7 +1176,7 @@
           "item_id": "R8",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 4.0,
           "status": "FAIL",
           "evidence_tests": [
             {
@@ -1321,52 +1341,61 @@
           "item_id": "TESTSUITE",
           "phase": 1,
           "kind": "test_suite",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "FAIL",
           "evidence_tests": [],
           "reason": "10 tests, 0 not passed (needs >= 25, all passing)"
         },
         {
-          "item_id": "WP0",
+          "item_id": "P2-ATTR",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP1",
+          "item_id": "P2-POLICY",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP2",
+          "item_id": "P2-EXP",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 6.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP3",
+          "item_id": "P2-CLONE",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP4",
+          "item_id": "P2-EDIT",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 3.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "P2-SEC",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 4.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
@@ -1381,9 +1410,9 @@
       "junit_path": "review/phase1/checkpoint_runs/checkpoint-c3.junit.xml",
       "n_tests": 32,
       "not_passed": 0,
-      "percent": 72.2,
-      "weight_earned": 13.0,
-      "weight_total": 18.0,
+      "percent": 70.0,
+      "weight_earned": 70.0,
+      "weight_total": 100.0,
       "phase1_items_passed": 13,
       "phase1_items": 13,
       "items": [
@@ -1391,7 +1420,7 @@
           "item_id": "R1",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "PASS",
           "evidence_tests": [
             {
@@ -1446,7 +1475,7 @@
           "item_id": "R2",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "PASS",
           "evidence_tests": [
             {
@@ -1471,7 +1500,7 @@
           "item_id": "R3",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "PASS",
           "evidence_tests": [
             {
@@ -1486,7 +1515,7 @@
           "item_id": "R4",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "PASS",
           "evidence_tests": [
             {
@@ -1506,7 +1535,7 @@
           "item_id": "R5",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "PASS",
           "evidence_tests": [
             {
@@ -1556,7 +1585,7 @@
           "item_id": "R6",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 9.0,
           "status": "PASS",
           "evidence_tests": [
             {
@@ -1591,7 +1620,7 @@
           "item_id": "R7",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "PASS",
           "evidence_tests": [
             {
@@ -1611,7 +1640,7 @@
           "item_id": "R8",
           "phase": 1,
           "kind": "requirement",
-          "weight": 1.0,
+          "weight": 4.0,
           "status": "PASS",
           "evidence_tests": [
             {
@@ -1776,52 +1805,61 @@
           "item_id": "TESTSUITE",
           "phase": 1,
           "kind": "test_suite",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "PASS",
           "evidence_tests": [],
           "reason": "32 tests, 0 not passed (needs >= 25, all passing)"
         },
         {
-          "item_id": "WP0",
+          "item_id": "P2-ATTR",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 7.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP1",
+          "item_id": "P2-POLICY",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP2",
+          "item_id": "P2-EXP",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 6.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP3",
+          "item_id": "P2-CLONE",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 5.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []
         },
         {
-          "item_id": "WP4",
+          "item_id": "P2-EDIT",
           "phase": 2,
           "kind": "phase2",
-          "weight": 1.0,
+          "weight": 3.0,
+          "status": "FAIL",
+          "reason": "Phase-2 item: counts as 0 in Phase-1",
+          "evidence_tests": []
+        },
+        {
+          "item_id": "P2-SEC",
+          "phase": 2,
+          "kind": "phase2",
+          "weight": 4.0,
           "status": "FAIL",
           "reason": "Phase-2 item: counts as 0 in Phase-1",
           "evidence_tests": []

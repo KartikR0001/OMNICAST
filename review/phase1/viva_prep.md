@@ -93,7 +93,7 @@ Values for any clip are in `storage/omnicast.db` — read them live with `cli.py
 | LibriSpeech-Long dev-clean (64.90 s clip) | mean segment CER 12.15% (hi) / 7.59% (fr) | `review/phase1/pilot_metrics.json` |
 | Repairs | 0 automatic on 40 FLEURS jobs; 1 on LibriSpeech-Long | `review/phase1/repair_census.json` |
 | Tests | 48 run, 48 passed, 0 failed; coverage 86% | `review/phase1/junit.xml`, `review/phase1/test_report.txt` |
-| Completion (owner-set equal weights) | C1 0.0%, C2 0.0%, C3 72.2%, branch 72.2% | `review/phase1/completion.json` |
+| Completion (pre-declared weights, `review/phase1/completion_weights.md`) | C1 0.0%, C2 0.0%, C3 70.0%, branch 70.0% | `review/phase1/completion.json` |
 
 ## 9. Presenting
 

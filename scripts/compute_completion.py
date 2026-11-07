@@ -1,7 +1,7 @@
 """Completion % derived from passing tests (Phase-1 finish F1; closes audit F-16).
 
 Inputs
-  design/completion_weights.csv   weight table (owner decision D4: equal weights; see design/completion_weights.md)
+  review/phase1/completion_weights.md   weight table pre-declared in the Phase-1 build prompt (markdown table)
   design/traceability.csv         R-ID -> test IDs
   review/phase1/junit.xml         results of the current suite (HEAD)
   scripts/build_testcases.py      CATALOG: test ID -> pytest function
@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_testcases import CATALOG
 
-WEIGHTS = ROOT / "design/completion_weights.csv"
+WEIGHTS = ROOT / "review/phase1/completion_weights.md"
 TRACE = ROOT / "design/traceability.csv"
 JUNIT = ROOT / "review/phase1/junit.xml"
 OUT = ROOT / "review/phase1/completion.json"
@@ -51,6 +51,23 @@ UNTRACKED_TEST_INPUTS = ("datasets/derived", "data", ".tools")  # gitignored dev
 
 def _git(*args: str, cwd: Path = ROOT, check: bool = True) -> str:
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=check).stdout.strip()
+
+
+def read_weights(path: Path = WEIGHTS) -> list[dict]:
+    """Rows of the markdown table whose header starts with `| item_id |`."""
+    rows, header = [], None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            header = None if header and not line.strip() else header
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[0] == "item_id":
+            header = cells
+        elif header and not set(cells[0]) <= set("-: "):
+            rows.append(dict(zip(header, cells)))
+    if not rows:
+        raise SystemExit(f"[FAIL] no weight table found in {path}")
+    return rows
 
 
 def junit_results(path: Path) -> dict:
@@ -141,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--rerun-checkpoints", action="store_true")
     a = ap.parse_args(argv)
-    weights = list(csv.DictReader(WEIGHTS.open(encoding="utf-8")))
+    weights = read_weights()
     trace = {r["req_id"]: [t for t in r["test_ids"].split(";") if t] for r in csv.DictReader(TRACE.open(encoding="utf-8"))}
     hj = junit_results(JUNIT)
     head = {"junit_timestamp": hj["timestamp"], "n_tests": hj["n_tests"], **score(hj, weights, trace)}
@@ -155,7 +172,9 @@ def main(argv: list[str] | None = None) -> int:
     out = {
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "generator": "scripts/compute_completion.py",
-        "weights": {"file": "design/completion_weights.csv", "decision": "design/completion_weights.md (owner decision D4: equal weights)"},
+        "weights": {"file": "review/phase1/completion_weights.md", "source": "pre-declared in the Phase-1 build prompt (owner)",
+                    "phase1_total": sum(float(w["weight"]) for w in weights if w["phase"] == "1"),
+                    "phase2_total": sum(float(w["weight"]) for w in weights if w["phase"] == "2")},
         "rules": {"requirement": "PASS iff >= 1 mapped test and all mapped tests PASS", "min_tests": MIN_TESTS,
                   "phase2": "counts as 0"},
         "head": {"commit": _git("rev-parse", "HEAD"), "junit": str(JUNIT.relative_to(ROOT)), **head},

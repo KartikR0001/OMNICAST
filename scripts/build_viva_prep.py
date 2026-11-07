@@ -126,7 +126,7 @@ Values for any clip are in `storage/omnicast.db` — read them live with `cli.py
 | LibriSpeech-Long dev-clean ({f['lsl_src']} s clip) | mean segment CER {lsl_cer_hi}% (hi) / {lsl_cer_fr}% (fr) | `{PILOT}` |
 | Repairs | {f['fl_auto']} automatic on {f['fl_jobs']} FLEURS jobs; {f['ls_auto']} on LibriSpeech-Long | `{census}` |
 | Tests | {ju['tests']} run, {ju['passed']} passed, {ju['failures']} failed; coverage {cov['cover']}% | `review/phase1/junit.xml`, `review/phase1/test_report.txt` |
-| Completion (owner-set equal weights) | C1 {f['pct_c1']}%, C2 {f['pct_c2']}%, C3 {f['pct_c3']}%, branch {f['pct_head']}% | `review/phase1/completion.json` |
+| Completion (pre-declared weights, `review/phase1/completion_weights.md`) | C1 {f['pct_c1']}%, C2 {f['pct_c2']}%, C3 {f['pct_c3']}%, branch {f['pct_head']}% | `review/phase1/completion.json` |
 
 ## 9. Presenting
 
