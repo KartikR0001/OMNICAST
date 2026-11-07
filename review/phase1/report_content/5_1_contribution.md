@@ -1,0 +1,9 @@
+# 5.1 Summary of Phase-1 Contributions
+
+In Phase-1, we designed, implemented, tested, and empirically validated the complete **OMNICAST** baseline system across all twelve functional and non-functional requirements (`R1`–`R12`):
+
+1. **Literature & Gap Formulation:** Conducted a verified 123-paper literature review (`research/literature_review.csv`), integrating four faculty-guide reference papers (*WhisperX*, *LongSpeech*, *MultiAct*, *ZeST*), and formalized the research gap around closed-loop quality verification and stage-attributed selective repair in long-form dubbing cascades.
+2. **Dataset Acquisition & Split Hygiene:** Acquired and SHA-256-verified 10 `FLEURS` parquet shards (`en_us`, `hi_in`, `fr_fr`, `de_de`, `es_419` validation and test) and `LibriSpeech-Long` (`dev-clean`), built validated manifests (`datasets/manifests/fleurs.csv`, `fleurs_parallel.csv`, `librispeech_long.csv`, `phase1_dev.csv`) with a hard `FixtureInManifestError` guard, and enforced strict isolation of all `test` splits (`0` test-split reads in Phase-1).
+3. **End-to-End Media Pipeline (Module-1) & Verified Selective Repair (Module-2):** Built `pipeline/` (`ingest.py`, `segmenter.py`, `reconstruct.py`), `quality/` (`detectors.py`, `policy.py`, `repair.py`), `ai/registry.py`, `cli.py`, and the FastAPI + waveform review application (`app/`), sharing a single execution engine (`app/worker.py`) and SQLite WAL persistence layer (`app/db.py`).
+4. **Empirical Verification & Automated Testing:** Executed the E0 model pilot (`20261107T083326Z_E0_pilot`), the 20-clip `FLEURS` validation + `LibriSpeech-Long dev-clean` integration benchmark (`review/phase1/pilot_metrics.json`), and a **32-test automated pytest suite** (`review/phase1/junit.xml`) achieving 100% pass rate across positive, negative, boundary, API, and real-model integration tests.
+

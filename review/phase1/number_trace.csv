@@ -1,0 +1,27 @@
+claim,value,source_file,source_line_or_query,used_in
+Literature papers surveyed & verified,123,research/literature_review.csv,wc -l research/literature_review.csv (124 lines incl. header),"Report §1.2, Slide 3, viva_prep.md"
+Supervisor-provided guide papers integrated,4,research/literature_review.csv,"Rows 120–123 (WhisperX, LongSpeech, MultiAct, ZeST)","Report §1.2, Slide 3"
+FLEURS parquet shards verified,10,datasets/manifests/validation_report.json,fleurs_row_count=2979 across 5 langs x 2 splits,"Report §5.1, viva_prep.md"
+FLEURS parallel 5-language utterances,651,datasets/manifests/validation_report.json,"fleurs_parallel_row_count=651 (272 val, 379 test)",viva_prep.md
+LibriSpeech-Long dev-clean manifest rows,960,datasets/manifests/validation_report.json,librispeech_long_row_count=960,viva_prep.md
+Validation vs. test split overlap count,0,datasets/manifests/validation_report.json,split_overlap_count=0,"Report §5.1, Slide 10, viva_prep.md"
+E0 Pilot WhisperMLX English WER (mean / median),0.0508 / 0.0351,experiments/results/metrics.json,"by_lang.hi.asr_wer.mean=0.0508, p50=0.0351",viva_prep.md
+E0 Pilot NLLB-200 corpus chrF (hi / fr),59.59 / 72.96,experiments/results/metrics.json,"by_lang.hi.mt_corpus_chrf=59.59, by_lang.fr.mt_corpus_chrf=72.96","Report §2.3, viva_prep.md"
+E0 Pilot ChatterboxTTS mean latency & RTF (hi / fr),31.63s (RTF 3.81) / 47.35s (RTF 3.07),experiments/results/metrics.json,"by_lang.hi.tts_seconds.mean=31.63, by_lang.fr.tts_seconds.mean=47.35","Report §3.3, improvement.md"
+E0 Pilot ChatterboxTTS French tail-loop max duration ratio & CER,4.802 / 1.3431,experiments/results/metrics.json,"by_lang.fr.dur_ratio.max=4.8024, tts_cer_inloop.max=1.3431","Report §1.1, §2.3, Slide 2, Slide 12"
+E0 Pilot combined peak RSS (main + tts worker),8.523 GB (5.265 + 3.258 GB),experiments/results/metrics.json,"main_peak_rss_gb=5.265, tts_worker_peak_rss_gb=3.258",viva_prep.md
+ModelRegistry cold-start wall time on fleurs_en_val_1548.wav (hi),53.578 s,review/phase1/pilot_metrics.json,caching_improvement_benchmark.cold_start_wall_seconds=53.578,"Report §1.1, §3.3, Slide 8, improvement.md"
+ModelRegistry warm-cached wall time on fleurs_en_val_1548.wav (hi),4.734 s,review/phase1/pilot_metrics.json,caching_improvement_benchmark.warm_cached_wall_seconds=4.734,"Report §1.1, §3.3, Slide 8, improvement.md"
+ModelRegistry warm-caching speedup factor,11.32x,review/phase1/pilot_metrics.json,caching_improvement_benchmark.speedup_factor=11.32,"Report §1.1, §3.3, Slide 2, Slide 8, improvement.md"
+Benchmark process RSS (cold / warm / batch peak),7549.84 MB / 7549.84 MB / 7982.20 MB,review/phase1/pilot_metrics.json,"cold_rss_mb=7549.84, warm_rss_mb=7549.84, peak_rss_mb=7982.2","Report §3.3, Slide 8, improvement.md"
+Phase-1 Dev Batch size (FLEURS en_us validation),20 clips x 2 langs (40 jobs),review/phase1/pilot_metrics.json,"language_summaries.hi.n_clips=20, fr.n_clips=20","Report §3.1, §4.4, Slide 10"
+Phase-1 Dev Batch ASR WER (mean / median),0.0445 (4.45%) / 0.0,review/phase1/pilot_metrics.json,"language_summaries.hi.asr_wer_mean=0.0445, median=0.0","Slide 10, viva_prep.md"
+Phase-1 Dev Batch MT chrF mean (hi / fr),56.29 / 65.94,review/phase1/pilot_metrics.json,"language_summaries.hi.mt_chrf_mean=56.29, fr.mt_chrf_mean=65.94","Slide 10, viva_prep.md"
+Phase-1 Dev Batch in-loop TTS CER mean (hi / fr),0.0990 (9.90%) / 0.0592 (5.92%),review/phase1/pilot_metrics.json,"language_summaries.hi.tts_inloop_cer_mean=0.099, fr=0.0592","Report §1.1, §3.3, Slide 2, Slide 10"
+Phase-1 Dev Batch duration ratio mean (hi / fr),1.2359 / 1.0633,review/phase1/pilot_metrics.json,"language_summaries.hi.duration_ratio_mean=1.2359, fr=1.0633","improvement.md, viva_prep.md"
+Phase-1 Dev Batch mean job wall seconds (hi / fr),5.522 s / 6.984 s,review/phase1/pilot_metrics.json,"language_summaries.hi.wall_seconds_mean=5.522, fr=6.984","Report §3.3, improvement.md"
+LibriSpeech-Long dev-clean 128104_0001.flac source duration & segments,64.90 s / 9 segments,review/phase1/pilot_metrics.json,"librispeech_long_dev_clean.hi.src_duration_s=64.9, n_segments=9","Report §3.1, §4.4, Slide 7, Slide 10"
+LibriSpeech-Long 128104_0001_fr Segment #4 autonomous repair CER improvement,0.5714 -> 0.0000 (v1 -> v2),storage/omnicast.db (repair_actions id=1),before.cer=0.5714 (flags=['content']) -> after.cer=0.0 (flags=[]),"Report §4.4, Slide 8, Slide 10"
+Automated pytest test cases total / passed / failed,32 / 32 / 0 (100% pass),review/phase1/junit.xml,testsuite tests='32' failures='0' errors='0' time='45.41',"Report §4.2, Slide 9, viva_prep.md"
+"Statement coverage across pipeline, quality, and app","86% (1,049 stmts, 142 missed)",review/phase1/coverage.txt,"TOTAL 1049 Stmts, 142 Miss, 86% Cover","Report §4.2, Slide 9, viva_prep.md"
+Checkpoint completion percentages (C1 / C2 / C3),32% / 54% / 70%,review/phase1/checkpoints.md,"checkpoint-c1 (5d91cc1), checkpoint-c2 (e2e3fb2), checkpoint-c3 (71a9bdc)","Report §3.1, Slide 7"
