@@ -24,7 +24,7 @@ value,source_file,kind,locator
 10.0,scripts/bench_improvement.py,text,10.0
 11.32,review/phase1/pilot_metrics.json,json,caching_improvement_benchmark.speedup_factor|raw
 3,audit/20261107-1544/findings.csv,csv_count,severity=S0
-426,review/phase1/guard_result.json,json,numbers_checked|raw
+288,review/phase1/guard_result.json,json,numbers_checked|raw
 191,review/phase1/guard_result.json,json,trace_rows|raw
 20,review/phase1/pilot_metrics.json,json,language_summaries.hi.n_clips|raw
 4.45,review/phase1/pilot_metrics.json,json,language_summaries.hi.asr_wer_mean|pct2

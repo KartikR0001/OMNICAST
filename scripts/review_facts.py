@@ -182,6 +182,7 @@ NUM_RE = re.compile(r"(?<![\w./#@:=-])(\d+(?:,\d{3})*(?:\.\d+)?)" + UNITS + r"(?
 DATETIME_RE = re.compile(r"\b\d{4}-\d{2}-\d{2} \d{2}:\d{2}\b")
 EXEMPT_PATTERNS = [
     re.compile(r"\b[RT]\d{1,2}\b"),                                     # requirement / test ids
+    re.compile(r"\bGap \d\b"),                                          # gap labels from the template (Gap 1, Gap 2)
     re.compile(r"\bWeeks? \d+(?:(?:, | and |–)\d+)*"),                 # template week labels
     re.compile(r"(?:Table|Figure|Slide|§)\s?\d+(?:\.\d+)*"),           # structural numbering
     re.compile(r"^\s*\d+(?:\.\d+)+\s"),                                 # section numbers at line start

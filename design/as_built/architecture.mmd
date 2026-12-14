@@ -1,6 +1,6 @@
 %%{init: {"flowchart": {"nodeSpacing": 8, "rankSpacing": 22, "padding": 6}, "themeVariables": {"fontSize": "22px"}}}%%
 flowchart LR
-    UI["Browser UI\n(WaveSurfer.js)"] <-->|"REST / HTTP 202"| API["FastAPI\n(app/main.py)"]
+    UI["Browser UI\n(HTML5 audio + canvas)"] <-->|"REST / HTTP 202"| API["FastAPI\n(app/main.py)"]
     CLI["CLI Entry\n(cli.py: main)"] --> WORKER["JobWorker\n(app/worker.py)"]
     API -->|"enqueue"| WORKER
     WORKER --> M1["Module-1 Pipeline\n(ingest -> segmenter -> reconstruct)"]

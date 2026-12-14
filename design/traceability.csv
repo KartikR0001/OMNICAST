@@ -10,4 +10,4 @@ R8,Export WAV + SRT,Module-1 Exporter & SRT Generator,dfd_level1,pipeline/recons
 R9,"Status reflects the real backend state; failures show a reason; no mock outputs",Project & Segment State Machine,uml_sequence,app/worker.py:JobWorker,T03;T04;T05;T06;T07;T08;T19;T20;T21;T30
 R10,"Long jobs run in the background; upload returns 202; the API stays responsive during a job",Asynchronous JobWorker Queue,uml_sequence,app/api/projects.py:create_project,T19
 R11,"Local processing only; originals never overwritten; no external API calls at inference",Read-Only D1 Store & Versioned D3 Audio,dfd_level0,pipeline/ingest.py:ingest_file,T09;T16;T17;T23;T24;T25;T26;T27
-R12,Each model sits behind an interface and is selected in config/models.yaml,ModelRegistry & ComponentResult Interface,uml_class,ai/registry.py:ModelRegistry,T18
+R12,Each model sits behind the ComponentResult interface; model IDs in config/models.yaml; TTS provider switchable (ASR/MT switch deferred),ModelRegistry & ComponentResult Interface,uml_class,ai/registry.py:ModelRegistry,T18

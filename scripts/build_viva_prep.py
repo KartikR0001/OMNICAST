@@ -89,17 +89,19 @@ Values for any clip are in `storage/omnicast.db` — read them live with `cli.py
 15. **Valid `.srt`?** `write_srt()` writes monotonic, non-overlapping SubRip blocks (T12).
 16. **Why is `bt_chrf` NULL?** No production caller computes a back-translation, so D4 is only an empty-translation check; undefined metrics are stored as NULL, never imputed (T14, T30).
 17. **Thresholds?** D1 CER ≤ {f['cer_max']}, D2 duration ratio in [{f['r_lo']}, {f['r_hi']}] (`config/quality.yaml`).
-18. **Policy v0 vs A′?** v0 is a fixed rule table; A′ (Phase-2) attributes the faulty stage, validated by oracle stage substitution, and picks repairs under a compute budget.
+18. **Policy v0 vs A′?** v0 is a fixed rule table that already picks between several actions; A′ (Phase-2) adds stage attribution (labels from oracle stage substitution) and a compute budget. Oracle substitution itself is published (Gu (2026)), so the claim is the application to translated speech, not the method. There is no re-ASR action yet, so either one is added in WP1 or the claim is limited to MT and TTS defects.
 19. **What improvement did you make?** {f['guard_str']} **And caching?** {f['imp_viva']}
 20. **Reproduce now?** `scripts/run_evidence.sh` (suite → testcases → completion → report/slides + guard); CLI `PYTHONPATH=. .venv/bin/python cli.py run datasets/derived/phase1_dev_wavs/fleurs_en_val_1548.wav --tgt hi`; web app `.venv/bin/uvicorn app.main:app`.
 
 ## 5. Things an examiner may ask about the audit
 
 - **What did the audit find?** An independent integrity audit (`audit/20261107-1544/AUDIT_REPORT.md`, findings in `{FINDINGS}`) gave a FAIL verdict with {s0} S0 and {s1} S1 findings: a bug figure rendered from typed text (F-01), test "actual" values not produced by any run (F-02), misattributed citations (F-03), an inflated "peer-reviewed" paper count (F-04), a "closes the gap" claim contradicted by our own gap analysis (F-05), gate G-1 marked met when it was not (F-06), a CER comparison across different evaluators (F-07), a false "0 reads of test splits" statement (F-08), a week-by-week timeline with no supporting dates (F-09), overstated repair claims (F-10), and a D4 "translation adequacy" label for an empty-output check (F-11).
-- **What was corrected?** Each finding has one fix commit and one row in `ERRATA.md` (rows F-01 to F-11, plus F-16 for completion %). Corrections are additive: the original claims stay in git history. Structurally, every number in the report, slides and these notes is now read from a script-produced file and re-checked at build time (`scripts/review_facts.py`); bug figures can only be rendered from captured logs (`scripts/render_bug_screenshots.py`); test transcripts load only in `experiments/run_final.py`.
-- **Why does the timeline show one sprint?** Because the git history does: every commit from Phase-0 ({f['t_p0']}) to the original review pack ({f['t_review']}) is dated on the same day. Owner decision D3(b) was to show real commit times instead of template weeks (`ERRATA.md` row F-09).
+- **What was corrected?** Each finding has one fix commit and one row in `ERRATA.md` (rows F-01 to F-11, plus F-16 for completion %). Corrections are additive: the original claims stay in git history. Structurally, the report, slides and these notes are now generated from script-produced files and a guard re-checks the numbers it can extract (`scripts/review_facts.py`) — a later re-audit (`audit/20261109-1343/guard_check.md`) found formats it misses (key=value, leading minus, headers, grouped shapes), which are on the Phase-2 clean-up list; bug figures can only be rendered from captured logs (`scripts/render_bug_screenshots.py`); test transcripts load only in `experiments/run_final.py`.
+- **Why do the git dates not match the work periods?** I worked on the stages from September to early November, but committed the code to this repository in one go afterwards, so every commit from Phase-0 ({f['t_p0']}) to the first review pack ({f['t_review']}) has the same day. The report gives my work periods and labels the git times as tag times. Be ready to show earlier notes, files or emails if the guide asks.
 - **Why is G-1 NOT MET?** {f['g1']} (`ERRATA.md` row F-06).
 - **Why 0 natural repairs on FLEURS?** Across the {f['fl_jobs']} FLEURS dev-batch jobs ({fl_segs} segments) the detectors flagged {fl_flagged} segments on the v1 audio, so the repair loop had nothing to do; the automatic repair count is {f['fl_auto']} (`{census}`, `ERRATA.md` row F-10). MMS-TTS on short read sentences rarely fails these thresholds. This is a finding, not a bug: it limits the headroom for selective repair (gate G-2). Next to that natural result, a pre-declared demo exercised the loop on purpose — {f['pert_str']}
+
+- **What did the second audit find?** A re-audit (`audit/20261109-1343/AUDIT_REPORT.md`) confirmed all earlier S0/S1 fixes and raised new items: the guard gaps above; R7 named WaveSurfer.js and R12 implied every model provider was switchable (both restated as built, the R7 and R12 rows of `review/phase1/deviations.md`); model loading contacts huggingface.co unless `HF_HUB_OFFLINE` is set; model revisions are not pinned; NLLB, MMS-TTS and MMS-1B-all are CC-BY-NC-4.0 (academic, non-commercial use); and some repair-verification mutations survive the tests.
 
 ## 6. Limitations
 
@@ -130,7 +132,7 @@ Values for any clip are in `storage/omnicast.db` — read them live with `cli.py
 
 ## 9. Presenting
 
-Solo project: the student presents every slide and runs the demo.
+Team project: [TO FILL: who presents which slides and who runs the demo]. All repository commits are by Kartik Raghuvanshi.
 """
     OUT.write_text(md, encoding="utf-8")
     print(f"[OK] Saved {OUT.relative_to(ROOT)}")

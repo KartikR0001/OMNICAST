@@ -28,3 +28,10 @@ logs/
 .pytest_cache/
 .cache/
 .coverage
+
+# Clean export of the runnable app (its own git repo)
+omnicast-app/
+
+# Personal working material (not part of the runnable project)
+Claude outputs/
+DATASET Omnicast+resource/
